@@ -1,0 +1,14 @@
+{
+  "name": "zecline",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "sim": "node test/sim.mjs"
+  },
+  "devDependencies": {
+    "solc": "0.8.28",
+    "viem": "^2.58.0"
+  }
+}
