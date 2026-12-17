@@ -15,6 +15,9 @@ pnpm install
 pnpm build   # compiles contracts to out/
 pnpm sim     # runs orders against BNB Chain mainnet state, read-only
 pnpm quote <bnb address> [zec]   # dry ZEC -> BNB quote, creates nothing
+
+pnpm deploy:router          # estimates the cost, sends nothing
+pnpm deploy:router --send   # deploys with DEPLOYER_KEY from .env
 ```
 
 `pnpm sim` needs no key and sends no transaction. Set `BSC_RPC` to use

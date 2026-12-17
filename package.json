@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "sim": "node test/sim.mjs",
-    "quote": "node scripts/quote.mjs"
+    "quote": "node scripts/quote.mjs",
+    "deploy:router": "node --env-file-if-exists=.env scripts/deploy.mjs"
   },
   "devDependencies": {
     "solc": "0.8.28",
