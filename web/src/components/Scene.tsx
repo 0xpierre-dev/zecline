@@ -385,61 +385,6 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
     );
     globe.add(sky);
 
-    // One hairline orbit, with a mote going round.
-    const orbit = new THREE.Group();
-    orbit.rotation.set(1.15, 0.2, -0.5);
-    const circle: THREE.Vector3[] = [];
-    for (let i = 0; i <= 256; i++) {
-      const a = (i / 256) * Math.PI * 2;
-      circle.push(new THREE.Vector3(Math.cos(a) * RADIUS * 1.34, 0, Math.sin(a) * RADIUS * 1.34));
-    }
-    orbit.add(
-      new THREE.Mesh(
-        ribbon([circle], [0]),
-        new THREE.ShaderMaterial({
-          transparent: true,
-          depthWrite: false,
-          side: THREE.DoubleSide,
-          blending: THREE.AdditiveBlending,
-          uniforms: {
-            uTime: time,
-            uIntro: intro,
-            uViewport: viewport,
-            uPx: px,
-            uCold: { value: IVORY },
-            uWarm: { value: AMBER },
-          },
-          vertexShader: /* glsl */ `
-            attribute vec3 flow;
-            attribute float along;
-            attribute float side;
-            uniform float uPx;
-            varying float vAlong;
-            varying float vSide;
-            ${RIBBON}
-            void main() {
-              vAlong = along;
-              vSide = side;
-              gl_Position = ribbon(position, flow, side, 1.1 * uPx);
-            }`,
-          fragmentShader: /* glsl */ `
-            uniform float uTime;
-            uniform float uIntro;
-            uniform vec3 uCold;
-            uniform vec3 uWarm;
-            varying float vAlong;
-            varying float vSide;
-            void main() {
-              float d = fract(uTime * 0.012 - vAlong);
-              float mote = exp(-d * 260.0) + 0.35 * smoothstep(0.12, 0.0, d);
-              float soft = smoothstep(1.0, 0.1, abs(vSide));
-              gl_FragColor = vec4(mix(uCold, uWarm, mote), uIntro * soft * (0.08 + 0.9 * mote));
-            }`,
-        }),
-      ),
-    );
-    scene.add(orbit);
-
     // A few far points, for depth.
     const STARS = 160;
     const far = new Float32Array(STARS * 3);
@@ -711,8 +656,6 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
         if (t > 0 && t < 1) end.copy(camera.position).addScaledVector(ray, t);
       }
       globe.position.copy(center);
-      orbit.position.copy(center);
-      orbit.visible = beside;
       weave(end, beside);
     };
     const observer = new ResizeObserver(resize);
