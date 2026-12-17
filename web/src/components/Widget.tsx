@@ -404,7 +404,16 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
             spellCheck={false}
           />
         )}
-        {token && <Unit>{token.symbol}</Unit>}
+        {token && (
+          <Unit>
+            <Avatar
+              address={token.address}
+              symbol={token.symbol}
+              listed={Boolean(launches?.some((l) => l.address.toLowerCase() === token.address.toLowerCase()))}
+            />
+            {token.symbol}
+          </Unit>
+        )}
         {!token && !tokenInput && (
           <button type="button" onClick={browse} className="shrink-0 text-[13px] text-amber hover:underline">
             {browsing ? "Close" : "Trending"}
@@ -433,7 +442,8 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
                       onClick={() => pickToken(launch.address)}
                       className="group flex w-full items-center gap-3 py-2 text-left"
                     >
-                      <span className="max-w-[45%] shrink-0 truncate text-[15px] text-ink">{launch.symbol}</span>
+                      <Avatar address={launch.address} symbol={launch.symbol} listed />
+                      <span className="max-w-[40%] shrink-0 truncate text-[15px] text-ink">{launch.symbol}</span>
                       <span className="min-w-0 flex-1 truncate text-[13px] text-faint group-hover:text-muted">{launch.name}</span>
                       <span className="h-1 w-12 shrink-0 overflow-hidden rounded-full bg-line">
                         <span className="block h-full rounded-full bg-amber" style={{ width: `${filled}%` }} />
@@ -533,7 +543,26 @@ function Field({ label, aside, children }: { label: string; aside?: React.ReactN
 }
 
 function Unit({ children }: { children: React.ReactNode }) {
-  return <span className="shrink-0 rounded-full border border-line px-3 py-1 text-[13px] text-muted">{children}</span>;
+  return (
+    <span className="flex shrink-0 items-center gap-2 rounded-full border border-line px-3 py-1 text-[13px] text-muted">
+      {children}
+    </span>
+  );
+}
+
+/** The launch's picture when it is one of the listed ones, its first letter otherwise. */
+function Avatar({ address, symbol, listed }: { address: string; symbol: string; listed: boolean }) {
+  const [broken, setBroken] = useState(false);
+  return (
+    <span className="grid size-6 shrink-0 place-items-center overflow-hidden rounded-full bg-line text-[11px] text-muted">
+      {listed && !broken ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`/api/icon?token=${address}`} alt="" className="size-full object-cover" onError={() => setBroken(true)} />
+      ) : (
+        [...symbol][0]
+      )}
+    </span>
+  );
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
