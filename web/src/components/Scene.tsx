@@ -1,16 +1,36 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 import * as THREE from "three";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 
+const NIGHT = new THREE.Color("#0c0b0a");
 const AMBER = new THREE.Color("#f0b340");
 const IVORY = new THREE.Color("#efe9df");
 
+const CENTER = new THREE.Vector3(-5.5, -5.95, -0.6);
+const RADIUS = 4.7;
+const DOTS = 15000;
+const STRANDS = 44;
+const SAMPLES = 150;
+
+/** Deterministic noise, so the picture is the same on every load. */
+function rng(seed: number) {
+  return () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
 /**
- * A crowd of indistinct points on the left, one bright thread leaving it for
- * the right. `progress` (0 to 1) lights the thread up as an order advances.
+ * The shielded pool as a globe of identical points, seen as a horizon in the
+ * corner. Threads leave its surface, gather into one line and reach the
+ * element behind `anchor`. `progress` (0 to 1) lights the line up.
  */
-export function Scene({ progress }: { progress: number }) {
+export function Scene({ progress, anchor }: { progress: number; anchor: RefObject<HTMLElement | null> }) {
   const mount = useRef<HTMLDivElement>(null);
   const target = useRef(progress);
 
@@ -23,108 +43,287 @@ export function Scene({ progress }: { progress: number }) {
     if (!el) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
+    scene.background = NIGHT;
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
     camera.position.set(0, 0, 10);
 
-    // The pool: denser toward the centre, so no point stands out.
-    const count = 3200;
-    const positions = new Float32Array(count * 3);
-    const seeds = new Float32Array(count);
-    for (let i = 0; i < count; i++) {
-      const r = 2.3 * Math.pow(Math.random(), 0.6);
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.82;
-      positions[i * 3 + 2] = r * Math.cos(phi);
-      seeds[i] = Math.random();
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.48, 0.55, 0.14));
+    composer.addPass(new OutputPass());
+
+    const time = { value: 0 };
+    const lit = { value: 0 };
+
+    // Globe: an even lattice, every point alike.
+    const globe = new THREE.Group();
+    globe.position.copy(CENTER);
+    globe.rotation.z = 0.32;
+    scene.add(globe);
+
+    const lattice = new Float32Array(DOTS * 3);
+    const phase = new Float32Array(DOTS);
+    const random = rng(7);
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < DOTS; i++) {
+      const y = 1 - (2 * (i + 0.5)) / DOTS;
+      const r = Math.sqrt(1 - y * y);
+      lattice[i * 3] = Math.cos(golden * i) * r * RADIUS;
+      lattice[i * 3 + 1] = y * RADIUS;
+      lattice[i * 3 + 2] = Math.sin(golden * i) * r * RADIUS;
+      phase[i] = random();
     }
-    const poolGeometry = new THREE.BufferGeometry();
-    poolGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    poolGeometry.setAttribute("seed", new THREE.BufferAttribute(seeds, 1));
-    const poolMaterial = new THREE.ShaderMaterial({
+    const dotsGeometry = new THREE.BufferGeometry();
+    dotsGeometry.setAttribute("position", new THREE.BufferAttribute(lattice, 3));
+    dotsGeometry.setAttribute("phase", new THREE.BufferAttribute(phase, 1));
+    const dotsMaterial = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      uniforms: { uTime: { value: 0 }, uColor: { value: IVORY }, uScale: { value: 1 } },
+      uniforms: { uTime: time, uScale: { value: 1 }, uCold: { value: IVORY }, uWarm: { value: AMBER } },
       vertexShader: /* glsl */ `
-        attribute float seed;
+        attribute float phase;
         uniform float uTime;
         uniform float uScale;
         varying float vAlpha;
+        varying float vWarm;
         void main() {
-          vec3 p = position;
-          p.y += sin(uTime * 0.4 + seed * 40.0) * 0.05;
-          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vec3 n = normalize(normalMatrix * normalize(position));
+          float facing = dot(n, normalize(-mv.xyz));
+          float front = smoothstep(-0.05, 0.55, facing);
+          float limb = pow(1.0 - abs(facing), 4.0);
+          float swell = 0.5 + 0.5 * sin(position.x * 0.9 - position.y * 0.6 + uTime * 0.35);
+          float blink = smoothstep(0.985, 1.0, sin(uTime * 0.5 + phase * 6.2832));
+          vAlpha = (0.05 + 0.4 * front) * (0.45 + 0.55 * swell) + 0.5 * limb * front + 0.7 * blink * front;
+          vWarm = blink;
+          gl_PointSize = uScale * (0.75 + 0.55 * front + blink) / -mv.z;
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = uScale * (1.2 + seed * 2.2) / -mv.z;
-          vAlpha = 0.18 + 0.5 * seed * (0.6 + 0.4 * sin(uTime * 0.7 + seed * 90.0));
         }`,
       fragmentShader: /* glsl */ `
-        uniform vec3 uColor;
+        uniform vec3 uCold;
+        uniform vec3 uWarm;
         varying float vAlpha;
+        varying float vWarm;
         void main() {
           float d = length(gl_PointCoord - 0.5);
-          gl_FragColor = vec4(uColor, vAlpha * smoothstep(0.5, 0.0, d));
+          gl_FragColor = vec4(mix(uCold, uWarm, vWarm), vAlpha * smoothstep(0.5, 0.12, d));
         }`,
     });
-    const pool = new THREE.Points(poolGeometry, poolMaterial);
-    pool.position.set(-4.7, -2.1, 0);
-    scene.add(pool);
+    globe.add(new THREE.Points(dotsGeometry, dotsMaterial));
 
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-4.7, -2.1, 0),
-      new THREE.Vector3(-2.6, -2.3, 0.9),
-      new THREE.Vector3(-0.7, -1.7, 0.3),
-      new THREE.Vector3(0.9, -0.5, -0.5),
-      new THREE.Vector3(1.75, 0.2, 0),
-    ]);
-    const threadMaterial = new THREE.ShaderMaterial({
+    // A thin rim of light along the horizon.
+    const rim = new THREE.Mesh(
+      new THREE.SphereGeometry(RADIUS * 1.012, 96, 96),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uColor: { value: AMBER } },
+        vertexShader: /* glsl */ `
+          varying vec3 vNormal;
+          varying vec3 vView;
+          void main() {
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            vNormal = normalize(normalMatrix * normal);
+            vView = normalize(-mv.xyz);
+            gl_Position = projectionMatrix * mv;
+          }`,
+        fragmentShader: /* glsl */ `
+          uniform vec3 uColor;
+          varying vec3 vNormal;
+          varying vec3 vView;
+          void main() {
+            float f = pow(1.0 - max(dot(vNormal, vView), 0.0), 5.0);
+            gl_FragColor = vec4(uColor, f * 0.22);
+          }`,
+      }),
+    );
+    globe.add(rim);
+
+    // Threads and the line they become. Rebuilt whenever the anchor moves.
+    const strandMaterial = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      uniforms: { uTime: { value: 0 }, uProgress: { value: 0 }, uColor: { value: AMBER } },
+      uniforms: { uTime: time, uLit: lit, uCold: { value: IVORY }, uWarm: { value: AMBER } },
       vertexShader: /* glsl */ `
-        varying vec2 vUv;
+        attribute float along;
+        attribute float seed;
+        varying float vAlong;
+        varying float vSeed;
         void main() {
-          vUv = uv;
+          vAlong = along;
+          vSeed = seed;
           gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         }`,
       fragmentShader: /* glsl */ `
         uniform float uTime;
-        uniform float uProgress;
+        uniform float uLit;
+        uniform vec3 uCold;
+        uniform vec3 uWarm;
+        varying float vAlong;
+        varying float vSeed;
+        void main() {
+          float head = fract(uTime * (0.05 + 0.05 * vSeed) + vSeed * 7.0);
+          float d = head - vAlong;
+          float tail = smoothstep(0.3, 0.0, d) * step(0.0, d);
+          float reached = smoothstep(uLit + 0.03, uLit - 0.03, vAlong) * step(0.001, uLit);
+          float rise = smoothstep(0.0, 0.1, vAlong);
+          float gather = smoothstep(0.15, 0.85, vAlong);
+          float a = rise * (0.035 + 0.05 * gather + 0.55 * tail * (0.35 + 0.65 * gather) + 0.3 * reached);
+          gl_FragColor = vec4(mix(uCold, uWarm, gather), a);
+        }`,
+    });
+    const strands = new THREE.LineSegments(new THREE.BufferGeometry(), strandMaterial);
+    scene.add(strands);
+
+    const coreMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: time, uLit: lit, uColor: { value: AMBER } },
+      vertexShader: /* glsl */ `
+        varying float vAlong;
+        void main() {
+          vAlong = uv.x;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform float uLit;
+        uniform vec3 uColor;
+        varying float vAlong;
+        void main() {
+          float head = fract(uTime * 0.11);
+          float d = head - vAlong;
+          float comet = smoothstep(0.2, 0.0, d) * step(0.0, d);
+          float body = smoothstep(0.0, 0.5, vAlong);
+          gl_FragColor = vec4(uColor, body * (0.16 + 0.5 * comet + 0.4 * uLit));
+        }`,
+    });
+    const core = new THREE.Mesh(new THREE.BufferGeometry(), coreMaterial);
+    scene.add(core);
+
+    const haloMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: time, uLit: lit, uColor: { value: AMBER } },
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv - 0.5;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform float uLit;
         uniform vec3 uColor;
         varying vec2 vUv;
         void main() {
-          float head = fract(uTime * 0.09);
-          float d = head - vUv.x;
-          float pulse = smoothstep(0.22, 0.0, d) * step(0.0, d);
-          float lit = smoothstep(uProgress + 0.02, uProgress - 0.02, vUv.x);
-          float fadeIn = smoothstep(0.0, 0.12, vUv.x);
-          float a = (0.3 + 0.7 * pulse + 0.5 * lit) * fadeIn;
-          gl_FragColor = vec4(uColor, a);
+          float r = length(vUv) * 2.0;
+          float glow = exp(-r * r * 7.0);
+          float beat = 0.75 + 0.25 * sin(uTime * 1.6);
+          gl_FragColor = vec4(uColor, glow * (0.16 * beat + 0.4 * uLit));
         }`,
     });
-    const thread = new THREE.Mesh(new THREE.TubeGeometry(curve, 260, 0.013, 6, false), threadMaterial);
-    scene.add(thread);
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), haloMaterial);
+    scene.add(halo);
 
-    const end = curve.getPoint(1);
-    const node = new THREE.Mesh(
-      new THREE.SphereGeometry(0.06, 24, 24),
-      new THREE.MeshBasicMaterial({ color: AMBER, transparent: true, opacity: 0.9 }),
-    );
-    node.position.copy(end);
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.16, 0.168, 64),
-      new THREE.MeshBasicMaterial({ color: AMBER, transparent: true, opacity: 0.5, side: THREE.DoubleSide }),
-    );
-    ring.position.copy(end);
-    scene.add(node, ring);
+    function weave(end: THREE.Vector3) {
+      const towards = end.clone().sub(CENTER).normalize();
+      const leave = CENTER.clone().addScaledVector(towards, RADIUS + 0.35);
+      const span = end.clone().sub(leave);
+      const main = new THREE.CatmullRomCurve3(
+        [
+          leave,
+          leave.clone().addScaledVector(span, 0.3).add(new THREE.Vector3(0.2, -0.45, 0.5)),
+          leave.clone().addScaledVector(span, 0.6).add(new THREE.Vector3(0.25, -0.5, 0.15)),
+          end.clone().add(new THREE.Vector3(-1.35, -0.62, 0)),
+          end,
+        ],
+        false,
+        "centripetal",
+      );
+
+      const noise = rng(11);
+      const jitter = () => new THREE.Vector3(noise() - 0.5, noise() - 0.5, noise() - 0.5);
+      const position = new Float32Array(STRANDS * (SAMPLES - 1) * 6);
+      const along = new Float32Array(STRANDS * (SAMPLES - 1) * 2);
+      const seed = new Float32Array(STRANDS * (SAMPLES - 1) * 2);
+      let v = 0;
+      for (let s = 0; s < STRANDS; s++) {
+        const dir = towards.clone().addScaledVector(jitter(), 0.85).normalize();
+        const root = CENTER.clone().addScaledVector(dir, RADIUS);
+        const spread = jitter().multiplyScalar(0.9);
+        const path = new THREE.CatmullRomCurve3(
+          [
+            root,
+            root.clone().addScaledVector(dir, 0.55).lerp(leave, 0.35),
+            main.getPoint(0.3).addScaledVector(spread, 0.42),
+            main.getPoint(0.55).addScaledVector(spread, 0.14),
+            main.getPoint(0.8).addScaledVector(spread, 0.03),
+            end,
+          ],
+          false,
+          "centripetal",
+        ).getSpacedPoints(SAMPLES - 1);
+        const id = noise();
+        for (let i = 0; i < SAMPLES - 1; i++) {
+          path[i].toArray(position, v * 3);
+          path[i + 1].toArray(position, v * 3 + 3);
+          along[v] = i / (SAMPLES - 1);
+          along[v + 1] = (i + 1) / (SAMPLES - 1);
+          seed[v] = seed[v + 1] = id;
+          v += 2;
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
+      geometry.setAttribute("along", new THREE.BufferAttribute(along, 1));
+      geometry.setAttribute("seed", new THREE.BufferAttribute(seed, 1));
+      strands.geometry.dispose();
+      strands.geometry = geometry;
+
+      core.geometry.dispose();
+      core.geometry = new THREE.TubeGeometry(main, 220, 0.012, 8, false);
+      halo.position.copy(end);
+    }
+
+    const resize = () => {
+      const box = el.getBoundingClientRect();
+      const w = Math.max(box.width, 1);
+      const h = Math.max(box.height, 1);
+      renderer.setSize(w, h, false);
+      composer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.position.z = camera.aspect < 1 ? 10 / Math.max(camera.aspect, 0.5) : 10;
+      camera.updateProjectionMatrix();
+      dotsMaterial.uniforms.uScale.value = renderer.getPixelRatio() * h * 0.03;
+
+      // Where the line must land: the near edge of the anchor.
+      const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+      const halfW = halfH * camera.aspect;
+      const a = anchor.current?.getBoundingClientRect();
+      let x = 0.25;
+      let y = 0;
+      if (a) {
+        const beside = a.left - box.left > w * 0.3;
+        x = (((beside ? a.left : a.left + a.width / 2) - box.left) / w) * 2 - 1;
+        y = 1 - (((beside ? a.top + a.height / 2 : a.top) - box.top) / h) * 2;
+      }
+      weave(new THREE.Vector3(x * halfW, y * halfH, 0));
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(el);
+    if (anchor.current) observer.observe(anchor.current);
+    resize();
 
     const pointer = { x: 0, y: 0 };
     const onPointer = (e: PointerEvent) => {
@@ -133,37 +332,19 @@ export function Scene({ progress }: { progress: number }) {
     };
     window.addEventListener("pointermove", onPointer, { passive: true });
 
-    const resize = () => {
-      const { clientWidth: w, clientHeight: h } = el;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      // Keep the whole thread in view on narrow screens.
-      camera.position.z = camera.aspect < 1 ? 10 / Math.max(camera.aspect, 0.45) : 10;
-      camera.updateProjectionMatrix();
-      poolMaterial.uniforms.uScale.value = h * renderer.getPixelRatio() * 0.022;
-    };
-    const observer = new ResizeObserver(resize);
-    observer.observe(el);
-    resize();
-
     const clock = new THREE.Clock();
     let frame = 0;
-    let shown = target.current;
+    let spin = 0;
+    let tilt = 0;
     const render = () => {
       const t = clock.getElapsedTime();
-      shown += (target.current - shown) * 0.04;
-      poolMaterial.uniforms.uTime.value = t;
-      threadMaterial.uniforms.uTime.value = t;
-      threadMaterial.uniforms.uProgress.value = shown;
-      pool.rotation.y = t * 0.05;
-      pool.rotation.x = Math.sin(t * 0.1) * 0.1;
-      const beat = 1 + 0.25 * Math.sin(t * 2) + shown * 0.6;
-      ring.scale.setScalar(beat);
-      (ring.material as THREE.MeshBasicMaterial).opacity = 0.2 + 0.5 * shown;
-      camera.position.x += (pointer.x * 0.35 - camera.position.x) * 0.03;
-      camera.position.y += (-pointer.y * 0.25 - camera.position.y) * 0.03;
-      camera.lookAt(0, 0, 0);
-      renderer.render(scene, camera);
+      time.value = t;
+      lit.value += (target.current - lit.value) * 0.04;
+      spin += (pointer.x * 0.12 - spin) * 0.03;
+      tilt += (pointer.y * 0.08 - tilt) * 0.03;
+      globe.rotation.y = t * 0.025 + spin;
+      globe.rotation.x = tilt;
+      composer.render();
       if (!still) frame = requestAnimationFrame(render);
     };
     render();
@@ -177,10 +358,17 @@ export function Scene({ progress }: { progress: number }) {
         mesh.geometry?.dispose();
         (mesh.material as THREE.Material | undefined)?.dispose();
       });
+      composer.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [anchor]);
 
-  return <div ref={mount} aria-hidden className="pointer-events-none absolute inset-0 max-lg:opacity-50 [&>canvas]:h-full [&>canvas]:w-full" />;
+  return (
+    <div
+      ref={mount}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 max-lg:opacity-60 [&>canvas]:h-full [&>canvas]:w-full"
+    />
+  );
 }

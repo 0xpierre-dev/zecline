@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Scene } from "@/components/Scene";
 import { Widget } from "@/components/Widget";
 
@@ -8,6 +8,7 @@ const STEPS = ["Sign once in your Zcash wallet", "Your ZEC becomes BNB on the wa
 
 export default function Home() {
   const [progress, setProgress] = useState(0);
+  const anchor = useRef<HTMLDivElement>(null);
 
   return (
     <main className="relative flex min-h-dvh flex-col overflow-hidden">
@@ -17,7 +18,7 @@ export default function Home() {
       </header>
 
       <div className="relative flex flex-1 items-center">
-        <Scene progress={progress} />
+        <Scene progress={progress} anchor={anchor} />
         <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-6 py-10 sm:px-10 lg:grid-cols-[1.15fr_minmax(0,26rem)]">
           <div className="max-w-xl">
             <h1 className="font-display text-[clamp(2.9rem,7vw,5.4rem)] leading-[0.98] tracking-[-0.01em]">
@@ -30,7 +31,9 @@ export default function Home() {
             </p>
           </div>
 
-          <Widget onProgress={setProgress} />
+          <div ref={anchor}>
+            <Widget onProgress={setProgress} />
+          </div>
         </div>
       </div>
 
