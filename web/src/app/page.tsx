@@ -19,7 +19,7 @@ export default function Home() {
 
       <div className="relative flex flex-1 items-center">
         <Scene progress={progress} anchor={anchor} />
-        <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-6 py-10 sm:px-10 lg:grid-cols-[1.15fr_minmax(0,26rem)]">
+        <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-24 px-6 pt-4 pb-10 sm:px-10 lg:gap-12 lg:py-10 lg:grid-cols-[1.15fr_minmax(0,26rem)]">
           <div className="max-w-xl">
             <h1 className="font-display text-[clamp(2.9rem,7vw,5.4rem)] leading-[0.98] tracking-[-0.01em]">
               Shielded ZEC in.
