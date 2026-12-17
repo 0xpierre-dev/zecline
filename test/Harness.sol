@@ -12,9 +12,10 @@ contract Harness {
     function run(IFourMeme fourMeme, Order calldata o, uint256 fee)
         external
         payable
-        returns (address deposit, uint256 tokens, uint256 recipientBnb, uint256 relayerBnb, uint256 routerBnb)
+        returns (address router_, address deposit, uint256 tokens, uint256 recipientBnb, uint256 relayerBnb, uint256 routerBnb)
     {
         Router router = new Router(fourMeme);
+        router_ = address(router);
         deposit = router.depositAddress(o);
         (bool ok,) = deposit.call{value: msg.value}("");
         require(ok);

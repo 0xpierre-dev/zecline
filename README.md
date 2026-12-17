@@ -14,6 +14,7 @@ the buy fails or the order expired, the BNB goes to the recipient instead.
 pnpm install
 pnpm build   # compiles contracts to out/
 pnpm sim     # runs orders against BNB Chain mainnet state, read-only
+pnpm quote <bnb address> [zec]   # dry ZEC -> BNB quote, creates nothing
 ```
 
 `pnpm sim` needs no key and sends no transaction. Set `BSC_RPC` to use

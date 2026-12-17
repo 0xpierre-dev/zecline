@@ -5,7 +5,8 @@
   "license": "MIT",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "sim": "node test/sim.mjs"
+    "sim": "node test/sim.mjs",
+    "quote": "node scripts/quote.mjs"
   },
   "devDependencies": {
     "solc": "0.8.28",

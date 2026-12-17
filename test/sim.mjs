@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createPublicClient, http, encodeFunctionData, decodeFunctionResult, parseEther, zeroHash } from 'viem';
 import { bsc } from 'viem/chains';
 import { compile } from '../scripts/compile.mjs';
+import { depositAddress } from '../lib/order.mjs';
 
 const FOUR_MEME = '0x5c952063c7fc8610ffdb798152d69f0b9550762b';
 const TOKEN = process.env.TOKEN ?? '0x79da8e49da3c4068c633404947e56c7151ed4444';
@@ -9,7 +10,7 @@ const HARNESS = '0x00000000000000000000000000000000000051aa';
 const CALLER = '0x1111111111111111111111111111111111111234';
 const RECIPIENT = '0x2222222222222222222222222222222222225678';
 
-const { Harness } = compile(['contracts', 'test']);
+const { Harness, Receiver } = compile(['contracts', 'test']);
 const client = createPublicClient({ chain: bsc, transport: http(process.env.BSC_RPC ?? 'https://bsc-rpc.publicnode.com') });
 const now = Number((await client.getBlock()).timestamp);
 
@@ -25,11 +26,12 @@ async function run(order, { value = parseEther('0.01'), fee = parseEther('0.0001
       { address: CALLER, balance: parseEther('10') },
     ],
   });
-  const [deposit, tokens, recipientBnb, relayerBnb, routerBnb] = decodeFunctionResult({
+  const [router, deposit, tokens, recipientBnb, relayerBnb, routerBnb] = decodeFunctionResult({
     abi: Harness.abi,
     functionName: 'run',
     data: res.data,
   });
+  assert.equal(depositAddress(router, Receiver.bytecode, order), deposit);
   return { deposit, tokens, recipientBnb, relayerBnb, routerBnb, value, fee };
 }
 
