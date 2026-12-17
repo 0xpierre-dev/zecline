@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="zecline">
+  <defs>
+    <clipPath id="tile"><rect width="128" height="128" rx="29"/></clipPath>
+    <clipPath id="globe"><circle cx="26" cy="118" r="58"/></clipPath>
+    <radialGradient id="dawn" cx="26" cy="118" r="98" gradientUnits="userSpaceOnUse">
+      <stop offset=".58" stop-color="#f0b340" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#f0b340" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line" x1="63" y1="74" x2="99" y2="31" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f0b340" stop-opacity=".2"/>
+      <stop offset=".45" stop-color="#f0b340"/>
+      <stop offset="1" stop-color="#ffd98a"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="128" height="128" fill="#0c0b0a"/>
+    <rect width="128" height="128" fill="url(#dawn)"/>
+    <circle cx="26" cy="118" r="58" fill="#12100d"/>
+    <g clip-path="url(#globe)" fill="none" stroke="#efe9df" stroke-opacity=".2" stroke-width="1.1" transform="rotate(-24 26 118)">
+      <ellipse cx="26" cy="118" rx="58" ry="21"/>
+      <ellipse cx="26" cy="118" rx="58" ry="42"/>
+      <ellipse cx="26" cy="118" rx="21" ry="58"/>
+      <ellipse cx="26" cy="118" rx="42" ry="58"/>
+    </g>
+    <circle cx="26" cy="118" r="58" fill="none" stroke="#f0b340" stroke-opacity=".85" stroke-width="1.6"/>
+    <g fill="#f0b340">
+      <circle cx="41" cy="87" r="1.7"/>
+      <circle cx="54" cy="101" r="1.2"/>
+      <circle cx="29" cy="101" r="1.1"/>
+      <circle cx="64" cy="114" r="1.4"/>
+      <circle cx="44" cy="112" r="1"/>
+    </g>
+    <path d="M63 74C88 68 72 42 99 31" fill="none" stroke="url(#line)" stroke-width="5.5" stroke-linecap="round"/>
+    <circle cx="99" cy="31" r="14.5" fill="none" stroke="#f0b340" stroke-opacity=".22" stroke-width="1.5"/>
+    <circle cx="99" cy="31" r="8.5" fill="#f0b340"/>
+  </g>
+  <rect x=".75" y=".75" width="126.5" height="126.5" rx="28.25" fill="none" stroke="#2b2823" stroke-width="1.5"/>
+</svg>

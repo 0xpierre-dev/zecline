@@ -1,46 +1,82 @@
-# zecline
+<p align="center">
+  <img src="docs/logo.svg" width="88" alt="">
+</p>
 
-Buy a BNB Chain token straight from shielded ZEC: one signature in a Zcash
-wallet, no funded BNB wallet, no gas.
+<h1 align="center">zecline</h1>
 
-The ZEC is swapped to BNB and lands on a deposit address derived from the
-order (token, recipient, minimum out, fee cap, deadline). Anyone can then
-call `Router.fill`, which buys the token for the recipient on Four.meme. If
-the buy fails or the order expired, the BNB goes to the recipient instead.
+<p align="center">
+  <b>Shielded ZEC in. BNB tokens out.</b><br>
+  Buy a Four.meme launch straight from your shielded Zcash balance.<br>
+  One signature, no BNB wallet to fund first, no gas to find.
+</p>
 
-## Run
+<p align="center">
+  <img src="docs/app.jpg" width="100%" alt="The zecline app: an amount in ZEC, the Four.meme token it buys, and a BNB Chain address">
+</p>
+
+## How it works
+
+1. **Sign once.** Pick a token, an amount and a BNB Chain address, then confirm one payment in [Noir Wallet](https://zknoir.com).
+2. **Your ZEC becomes BNB on the way.** NEAR Intents swaps it and delivers the BNB to a deposit address that exists for your order alone.
+3. **A contract buys and delivers.** `Router.fill` buys the token on [Four.meme](https://four.meme) and sends it to your address.
+
+If the price moved too far or the order ran out of time, the BNB goes to your address instead of the token.
+
+Nobody holds the money in between. The deposit address is computed from the order itself (token, recipient, minimum amount, fee cap, deadline), so the BNB can only go where the order says. Anyone may call `fill`; whoever does is paid back for the gas out of the order, never more than its fee cap.
+
+## What stays private
+
+- Your ZEC leaves the shielded pool for a one-time address. The amount shows; where it came from does not.
+- The tokens land on an address with no funding history: nothing ties it to an exchange account or to another wallet of yours. The app can make a fresh one in the browser.
+- Quotes and chain reads go straight from your browser to the swap service and to a BNB Chain node. The app's own server hears about an order only when it is time to fill it.
+- The app adds no account, no cookie and no analytics.
+
+The swap and the purchase are public, like any other: anyone can see that a token was bought with ZEC from the shielded pool, not by whom.
+
+## First run on mainnet
+
+| | |
+|---|---|
+| Paid | 0.01 ZEC, shielded |
+| Received | 418,881 tokens |
+| Time | 1 min 52 s from payment to delivery |
+| Transactions | [Zcash](https://blockchair.com/zcash/transaction/31fb8c373281a76ec6ae2bde377f71fd8ebcd544f5f65e160f74a7cae556d175) · [BNB Chain](https://bscscan.com/tx/0x0b68817ef5d15148d2e2d84f8d70c9a9fc654b3beae2f68dcfa7b8cb7ada8701) |
+
+## Run it
 
 ```sh
 pnpm install
-pnpm build   # compiles contracts to out/
-pnpm sim     # runs orders against BNB Chain mainnet state, read-only
-pnpm quote <bnb address> [zec]   # dry ZEC -> BNB quote, creates nothing
+pnpm build   # compiles the contracts
+pnpm sim     # plays orders against live BNB Chain state, sends nothing
 
-pnpm deploy:router          # estimates the cost, sends nothing
-pnpm deploy:router --send   # deploys with DEPLOYER_KEY from .env
-pnpm try:router <router>    # one order by hand, dry until --send
-```
-
-Add `--testnet` to both for BNB Chain testnet. Four.meme is not there, so
-the router is deployed against a stand-in that sells its own token.
-
-`pnpm sim` needs no key and sends no transaction. Set `BSC_RPC` to use
-another endpoint and `TOKEN` to try another Four.meme token.
-
-## Web app
-
-```sh
 cd web
 pnpm install
+cp .env.example .env.local   # router address and relayer key
 pnpm dev
 ```
 
-A single page: pick a token, an amount and a BNB Chain address, sign once in
-Noir Wallet. Quotes and chain reads go straight from the browser; the only
-server route is `/api/fill`, which sends `Router.fill` and can do nothing
-else with an order. Copy `web/.env.example` to `web/.env.local` to set the
-router address and the relayer key.
+A few more commands at the root. The last two only estimate until you add `--send`, and take `--testnet`.
+
+```sh
+pnpm quote <bnb address> [zec]   # ZEC to BNB quote, creates nothing
+pnpm deploy:router               # deploys the router
+pnpm try:router <router>         # one order by hand, without the ZEC leg
+```
+
+Four.meme is not on testnet, so there the router is deployed against a stand-in that sells its own token.
+
+## Where things are
+
+| | |
+|---|---|
+| `contracts/Router.sol` | everything that runs on chain, about a hundred lines |
+| `web/` | the app: one page, one server route that sends `fill` |
+| `scripts/`, `test/` | deploy, try and simulate |
 
 ## Status
 
-Router on BNB Chain: `0xd4c464da6c5104019f5433b06ead07e7d2fddd0c`. Not audited.
+- Router on BNB Chain: [`0xd4c464da6c5104019f5433b06ead07e7d2fddd0c`](https://bscscan.com/address/0xd4c464da6c5104019f5433b06ead07e7d2fddd0c)
+- Not audited. Small amounts only.
+- Launches priced in BNB and still on their curve, for now.
+
+MIT license.
