@@ -31,7 +31,8 @@ export default function Home() {
             </p>
           </div>
 
-          <div ref={anchor}>
+          <div ref={anchor} className="relative">
+            <span aria-hidden className="port" />
             <Widget onProgress={setProgress} />
           </div>
         </div>

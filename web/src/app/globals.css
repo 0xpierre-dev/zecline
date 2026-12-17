@@ -33,6 +33,14 @@ body {
   .panel {
     @apply rounded-2xl border border-line bg-coal;
   }
+  /* Where the line plugs into the form: top on phones, side on wide screens. */
+  .port {
+    @apply absolute top-0 left-1/2 z-10 size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber
+      lg:top-1/2 lg:left-0;
+    box-shadow:
+      0 0 0 3px var(--color-night),
+      0 0 14px 2px color-mix(in srgb, var(--color-amber) 70%, transparent);
+  }
   .amount {
     @apply min-w-0 flex-1 bg-transparent font-mono text-[28px] tracking-tight outline-none placeholder:text-faint;
   }
