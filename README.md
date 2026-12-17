@@ -55,7 +55,7 @@ cp .env.example .env.local   # router address and relayer key
 pnpm dev
 ```
 
-A few more commands at the root. The last two only estimate until you add `--send`, and take `--testnet`.
+A few more commands at the root. `deploy:router` and `try:router` only estimate until you add `--send`, and take `--testnet`.
 
 ```sh
 pnpm quote <bnb address> [zec]   # ZEC to BNB quote, creates nothing
