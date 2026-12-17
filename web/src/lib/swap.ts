@@ -44,6 +44,15 @@ export async function quote({ zatoshi, recipient, refundTo, live = false }: Quot
   };
 }
 
+/** Dollars for one ZEC, as the swap service sees it. */
+export async function zecPrice(): Promise<number | null> {
+  const res = await fetch(`${SWAP_API}/tokens`, { referrerPolicy: "no-referrer" });
+  if (!res.ok) return null;
+  const tokens: { assetId: string; price?: number }[] = await res.json();
+  const price = tokens.find((t) => t.assetId === ZEC)?.price;
+  return price && price > 0 ? price : null;
+}
+
 export type SwapStatus = "waiting" | "swapping" | "done" | "refunded" | "failed";
 
 export async function swapStatus(payTo: string): Promise<SwapStatus> {

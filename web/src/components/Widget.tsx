@@ -8,7 +8,7 @@ import { MAX_FEE, ORDER_TTL, ROUTER, SLIPPAGE_BPS } from "@/lib/config";
 import { type Outcome, findFill, readFill } from "@/lib/fill";
 import { type Order, depositAddress, fromWire, randomSalt, toWire } from "@/lib/order";
 import { type Pending, setPending, usePending } from "@/lib/pending";
-import { quote, swapStatus } from "@/lib/swap";
+import { quote, swapStatus, zecPrice } from "@/lib/swap";
 import { type Wallet, connect, hasWallet, pay } from "@/lib/wallet";
 
 const DRY_REFUND = "t1KfwsnwJeNRVjQGBDZhwKskpQbih2qx5Ua";
@@ -30,6 +30,18 @@ function compact(value: bigint, decimals: number) {
   );
 }
 
+/** Keeps what a number field may hold: digits and one decimal point. */
+function numeric(raw: string, decimals: number) {
+  let s = raw.replace(/,/g, ".").replace(/[^\d.]/g, "");
+  const dot = s.indexOf(".");
+  if (dot !== -1) s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, "").slice(0, decimals);
+  s = s.replace(/^0+(?=\d)/, "");
+  return (s.startsWith(".") ? `0${s}` : s).slice(0, 14);
+}
+
+const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const trim = (n: number, decimals: number) => n.toFixed(decimals).replace(/\.?0+$/, "");
+
 function zatoshi(zec: string): bigint | null {
   if (!/^\d*\.?\d{0,8}$/.test(zec) || !Number(zec)) return null;
   return parseUnits(zec, 8);
@@ -42,7 +54,9 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [tokenInput, setTokenInput] = useState("");
   const [token, setToken] = useState<Token | null>(null);
-  const [zec, setZec] = useState("");
+  const [typed, setTyped] = useState("");
+  const [inDollars, setInDollars] = useState(false);
+  const [price, setPrice] = useState<number | null>(null);
   const [recipient, setRecipient] = useState("");
   const [fresh, setFresh] = useState<Hex | null>(null);
   const [quoted, setQuoted] = useState<Estimate | null>(null);
@@ -64,6 +78,30 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
       stale = true;
     };
   }, [tokenInput]);
+
+  useEffect(() => {
+    let stale = false;
+    const load = () =>
+      zecPrice()
+        .then((p) => !stale && p && setPrice(p))
+        .catch(() => {});
+    load();
+    const timer = setInterval(load, 60_000);
+    return () => {
+      stale = true;
+      clearInterval(timer);
+    };
+  }, []);
+
+  // The order is always made in ZEC; dollars are only another way to type it.
+  const zec = !inDollars ? typed : price && Number(typed) ? trim(Number(typed) / price, 8) : "";
+  const other = !Number(zec) || !price ? null : inDollars ? `${trim(Number(zec), 6)} ZEC` : dollars.format(Number(zec) * price);
+
+  function swapUnit() {
+    if (!price) return;
+    setTyped(!Number(zec) ? "" : inDollars ? zec : (Number(zec) * price).toFixed(2));
+    setInDollars(!inDollars);
+  }
 
   const amount = zatoshi(zec);
   const to = isAddress(recipient) ? (recipient as Address) : null;
@@ -231,7 +269,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
 
   function reset() {
     setDone(null);
-    setZec("");
+    setTyped("");
     setPhase("form");
   }
 
@@ -309,16 +347,31 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
 
   return (
     <section className="panel p-2">
-      <Field label="You pay">
+      <Field label="You pay" aside={other && `≈ ${other}`}>
+        {inDollars && <span className="amount flex-none text-faint">$</span>}
         <input
           inputMode="decimal"
+          autoComplete="off"
           placeholder="0.00"
-          value={zec}
-          onChange={(e) => setZec(e.target.value.replace(",", "."))}
+          value={typed}
+          onChange={(e) => setTyped(numeric(e.target.value, inDollars ? 2 : 8))}
           className="amount"
-          aria-label="Amount in ZEC"
+          aria-label={inDollars ? "Amount in dollars" : "Amount in ZEC"}
         />
-        <Unit>ZEC</Unit>
+        <button
+          type="button"
+          onClick={swapUnit}
+          disabled={!price}
+          title={inDollars ? "Type in ZEC" : "Type in dollars"}
+          className="flex shrink-0 items-center gap-1.5 rounded-full border border-line px-3 py-1 text-[13px] text-muted transition hover:border-faint hover:text-ink disabled:hover:border-line disabled:hover:text-muted"
+        >
+          {inDollars ? "USD" : "ZEC"}
+          {price && (
+            <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden>
+              <path d="M3.5 1.5v9M3.5 1.5 1.5 3.5M3.5 1.5l2 2M8.5 10.5v-9M8.5 10.5l-2-2M8.5 10.5l2-2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
+        </button>
       </Field>
 
       <Field label="You get">
@@ -393,10 +446,13 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, aside, children }: { label: string; aside?: React.ReactNode; children: React.ReactNode }) {
   return (
     <label className="mb-2 block rounded-xl bg-night px-5 py-4 focus-within:ring-1 focus-within:ring-line short:py-3">
-      <span className="block text-[12px] tracking-wide text-faint">{label}</span>
+      <span className="flex justify-between gap-3 text-[12px] tracking-wide text-faint">
+        {label}
+        {aside && <span className="font-mono tracking-normal text-muted">{aside}</span>}
+      </span>
       <span className="mt-1 flex items-center gap-3">{children}</span>
     </label>
   );
