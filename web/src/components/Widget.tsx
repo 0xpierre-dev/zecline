@@ -9,6 +9,7 @@ import { type Outcome, findFill, readFill } from "@/lib/fill";
 import { type Order, depositAddress, fromWire, randomSalt, toWire } from "@/lib/order";
 import { type Pending, setPending, usePending } from "@/lib/pending";
 import { quote, swapStatus, zecPrice } from "@/lib/swap";
+import { type Launch, trending } from "@/lib/trending";
 import { type Wallet, connect, hasWallet, pay } from "@/lib/wallet";
 
 const DRY_REFUND = "t1KfwsnwJeNRVjQGBDZhwKskpQbih2qx5Ua";
@@ -55,6 +56,8 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
   const [tokenInput, setTokenInput] = useState("");
   const [token, setToken] = useState<Token | null>(null);
   const [typed, setTyped] = useState("");
+  const [launches, setLaunches] = useState<Launch[] | null>(null);
+  const [browsing, setBrowsing] = useState(false);
   const [inDollars, setInDollars] = useState(false);
   const [price, setPrice] = useState<number | null>(null);
   const [recipient, setRecipient] = useState("");
@@ -113,6 +116,16 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
     setTokenInput(value);
     setToken(null);
     setError(null);
+    setBrowsing(false);
+  }
+
+  function browse() {
+    setBrowsing(!browsing);
+    if (browsing) return;
+    setLaunches(null);
+    trending()
+      .then(setLaunches)
+      .catch(() => setLaunches([]));
   }
 
   useEffect(() => {
@@ -392,7 +405,48 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
           />
         )}
         {token && <Unit>{token.symbol}</Unit>}
+        {!token && !tokenInput && (
+          <button type="button" onClick={browse} className="shrink-0 text-[13px] text-amber hover:underline">
+            {browsing ? "Close" : "Trending"}
+          </button>
+        )}
       </Field>
+
+      {browsing && !token && (
+        <div className="mb-2 rounded-xl bg-night px-5 py-3">
+          <p className="flex justify-between text-[12px] tracking-wide text-faint">
+            <span>Most bought in the last hour</span>
+            <span>curve filled</span>
+          </p>
+          {!launches ? (
+            <p className="py-3 text-[13px] text-faint">Reading the chain…</p>
+          ) : !launches.length ? (
+            <p className="py-3 text-[13px] text-faint">No launch priced in BNB was bought in the last hour.</p>
+          ) : (
+            <ul className="mt-1">
+              {launches.map((launch) => {
+                const filled = Math.round(launch.progress * 100);
+                return (
+                  <li key={launch.address}>
+                    <button
+                      type="button"
+                      onClick={() => pickToken(launch.address)}
+                      className="group flex w-full items-center gap-3 py-2 text-left"
+                    >
+                      <span className="max-w-[45%] shrink-0 truncate text-[15px] text-ink">{launch.symbol}</span>
+                      <span className="min-w-0 flex-1 truncate text-[13px] text-faint group-hover:text-muted">{launch.name}</span>
+                      <span className="h-1 w-12 shrink-0 overflow-hidden rounded-full bg-line">
+                        <span className="block h-full rounded-full bg-amber" style={{ width: `${filled}%` }} />
+                      </span>
+                      <span className="w-9 shrink-0 text-right font-mono text-[12px] text-muted">{filled}%</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
 
       <Field label="To">
         <input

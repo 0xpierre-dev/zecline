@@ -16,7 +16,7 @@
 
 ## How it works
 
-1. **Sign once.** Pick a token, an amount and a BNB Chain address, then confirm one payment in [Noir Wallet](https://zknoir.com).
+1. **Sign once.** Pick a token (paste its address, or choose among the launches bought in the last hour, read straight from the chain), an amount and a BNB Chain address, then confirm one payment in [Noir Wallet](https://zknoir.com).
 2. **Your ZEC becomes BNB on the way.** NEAR Intents swaps it and delivers the BNB to a deposit address that exists for your order alone.
 3. **A contract buys and delivers.** `Router.fill` buys the token on [Four.meme](https://four.meme) and sends it to your address.
 
