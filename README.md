@@ -35,7 +35,7 @@ The swap and the purchase are public, like any other: anyone can see that a toke
 
 ## Guard rails
 
-- **A price floor.** The price may move 5% between the quote and the purchase. Past that, you get the BNB back instead of fewer tokens.
+- **A price floor.** The price may move 5% between the quote and the purchase. Past that, you get the BNB back instead of fewer tokens. The contract counts what you received itself rather than taking the launchpad's word for it.
 - **No front-running.** The purchase goes to block builders privately: the order is not seen before it is in a block, so nobody can trade around it.
 - **A capped fee.** Whoever fills the order keeps at most 0.0001 BNB for the gas.
 - **A key you cannot lose by accident.** When the app makes a fresh address, it will not let you buy before you have copied its key.
@@ -77,14 +77,14 @@ Four.meme is not on testnet, so there the router is deployed against a stand-in 
 
 | | |
 |---|---|
-| `contracts/Router.sol` | everything that runs on chain, about a hundred lines |
+| `contracts/Router.sol` | everything that runs on chain, about a hundred and fifty lines |
 | `web/` | the app: one page, one server route that sends `fill` |
 | `scripts/`, `test/` | deploy, try and simulate |
 
 ## Status
 
-- Router on BNB Chain: [`0xd4c464da6c5104019f5433b06ead07e7d2fddd0c`](https://bscscan.com/address/0xd4c464da6c5104019f5433b06ead07e7d2fddd0c#code), source on BscScan.
+- Router on BNB Chain: [`0x6dfc5c6a354f6a59150e55ab242529f3426d6fc1`](https://bscscan.com/address/0x6dfc5c6a354f6a59150e55ab242529f3426d6fc1#code).
 - Not audited. Small amounts only.
-- Launches priced in BNB and still on their curve, for now.
+- Launches still on their curve, whether priced in BNB or in another asset such as USDT.
 
 MIT license.
