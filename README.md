@@ -43,4 +43,4 @@ router address and the relayer key.
 
 ## Status
 
-Not deployed, not audited.
+Router on BNB Chain: `0xd4c464da6c5104019f5433b06ead07e7d2fddd0c`. Not audited.

@@ -21,7 +21,7 @@ const option = (name) => (has(name) ? process.argv[process.argv.indexOf(`--${nam
 
 const router = process.argv[2];
 if (!router || !isAddress(router))
-  throw new Error('usage: pnpm try:router <router> [--testnet] [--token <address>] [--value 0.001] [--refund] [--send | --resume]');
+  throw new Error('usage: pnpm try:router <router> [--testnet] [--token <address>] [--value 0.001] [--refund] [--send | --pay-only | --resume]');
 const account = signer();
 if (!account) throw new Error('Set DEPLOYER_KEY in .env');
 
@@ -58,7 +58,7 @@ const erc20 = parseAbi(['function balanceOf(address) view returns (uint256)']);
 const held = () =>
   client.readContract({ address: order.token, abi: erc20, functionName: 'balanceOf', args: [order.recipient] });
 
-if (!has('send') && !has('resume')) {
+if (!has('send') && !has('pay-only') && !has('resume')) {
   // The same fill, with the deposit funded for this one call only.
   await client.simulateContract({
     account: account.address,
@@ -92,6 +92,11 @@ if (!has('send') && !has('resume')) {
     const paid = await wallet.sendTransaction({ to: deposit, value });
     console.log(`Paid ${paid}, waiting…`);
     await client.waitForTransactionReceipt({ hash: paid, confirmations: 3 });
+  }
+  // Leaves the fill to someone else, the app's relayer for one.
+  if (has('pay-only')) {
+    console.log(`Deposit is in. The order is in ${SAVED}.`);
+    process.exit(0);
   }
 
   const before = await held();
