@@ -9,6 +9,7 @@ import { routerAbi } from "@/lib/generated";
 import { type Outcome, findFill, readFill } from "@/lib/fill";
 import { type Order, depositAddress, fromWire, randomSalt, toWire } from "@/lib/order";
 import { type Pending, setPending, usePending } from "@/lib/pending";
+import { picture } from "@/lib/pictures";
 import { type Prices, prices, quote, swapStatus } from "@/lib/swap";
 import { type Launch, trending } from "@/lib/trending";
 import { type Wallet, connect, hasWallet, pay } from "@/lib/wallet";
@@ -579,12 +580,21 @@ function Unit({ children }: { children: React.ReactNode }) {
 
 /** The launch's picture when it is one of the listed ones, its first letter otherwise. */
 function Avatar({ address, symbol, listed }: { address: string; symbol: string; listed: boolean }) {
-  const [broken, setBroken] = useState(false);
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    if (!listed) return;
+    let stale = false;
+    picture(address).then((url) => !stale && setSrc(url));
+    return () => {
+      stale = true;
+    };
+  }, [address, listed]);
+
   return (
     <span className="grid size-6 shrink-0 place-items-center overflow-hidden rounded-full bg-line text-[11px] text-muted">
-      {listed && !broken ? (
+      {listed && src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/api/icon?token=${address}`} alt="" className="size-full object-cover" onError={() => setBroken(true)} />
+        <img src={src} alt="" referrerPolicy="no-referrer" className="size-full object-cover" onError={() => setSrc(null)} />
       ) : (
         [...symbol][0]
       )}
