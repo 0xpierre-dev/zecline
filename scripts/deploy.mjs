@@ -5,6 +5,7 @@ import { chain, client, signer, testnet, transport } from './network.mjs';
 import { depositAddress } from '../lib/order.mjs';
 
 const FOUR_MEME = '0x5c952063c7fc8610FFDB798152D69F0B9550762b';
+const HELPER = '0xF251F83e40a78868FcfA3FA4599Dad6494E46034';
 const send = process.argv.includes('--send');
 
 const { Router, Receiver, MockFourMeme } = compile(testnet ? ['contracts', 'test'] : ['contracts']);
@@ -14,11 +15,12 @@ if (!readFileSync('web/src/lib/generated.ts', 'utf8').includes(Receiver.bytecode
 
 const account = signer();
 const from = account?.address ?? '0x000000000000000000000000000000000000dEaD';
-const routerData = (fourMeme) => encodeDeployData({ abi: Router.abi, bytecode: Router.bytecode, args: [fourMeme] });
+const routerData = (fourMeme, helper) =>
+  encodeDeployData({ abi: Router.abi, bytecode: Router.bytecode, args: [fourMeme, helper] });
 // Four.meme only exists on mainnet: a test network gets a stand-in.
 const mockData = testnet ? encodeDeployData({ abi: MockFourMeme.abi, bytecode: MockFourMeme.bytecode }) : null;
 
-let gas = await client.estimateGas({ account: from, data: routerData(FOUR_MEME) });
+let gas = await client.estimateGas({ account: from, data: routerData(FOUR_MEME, HELPER) });
 if (mockData) gas += await client.estimateGas({ account: from, data: mockData });
 const gasPrice = await client.getGasPrice();
 const cost = gas * gasPrice;
@@ -43,9 +45,9 @@ if (!account) {
       return receipt.contractAddress;
     };
 
-    const fourMeme = mockData ? await create(mockData) : FOUR_MEME;
-    if (mockData) console.log(`Stand-in for Four.meme at ${fourMeme}`);
-    const router = await create(routerData(fourMeme));
+    const standIn = mockData ? await create(mockData) : null;
+    if (standIn) console.log(`Stand-in for Four.meme at ${standIn}`);
+    const router = await create(routerData(standIn ?? FOUR_MEME, standIn ?? HELPER));
 
     // The live contract and the off-chain derivation must agree on where an order's BNB goes.
     const order = { token: FOUR_MEME, recipient: account.address, minOut: 1n, maxFee: 1n, deadline: 1n, salt: zeroHash };
