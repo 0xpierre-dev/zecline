@@ -42,14 +42,15 @@ The swap and the purchase are public, like any other: anyone can see that a toke
 - **An order you cannot lose either.** The order lives in your browser; while it runs, the app hands you a link that carries it, to follow it from any other browser. The link sits after the `#`, so it is never sent to a server.
 - **A key you cannot lose by accident.** When the app makes a fresh address, it will not let you buy before you have copied its key.
 
-## First run on mainnet
+## A real run on mainnet
 
 | | |
 |---|---|
-| Paid | 0.01 ZEC, shielded |
-| Received | 418,881 tokens |
-| Time | 1 min 52 s from payment to delivery |
-| Transactions | [Zcash](https://blockchair.com/zcash/transaction/31fb8c373281a76ec6ae2bde377f71fd8ebcd544f5f65e160f74a7cae556d175) · [BNB Chain](https://bscscan.com/tx/0x0b68817ef5d15148d2e2d84f8d70c9a9fc654b3beae2f68dcfa7b8cb7ada8701) |
+| Paid | 0.01 ZEC, shielded, from Noir Wallet |
+| Received | 238,138 tokens of a launch priced in USDT |
+| Floor | 230,360 tokens: the quote less the 5% the price may move |
+| Time | about four minutes from payment to delivery |
+| Purchase | [on BscScan](https://bscscan.com/tx/0xb14ffe7eb52abad7d0837a048592856c21c6434c94921ab5a0b08e69733e580b) |
 
 ## Run it
 
