@@ -18,7 +18,11 @@ pnpm quote <bnb address> [zec]   # dry ZEC -> BNB quote, creates nothing
 
 pnpm deploy:router          # estimates the cost, sends nothing
 pnpm deploy:router --send   # deploys with DEPLOYER_KEY from .env
+pnpm try:router <router>    # one order by hand, dry until --send
 ```
+
+Add `--testnet` to both for BNB Chain testnet. Four.meme is not there, so
+the router is deployed against a stand-in that sells its own token.
 
 `pnpm sim` needs no key and sends no transaction. Set `BSC_RPC` to use
 another endpoint and `TOKEN` to try another Four.meme token.

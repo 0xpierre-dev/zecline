@@ -7,15 +7,16 @@ import { depositAddress } from '../lib/order.mjs';
 const FOUR_MEME = '0x5c952063c7fc8610ffdb798152d69f0b9550762b';
 const TOKEN = process.env.TOKEN ?? '0x79da8e49da3c4068c633404947e56c7151ed4444';
 const HARNESS = '0x00000000000000000000000000000000000051aa';
+const MOCK = '0x00000000000000000000000000000000000051ab';
 const CALLER = '0x1111111111111111111111111111111111111234';
 const RECIPIENT = '0x2222222222222222222222222222222222225678';
 
-const { Harness, Receiver } = compile(['contracts', 'test']);
+const { Harness, Receiver, MockFourMeme } = compile(['contracts', 'test']);
 const client = createPublicClient({ chain: bsc, transport: http(process.env.BSC_RPC ?? 'https://bsc-rpc.publicnode.com') });
 const now = Number((await client.getBlock()).timestamp);
 
-async function run(order, { value = parseEther('0.01'), fee = parseEther('0.0001') } = {}) {
-  const data = encodeFunctionData({ abi: Harness.abi, functionName: 'run', args: [FOUR_MEME, order, fee] });
+async function run(order, { value = parseEther('0.01'), fee = parseEther('0.0001'), fourMeme = FOUR_MEME } = {}) {
+  const data = encodeFunctionData({ abi: Harness.abi, functionName: 'run', args: [fourMeme, order, fee] });
   const res = await client.call({
     account: CALLER,
     to: HARNESS,
@@ -23,6 +24,7 @@ async function run(order, { value = parseEther('0.01'), fee = parseEther('0.0001
     value,
     stateOverride: [
       { address: HARNESS, code: Harness.deployedBytecode },
+      { address: MOCK, code: MockFourMeme.deployedBytecode },
       { address: CALLER, balance: parseEther('10') },
     ],
   });
@@ -67,4 +69,13 @@ const base = {
 {
   await assert.rejects(run(base, { fee: parseEther('0.002') }));
   console.log('fee cap  ok');
+}
+// The stand-in used on a test network behaves like the real thing for the router.
+{
+  const r = await run({ ...base, token: MOCK }, { fourMeme: MOCK });
+  assert.equal(r.tokens, (r.value - r.fee) * 1_000_000n);
+  const back = await run({ ...base, token: MOCK, minOut: 2n ** 255n }, { fourMeme: MOCK });
+  assert.equal(back.tokens, 0n);
+  assert.equal(back.recipientBnb, back.value - back.fee);
+  console.log('stand-in ok');
 }
