@@ -61,6 +61,7 @@ A few more commands at the root. The last two only estimate until you add `--sen
 pnpm quote <bnb address> [zec]   # ZEC to BNB quote, creates nothing
 pnpm deploy:router               # deploys the router
 pnpm try:router <router>         # one order by hand, without the ZEC leg
+pnpm verify:router <router> <tx> # checks the source rebuilds a deployment, for a block explorer
 ```
 
 Four.meme is not on testnet, so there the router is deployed against a stand-in that sells its own token.

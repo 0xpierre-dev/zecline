@@ -8,7 +8,8 @@
     "sim": "node test/sim.mjs",
     "quote": "node scripts/quote.mjs",
     "deploy:router": "node --env-file-if-exists=.env scripts/deploy.mjs",
-    "try:router": "node --env-file-if-exists=.env scripts/try.mjs"
+    "try:router": "node --env-file-if-exists=.env scripts/try.mjs",
+    "verify:router": "node scripts/verify.mjs"
   },
   "devDependencies": {
     "solc": "0.8.28",
