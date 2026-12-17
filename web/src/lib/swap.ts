@@ -56,7 +56,8 @@ export async function prices(): Promise<Prices | null> {
   return zec && bnb && zec > 0 && bnb > 0 ? { zec, bnb } : null;
 }
 
-export type SwapStatus = "waiting" | "swapping" | "done" | "refunded" | "failed";
+/** "seen": the payment is known and Zcash is confirming it. "swapping": it is being turned into BNB. */
+export type SwapStatus = "waiting" | "seen" | "swapping" | "done" | "refunded" | "failed";
 
 export async function swapStatus(payTo: string): Promise<SwapStatus> {
   const res = await fetch(`${SWAP_API}/status?depositAddress=${encodeURIComponent(payTo)}`, {
@@ -67,6 +68,7 @@ export async function swapStatus(payTo: string): Promise<SwapStatus> {
   if (status === "SUCCESS") return "done";
   if (status === "REFUNDED") return "refunded";
   if (status === "FAILED") return "failed";
-  if (status === "PROCESSING" || status === "KNOWN_DEPOSIT_TX") return "swapping";
+  if (status === "KNOWN_DEPOSIT_TX") return "seen";
+  if (status === "PROCESSING") return "swapping";
   return "waiting";
 }

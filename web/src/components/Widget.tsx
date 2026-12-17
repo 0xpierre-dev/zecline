@@ -10,14 +10,14 @@ import { type Outcome, findFill, readFill } from "@/lib/fill";
 import { type Order, depositAddress, fromWire, randomSalt, toWire } from "@/lib/order";
 import { type Pending, restoreFromLink, setPending, toLink, usePending } from "@/lib/pending";
 import { picture } from "@/lib/pictures";
-import { type Prices, prices, quote, swapStatus } from "@/lib/swap";
+import { type Prices, type SwapStatus, prices, quote, swapStatus } from "@/lib/swap";
 import { type Launch, trending } from "@/lib/trending";
 import { type Wallet, connect, hasWallet, pay } from "@/lib/wallet";
 
 const DRY_REFUND = "t1KfwsnwJeNRVjQGBDZhwKskpQbih2qx5Ua";
 
 type Phase = "form" | "signing" | "swapping" | "buying" | "done" | "refunded";
-type Estimate = { key: string; bnb: bigint; tokens: bigint; seconds: number };
+type Estimate = { key: string; bnb: bigint; tokens: bigint };
 
 const STEPS: { phase: Phase; label: string }[] = [
   { phase: "signing", label: "Sign" },
@@ -68,6 +68,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
   useEffect(restoreFromLink, []);
   const [stage, setPhase] = useState<Phase>("form");
   const [link, setLink] = useState<"copied" | "shown" | null>(null);
+  const [swap, setSwap] = useState<SwapStatus>("waiting");
   const phase: Phase = pending && stage === "form" ? "swapping" : stage;
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [tokenInput, setTokenInput] = useState("");
@@ -154,7 +155,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
         const q = await quote({ zatoshi: amount, recipient: to ?? token.address, refundTo: DRY_REFUND });
         if (q.bnbOut <= MAX_FEE) throw new Error("Amount too small");
         const tokens = await estimateOut(token.address, q.bnbOut - MAX_FEE);
-        if (!stale) setQuoted({ key, bnb: q.bnbOut, tokens, seconds: q.seconds });
+        if (!stale) setQuoted({ key, bnb: q.bnbOut, tokens });
       } catch (e) {
         if (!stale) setError((e as Error).message.split("\n")[0]);
       }
@@ -268,6 +269,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
           client.getBalance({ address: deposit }),
           client.getCode({ address: deposit }),
         ]);
+        setSwap(status);
         if (balance === 0n) {
           if (code) {
             // Already filled, by an earlier visit or by someone else: read it back from the chain.
@@ -299,13 +301,16 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
     };
 
     tick();
-    const timer = setInterval(tick, 8000);
+    // Whatever time is lost here is added to the wait, so look often.
+    const timer = setInterval(tick, 3000);
     return () => clearInterval(timer);
   }, [pending, phase]);
 
   function reset() {
     setDone(null);
     setTyped("");
+    setSwap("waiting");
+    setLink(null);
     setPhase("form");
   }
 
@@ -329,7 +334,15 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
 
         <div>
           {phase === "signing" && <Big title="Confirm in Noir Wallet" note="Your ZEC leaves the shielded pool once." />}
-          {phase === "swapping" && <Big title="Swapping ZEC to BNB" note="Usually under ten minutes. Keep this tab open." live />}
+          {phase === "swapping" && swap === "swapping" && (
+            <Big title="Swapping ZEC to BNB" note="Seconds from now. Keep this tab open." live />
+          )}
+          {phase === "swapping" && swap === "seen" && (
+            <Big title="Zcash is confirming" note="A block or two, usually a couple of minutes. Keep this tab open." live />
+          )}
+          {phase === "swapping" && swap !== "swapping" && swap !== "seen" && (
+            <Big title="Sending your ZEC" note="Waiting for the payment to show up on Zcash. Keep this tab open." live />
+          )}
           {phase === "buying" && <Big title={`Buying ${symbol}`} note="The contract is placing your order." live />}
           {phase === "done" && <Big title={`${done?.amount} ${symbol}`} note="Delivered to your address." />}
           {phase === "refunded" && (
@@ -575,7 +588,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
           ) : fresh && !saved ? (
             "Copy the key of the new wallet before buying."
           ) : estimate ? (
-            `≈ ${Number(formatUnits(estimate.bnb, 18)).toFixed(4)} BNB · about ${Math.round(estimate.seconds / 60)} min · refunded in BNB if the price slips`
+            `≈ ${Number(formatUnits(estimate.bnb, 18)).toFixed(4)} BNB · a few minutes, the time Zcash confirms · refunded in BNB if the price slips`
           ) : !ROUTER ? (
             "Preview only: the router is not deployed yet."
           ) : wallet ? (
