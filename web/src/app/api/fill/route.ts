@@ -59,10 +59,12 @@ export async function POST(request: Request) {
     );
     // The transaction carries the whole order. Sent privately, nobody sees it before it is in a
     // block, so nobody can trade around it. The public route is only the fallback.
-    const hash = await quiet
-      .sendRawTransaction({ serializedTransaction: raw })
-      .catch(() => client.sendRawTransaction({ serializedTransaction: raw }));
-    return Response.json({ hash });
+    let unseen = true;
+    const hash = await quiet.sendRawTransaction({ serializedTransaction: raw }).catch(() => {
+      unseen = false;
+      return client.sendRawTransaction({ serializedTransaction: raw });
+    });
+    return Response.json({ hash, private: unseen });
   } catch {
     return Response.json({ error: "fill failed" }, { status: 502 });
   }
