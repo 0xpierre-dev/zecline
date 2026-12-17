@@ -20,7 +20,7 @@ const option = (name) => (has(name) ? process.argv[process.argv.indexOf(`--${nam
 
 const router = process.argv[2];
 if (!router || !isAddress(router))
-  throw new Error('usage: pnpm try:router <router> [--testnet] [--token <address>] [--value 0.001] [--refund] [--send | --pay-only | --resume]');
+  throw new Error('usage: pnpm try:router <router> [--testnet] [--token <address>] [--value 0.001] [--refund] [--saved] [--send | --pay-only | --resume]');
 const account = signer();
 if (!account) throw new Error('Set DEPLOYER_KEY in .env');
 
@@ -30,7 +30,8 @@ const value = parseEther(option('value') ?? '0.001');
 const fee = value / 100n;
 
 let order;
-if (has('resume')) {
+// --saved pays and fills the order already in the file; --resume only fills it.
+if (has('resume') || has('saved')) {
   const saved = JSON.parse(readFileSync(SAVED, 'utf8'));
   order = { ...saved, minOut: BigInt(saved.minOut), maxFee: BigInt(saved.maxFee), deadline: BigInt(saved.deadline) };
 } else {
@@ -83,8 +84,10 @@ if (!has('send') && !has('pay-only') && !has('resume')) {
   const wallet = createWalletClient({ account, chain, transport });
   if (!has('resume')) {
     // Without the order the deposit cannot be claimed: keep it before paying.
-    mkdirSync('out', { recursive: true });
-    writeFileSync(SAVED, JSON.stringify(order, (_, v) => (typeof v === 'bigint' ? v.toString() : v), 2));
+    if (!has('saved')) {
+      mkdirSync('out', { recursive: true });
+      writeFileSync(SAVED, JSON.stringify(order, (_, v) => (typeof v === 'bigint' ? v.toString() : v), 2));
+    }
     const paid = await wallet.sendTransaction({ to: deposit, value });
     console.log(`Paid ${paid}, waiting…`);
     await client.waitForTransactionReceipt({ hash: paid, confirmations: 3 });
