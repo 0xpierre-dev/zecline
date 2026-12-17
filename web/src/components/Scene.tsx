@@ -16,8 +16,8 @@ const RADIUS = 4.7;
 const STRANDS = 84;
 const SAMPLES = 110;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
-// How far the globe rises above the form when the form stands in front of it, in CSS pixels.
-const LIFT = 72;
+// How far the globe rises above the form when the form stands in front of it: a share of the gap above the form.
+const LIFT = 0.75;
 
 /** Deterministic noise, so the picture is the same on every load. */
 function rng(seed: number) {
@@ -257,7 +257,7 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
 
             vec3 col = uNight * (1.0 + 1.6 * day);
             col += uWarm * land * (0.004 + 0.022 * day);
-            col += uCold * coast * (0.02 + 0.2 * day);
+            col += mix(uCold, uWarm, 0.35) * coast * (0.01 + 0.085 * day);
             col += uCold * grid * (0.008 + 0.05 * day);
             col += uWarm * ring * (0.22 + 0.3 * uLit);
             col += uWarm * exp(-angle * angle * 9.0) * (0.08 + 0.2 * uLit);
@@ -645,7 +645,9 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
       if (beside) {
         center.set(-halfW + 0.27, -halfH - 2.89, -0.6);
       } else {
-        center.set(end.x, end.y + (LIFT * 2 * halfH) / h - RADIUS, -0.6);
+        const above = anchor.current?.previousElementSibling?.getBoundingClientRect().bottom;
+        const lift = a && above !== undefined ? Math.max(24, (a.top - above) * LIFT) : 72;
+        center.set(end.x, end.y + (lift * 2 * halfH) / h - RADIUS, -0.6);
         // The form stands in front of the globe: bring the landing point out of it, along the line of sight.
         const ray = end.clone().sub(camera.position);
         const from = camera.position.clone().sub(center);
