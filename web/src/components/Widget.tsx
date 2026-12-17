@@ -59,6 +59,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
   const [price, setPrice] = useState<number | null>(null);
   const [recipient, setRecipient] = useState("");
   const [fresh, setFresh] = useState<Hex | null>(null);
+  const [saved, setSaved] = useState<false | "copied" | "shown">(false);
   const [quoted, setQuoted] = useState<Estimate | null>(null);
   const [done, setDone] = useState<{ symbol: string; amount: string | null; paid: string; to: string; hash: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -152,6 +153,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
   function newWallet() {
     const key = generatePrivateKey();
     setFresh(key);
+    setSaved(false);
     setRecipient(privateKeyToAccount(key).address);
   }
 
@@ -343,7 +345,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
     );
   }
 
-  const ready = Boolean(token && amount && to && estimate && ROUTER && (!fresh || recipient));
+  const ready = Boolean(token && amount && to && estimate && ROUTER && (!fresh || saved));
 
   return (
     <section className="panel p-2">
@@ -412,15 +414,31 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
       </Field>
 
       {fresh && (
-        <div className="mx-2 mb-2 rounded-lg border border-amber/30 bg-amber/5 p-3 text-[13px]">
-          <p className="text-ink">Save this key now. It is the only way into the new wallet.</p>
-          <button
-            onClick={() => navigator.clipboard.writeText(fresh)}
-            className="mt-2 w-full truncate rounded-md bg-night px-3 py-2 text-left font-mono text-[12px] text-muted hover:text-ink"
-            title="Copy"
-          >
-            {fresh}
-          </button>
+        <div className="mb-2 rounded-xl border border-amber/30 bg-amber/5 px-5 py-4 text-[13px] short:py-3">
+          <p className="text-ink">
+            This is the private key of your new wallet. Save it now: nothing else opens it, and it is not kept
+            anywhere.
+          </p>
+          <div className="mt-3 flex items-center gap-3 rounded-lg bg-night px-3 py-2">
+            <code
+              className={`min-w-0 flex-1 select-all font-mono text-[12px] ${saved === "shown" ? "break-all text-ink" : "truncate text-muted"}`}
+            >
+              {fresh}
+            </code>
+            {/* Where the clipboard is refused, the key is shown in full to be copied by hand. */}
+            <button
+              type="button"
+              onClick={() =>
+                navigator.clipboard.writeText(fresh).then(
+                  () => setSaved("copied"),
+                  () => setSaved("shown"),
+                )
+              }
+              className="shrink-0 text-amber hover:underline"
+            >
+              {saved === "copied" ? "Copied" : saved === "shown" ? "Select it" : "Copy"}
+            </button>
+          </div>
         </div>
       )}
 
@@ -431,6 +449,8 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
         <p className="mt-3 min-h-5 px-1 text-[13px] text-faint">
           {error ? (
             <span className="text-rust">{error}</span>
+          ) : fresh && !saved ? (
+            "Copy the key of the new wallet before buying."
           ) : estimate ? (
             `≈ ${Number(formatUnits(estimate.bnb, 18)).toFixed(4)} BNB · about ${Math.round(estimate.seconds / 60)} min · refunded in BNB if the price slips`
           ) : !ROUTER ? (
