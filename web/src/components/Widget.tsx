@@ -442,11 +442,11 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
         </div>
       )}
 
-      <div className="px-2 pb-2">
+      <div>
         <button onClick={wallet ? submit : onConnect} disabled={busy || (wallet ? !ready : false)} className="btn">
           {!wallet ? "Connect Noir Wallet" : busy ? "Preparing…" : "Buy"}
         </button>
-        <p className="mt-3 min-h-5 px-1 text-[13px] text-faint">
+        <p className="mt-3 mb-1 min-h-5 px-5 text-[13px] text-faint">
           {error ? (
             <span className="text-rust">{error}</span>
           ) : fresh && !saved ? (
@@ -473,7 +473,7 @@ function Field({ label, aside, children }: { label: string; aside?: React.ReactN
         {label}
         {aside && <span className="font-mono tracking-normal text-muted">{aside}</span>}
       </span>
-      <span className="mt-1 flex items-center gap-3">{children}</span>
+      <span className="mt-1 flex min-h-[42px] items-center gap-3 short:min-h-9">{children}</span>
     </label>
   );
 }
