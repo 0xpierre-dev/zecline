@@ -61,7 +61,7 @@ if (!account) {
     console.log(`Router deployed at ${router}`);
     console.log(
       testnet
-        ? `Try it: pnpm try:router ${router} --testnet`
+        ? `Try it: node --env-file-if-exists=.env scripts/try.mjs ${router} --testnet`
         : `Set NEXT_PUBLIC_ROUTER=${router} in web/.env.local`,
     );
   }

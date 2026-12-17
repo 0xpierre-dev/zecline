@@ -1,6 +1,15 @@
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createWalletClient, formatEther, isAddress, parseAbi, parseEther, parseEventLogs, toHex } from 'viem';
+import {
+  createWalletClient,
+  encodeFunctionData,
+  formatEther,
+  isAddress,
+  parseAbi,
+  parseEther,
+  parseEventLogs,
+  toHex,
+} from 'viem';
 import { compile } from './compile.mjs';
 import { chain, client, signer, testnet, transport } from './network.mjs';
 import { depositAddress } from '../lib/order.mjs';
@@ -16,7 +25,7 @@ if (!router || !isAddress(router))
 const account = signer();
 if (!account) throw new Error('Set DEPLOYER_KEY in .env');
 
-const { Router, Receiver } = compile();
+const { Router, Receiver, IFourMeme } = compile();
 const fourMeme = await client.readContract({ address: router, abi: Router.abi, functionName: 'fourMeme' });
 const value = parseEther(option('value') ?? '0.001');
 const fee = value / 100n;
@@ -59,7 +68,21 @@ if (!has('send') && !has('resume')) {
     args: [order, fee],
     stateOverride: [{ address: deposit, balance: value }],
   });
-  console.log('Dry run: the fill would go through. Add --send to do it.');
+  // The fill never reverts on a failed buy, so ask the launchpad directly which way it would go.
+  const buys = await client
+    .call({
+      account: router,
+      to: fourMeme,
+      value: value - fee,
+      data: encodeFunctionData({
+        abi: IFourMeme.abi,
+        functionName: 'buyTokenAMAP',
+        args: [order.token, order.recipient, value - fee, order.minOut],
+      }),
+      stateOverride: [{ address: router, balance: value }],
+    })
+    .then(() => true, () => false);
+  console.log(`Dry run: the fill would ${buys ? 'buy' : 'refund'}. Add --send to do it.`);
 } else {
   const wallet = createWalletClient({ account, chain, transport });
   if (!has('resume')) {
