@@ -45,7 +45,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
   const [recipient, setRecipient] = useState("");
   const [fresh, setFresh] = useState<Hex | null>(null);
   const [quoted, setQuoted] = useState<Estimate | null>(null);
-  const [done, setDone] = useState<{ symbol: string; amount: string | null } | null>(null);
+  const [done, setDone] = useState<{ symbol: string; amount: string | null; paid: string; to: string; hash: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const filled = useRef(false);
@@ -141,7 +141,14 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
       );
       if (!live.payTo) throw new Error("No route right now");
 
-      const next: Pending = { order: toWire(order), payTo: live.payTo, symbol: token.symbol, decimals: token.decimals };
+      const next: Pending = {
+        order: toWire(order),
+        payTo: live.payTo,
+        symbol: token.symbol,
+        decimals: token.decimals,
+        zec,
+        at: Date.now(),
+      };
       setPending(next);
       try {
         await pay(live.payTo, zec);
@@ -191,7 +198,13 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
           filled.current = true;
           await client.waitForTransactionReceipt({ hash: body.hash });
           const got = (await tokenBalance(order.token, order.recipient)) - before;
-          setDone({ symbol: pending.symbol, amount: got > 0n ? compact(got, pending.decimals) : null });
+          setDone({
+            symbol: pending.symbol,
+            amount: got > 0n ? compact(got, pending.decimals) : null,
+            paid: pending.zec,
+            to: order.recipient,
+            hash: body.hash,
+          });
           setPhase(got > 0n ? "done" : "refunded");
           setPending(null);
         }
@@ -218,8 +231,10 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
   if (phase !== "form") {
     const index = STEPS.findIndex((s) => s.phase === (phase === "refunded" ? "done" : phase));
     const symbol = done?.symbol ?? pending?.symbol ?? token?.symbol ?? "";
+    const paid = done?.paid ?? pending?.zec ?? zec;
+    const dest = done?.to ?? pending?.order.recipient ?? recipient;
     return (
-      <section className="panel flex min-h-[26rem] flex-col justify-between p-7">
+      <section className="panel flex min-h-[26rem] flex-col justify-between gap-7 p-7">
         <ol className="flex items-center gap-2 text-[13px]">
           {STEPS.map((s, i) => (
             <li key={s.phase} className="flex flex-1 items-center gap-2">
@@ -240,6 +255,37 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
             <Big title="Price moved too far" note="Your BNB was sent to your address instead." />
           )}
         </div>
+
+        <dl className="divide-y divide-line/60 rounded-xl bg-night px-5 py-1">
+          {paid && <Row label={done ? "You paid" : "You pay"}>{paid} ZEC</Row>}
+          {pending && !done && (
+            <Row label="You get at least">
+              {compact(BigInt(pending.order.minOut), pending.decimals)} {symbol}
+            </Row>
+          )}
+          {dest && (
+            <Row label="To">
+              {dest.slice(0, 6)}…{dest.slice(-4)}
+            </Row>
+          )}
+          {pending && !done && (
+            <Row label="Elapsed">
+              <Elapsed since={pending.at} />
+            </Row>
+          )}
+          {done && (
+            <Row label="Receipt">
+              <a
+                href={`https://bscscan.com/tx/${done.hash}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-amber hover:underline"
+              >
+                BscScan ↗
+              </a>
+            </Row>
+          )}
+        </dl>
 
         {phase === "done" || phase === "refunded" ? (
           <button onClick={reset} className="btn-quiet">
@@ -342,7 +388,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="mb-2 block rounded-xl bg-night px-5 py-4 focus-within:ring-1 focus-within:ring-line">
+    <label className="mb-2 block rounded-xl bg-night px-5 py-4 focus-within:ring-1 focus-within:ring-line short:py-3">
       <span className="block text-[12px] tracking-wide text-faint">{label}</span>
       <span className="mt-1 flex items-center gap-3">{children}</span>
     </label>
@@ -353,10 +399,33 @@ function Unit({ children }: { children: React.ReactNode }) {
   return <span className="shrink-0 rounded-full border border-line px-3 py-1 text-[13px] text-muted">{children}</span>;
 }
 
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 py-2.5">
+      <dt className="text-[13px] text-faint">{label}</dt>
+      <dd className="truncate font-mono text-[14px] text-ink">{children}</dd>
+    </div>
+  );
+}
+
+function Elapsed({ since }: { since: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const s = Math.max(0, Math.floor((now - (since || now)) / 1000));
+  return (
+    <>
+      {Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}
+    </>
+  );
+}
+
 function Big({ title, note, live }: { title: string; note: string; live?: boolean }) {
   return (
     <div>
-      <h2 className="font-display text-[2.6rem] leading-[1.05] text-ink">
+      <h2 className="font-display text-[2rem] leading-[1.05] text-ink sm:text-[2.6rem]">
         {title}
         {live && <span className="ml-1 inline-block animate-pulse text-amber">.</span>}
       </h2>

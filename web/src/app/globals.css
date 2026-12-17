@@ -14,6 +14,9 @@
   --font-display: var(--font-instrument);
 }
 
+/* Phones seen through a browser: little height, so everything tightens up. */
+@custom-variant short (@media (max-height: 760px) and (max-width: 1023px));
+
 html {
   background: var(--color-night);
   color-scheme: dark;
@@ -42,11 +45,11 @@ body {
       0 0 14px 2px color-mix(in srgb, var(--color-amber) 70%, transparent);
   }
   .amount {
-    @apply min-w-0 flex-1 bg-transparent font-mono text-[28px] tracking-tight outline-none placeholder:text-faint;
+    @apply min-w-0 flex-1 bg-transparent font-mono text-[28px] tracking-tight outline-none placeholder:text-faint short:text-[24px];
   }
   .btn {
     @apply h-14 w-full rounded-xl bg-amber text-[16px] font-medium text-night transition
-      hover:brightness-110 active:scale-[0.99] disabled:bg-line disabled:text-faint;
+      hover:brightness-110 active:scale-[0.99] disabled:bg-line disabled:text-faint short:h-12;
   }
   .btn-quiet {
     @apply h-12 w-full rounded-xl border border-line text-[15px] text-ink transition hover:border-faint;

@@ -2,7 +2,14 @@ import { useSyncExternalStore } from "react";
 import type { toWire } from "./order";
 
 /** An order that was paid for and is not settled yet. Survives a reload. */
-export type Pending = { order: ReturnType<typeof toWire>; payTo: string; symbol: string; decimals: number };
+export type Pending = {
+  order: ReturnType<typeof toWire>;
+  payTo: string;
+  symbol: string;
+  decimals: number;
+  zec: string;
+  at: number;
+};
 
 const KEY = "zecline.order";
 const listeners = new Set<() => void>();
