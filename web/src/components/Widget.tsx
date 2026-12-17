@@ -8,7 +8,7 @@ import { MAX_FEE, ORDER_TTL, ROUTER, SLIPPAGE_BPS, USDT } from "@/lib/config";
 import { routerAbi } from "@/lib/generated";
 import { type Outcome, findFill, readFill } from "@/lib/fill";
 import { type Order, depositAddress, fromWire, randomSalt, toWire } from "@/lib/order";
-import { type Pending, setPending, usePending } from "@/lib/pending";
+import { type Pending, restoreFromLink, setPending, toLink, usePending } from "@/lib/pending";
 import { picture } from "@/lib/pictures";
 import { type Prices, prices, quote, swapStatus } from "@/lib/swap";
 import { type Launch, trending } from "@/lib/trending";
@@ -65,7 +65,9 @@ function zatoshi(zec: string): bigint | null {
 
 export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
   const pending = usePending();
+  useEffect(restoreFromLink, []);
   const [stage, setPhase] = useState<Phase>("form");
+  const [link, setLink] = useState<"copied" | "shown" | null>(null);
   const phase: Phase = pending && stage === "form" ? "swapping" : stage;
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [tokenInput, setTokenInput] = useState("");
@@ -371,7 +373,36 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
             New order
           </button>
         ) : (
-          <p className="text-[13px] text-faint">Reloading is fine. The order is saved in this browser.</p>
+          <div className="text-[13px] text-faint">
+            <p>
+              Reloading is fine, but the order lives in this browser only.{" "}
+              {pending && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigator.clipboard.writeText(toLink(pending)).then(
+                      () => setLink("copied"),
+                      () => setLink("shown"),
+                    )
+                  }
+                  className="text-amber hover:underline"
+                >
+                  {link === "copied" ? "Link copied" : "Copy its link"}
+                </button>
+              )}{" "}
+              to follow it from anywhere.
+            </p>
+            {/* Where the clipboard is refused, the link is shown to be copied by hand. */}
+            {pending && link === "shown" && (
+              <input
+                readOnly
+                value={toLink(pending)}
+                onFocus={(e) => e.target.select()}
+                aria-label="Link to this order"
+                className="mt-2 w-full truncate rounded-lg bg-night px-3 py-2 font-mono text-[12px] text-muted outline-none"
+              />
+            )}
+          </div>
         )}
       </section>
     );
