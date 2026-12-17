@@ -48,10 +48,10 @@ The swap and the purchase are public, like any other: anyone can see that a toke
 |---|---|---|
 | Paid | 0.01 ZEC, shielded | 0.01 ZEC, shielded |
 | Received | 418,881 tokens of a launch priced in BNB | 238,138 tokens of a launch priced in USDT |
-| From payment to delivery | 1 min 52 s | about four minutes |
-| Transactions | [Zcash](https://blockchair.com/zcash/transaction/31fb8c373281a76ec6ae2bde377f71fd8ebcd544f5f65e160f74a7cae556d175) · [BNB Chain](https://bscscan.com/tx/0x0b68817ef5d15148d2e2d84f8d70c9a9fc654b3beae2f68dcfa7b8cb7ada8701) | [BNB Chain](https://bscscan.com/tx/0xb14ffe7eb52abad7d0837a048592856c21c6434c94921ab5a0b08e69733e580b) |
+| From payment to delivery | 1 min 53 s | 4 min 1 s |
+| Transactions | [Zcash](https://blockchair.com/zcash/transaction/31fb8c373281a76ec6ae2bde377f71fd8ebcd544f5f65e160f74a7cae556d175) · [BNB Chain](https://bscscan.com/tx/0x0b68817ef5d15148d2e2d84f8d70c9a9fc654b3beae2f68dcfa7b8cb7ada8701) | [Zcash](https://blockchair.com/zcash/transaction/87d7fcc5e4eff3bc0b4f85b2a47df5b21ecc95e7d15619d364940b8a41abb47c) · [BNB Chain](https://bscscan.com/tx/0xb14ffe7eb52abad7d0837a048592856c21c6434c94921ab5a0b08e69733e580b) |
 
-Two minutes when the next Zcash block comes quickly, more when it does not: nearly all of the wait is Zcash confirming the payment. The first run went through the first version of the router.
+Two minutes when the next Zcash block comes quickly, more when it does not: most of the wait is Zcash confirming the payment. The first run went through the first version of the router.
 
 ## Run it
 
