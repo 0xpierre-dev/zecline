@@ -20,6 +20,20 @@ pnpm quote <bnb address> [zec]   # dry ZEC -> BNB quote, creates nothing
 `pnpm sim` needs no key and sends no transaction. Set `BSC_RPC` to use
 another endpoint and `TOKEN` to try another Four.meme token.
 
+## Web app
+
+```sh
+cd web
+pnpm install
+pnpm dev
+```
+
+A single page: pick a token, an amount and a BNB Chain address, sign once in
+Noir Wallet. Quotes and chain reads go straight from the browser; the only
+server route is `/api/fill`, which sends `Router.fill` and can do nothing
+else with an order. Copy `web/.env.example` to `web/.env.local` to set the
+router address and the relayer key.
+
 ## Status
 
-Contracts and simulation only. Not deployed, not audited.
+Not deployed, not audited.

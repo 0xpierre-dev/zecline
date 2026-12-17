@@ -1,0 +1,366 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { type Address, type Hex, formatUnits, isAddress, parseUnits } from "viem";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { type Token, client, estimateOut, parseToken, readToken, tokenBalance } from "@/lib/chain";
+import { MAX_FEE, ORDER_TTL, ROUTER, SLIPPAGE_BPS } from "@/lib/config";
+import { type Order, depositAddress, fromWire, randomSalt, toWire } from "@/lib/order";
+import { type Pending, setPending, usePending } from "@/lib/pending";
+import { quote, swapStatus } from "@/lib/swap";
+import { type Wallet, connect, hasWallet, pay } from "@/lib/wallet";
+
+const DRY_REFUND = "t1KfwsnwJeNRVjQGBDZhwKskpQbih2qx5Ua";
+
+type Phase = "form" | "signing" | "swapping" | "buying" | "done" | "refunded";
+type Estimate = { key: string; bnb: bigint; tokens: bigint; seconds: number };
+
+const STEPS: { phase: Phase; label: string }[] = [
+  { phase: "signing", label: "Sign" },
+  { phase: "swapping", label: "Swap" },
+  { phase: "buying", label: "Buy" },
+  { phase: "done", label: "Yours" },
+];
+const PROGRESS: Record<Phase, number> = { form: 0, signing: 0.12, swapping: 0.5, buying: 0.82, done: 1, refunded: 1 };
+
+function compact(value: bigint, decimals: number) {
+  return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 2 }).format(
+    Number(formatUnits(value, decimals)),
+  );
+}
+
+function zatoshi(zec: string): bigint | null {
+  if (!/^\d*\.?\d{0,8}$/.test(zec) || !Number(zec)) return null;
+  return parseUnits(zec, 8);
+}
+
+export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
+  const pending = usePending();
+  const [stage, setPhase] = useState<Phase>("form");
+  const phase: Phase = pending && stage === "form" ? "swapping" : stage;
+  const [wallet, setWallet] = useState<Wallet | null>(null);
+  const [tokenInput, setTokenInput] = useState("");
+  const [token, setToken] = useState<Token | null>(null);
+  const [zec, setZec] = useState("");
+  const [recipient, setRecipient] = useState("");
+  const [fresh, setFresh] = useState<Hex | null>(null);
+  const [quoted, setQuoted] = useState<Estimate | null>(null);
+  const [done, setDone] = useState<{ symbol: string; amount: string | null } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const filled = useRef(false);
+
+  useEffect(() => onProgress(PROGRESS[phase]), [phase, onProgress]);
+
+  useEffect(() => {
+    const address = parseToken(tokenInput);
+    if (!address) return;
+    let stale = false;
+    readToken(address)
+      .then((t) => !stale && setToken(t))
+      .catch((e: Error) => !stale && setError(e.message.split("\n")[0]));
+    return () => {
+      stale = true;
+    };
+  }, [tokenInput]);
+
+  const amount = zatoshi(zec);
+  const to = isAddress(recipient) ? (recipient as Address) : null;
+  const key = `${token?.address}:${amount}`;
+  const estimate = quoted?.key === key ? quoted : null;
+
+  function pickToken(value: string) {
+    setTokenInput(value);
+    setToken(null);
+    setError(null);
+  }
+
+  useEffect(() => {
+    if (!token || !amount) return;
+    let stale = false;
+    const timer = setTimeout(async () => {
+      try {
+        const q = await quote({ zatoshi: amount, recipient: to ?? token.address, refundTo: DRY_REFUND });
+        if (q.bnbOut <= MAX_FEE) throw new Error("Amount too small");
+        const tokens = await estimateOut(token.address, q.bnbOut - MAX_FEE);
+        if (!stale) setQuoted({ key, bnb: q.bnbOut, tokens, seconds: q.seconds });
+      } catch (e) {
+        if (!stale) setError((e as Error).message.split("\n")[0]);
+      }
+    }, 450);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [token, amount, to, key]);
+
+  const onConnect = useCallback(async () => {
+    setError(null);
+    try {
+      if (!(await hasWallet())) {
+        window.open("https://zknoir.com", "_blank", "noopener,noreferrer");
+        return null;
+      }
+      const w = await connect();
+      setWallet(w);
+      return w;
+    } catch (e) {
+      setError((e as Error).message.split("\n")[0]);
+      return null;
+    }
+  }, []);
+
+  function newWallet() {
+    const key = generatePrivateKey();
+    setFresh(key);
+    setRecipient(privateKeyToAccount(key).address);
+  }
+
+  async function submit() {
+    if (!token || !amount || !to || !ROUTER) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const w = wallet ?? (await onConnect());
+      if (!w) return;
+      setPhase("signing");
+
+      const dry = await quote({ zatoshi: amount, recipient: to, refundTo: DRY_REFUND });
+      const expected = await estimateOut(token.address, dry.minBnbOut - MAX_FEE);
+      const order: Order = {
+        token: token.address,
+        recipient: to,
+        minOut: (expected * (10_000n - SLIPPAGE_BPS)) / 10_000n,
+        maxFee: MAX_FEE,
+        deadline: BigInt(Math.floor(Date.now() / 1000) + ORDER_TTL),
+        salt: randomSalt(),
+      };
+      const deposit = depositAddress(ROUTER, order);
+      const live = await quote({ zatoshi: amount, recipient: deposit, refundTo: w.shielded, live: true }).catch(() =>
+        quote({ zatoshi: amount, recipient: deposit, refundTo: w.transparent, live: true }),
+      );
+      if (!live.payTo) throw new Error("No route right now");
+
+      const next: Pending = { order: toWire(order), payTo: live.payTo, symbol: token.symbol, decimals: token.decimals };
+      setPending(next);
+      try {
+        await pay(live.payTo, zec);
+      } catch (e) {
+        setPending(null);
+        throw e;
+      }
+      setPhase("swapping");
+    } catch (e) {
+      setPhase("form");
+      setError((e as Error).message.split("\n")[0]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Follow the order: wait for the BNB, ask for the fill, read the result.
+  useEffect(() => {
+    if (!pending || !ROUTER || (phase !== "swapping" && phase !== "buying")) return;
+    const order = fromWire(pending.order);
+    const deposit = depositAddress(ROUTER, order);
+    let stop = false;
+
+    const tick = async () => {
+      try {
+        if (!filled.current) {
+          const [status, balance] = await Promise.all([
+            swapStatus(pending.payTo),
+            client.getBalance({ address: deposit }),
+          ]);
+          if (status === "refunded" || status === "failed") {
+            setPending(null);
+            setError("The swap was refunded to your Zcash wallet");
+            setPhase("form");
+            return;
+          }
+          if (balance === 0n) return;
+          setPhase("buying");
+          const before = await tokenBalance(order.token, order.recipient);
+          const res = await fetch("/api/fill", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ order: pending.order }),
+          });
+          const body = await res.json();
+          if (!res.ok) throw new Error(body.error);
+          filled.current = true;
+          await client.waitForTransactionReceipt({ hash: body.hash });
+          const got = (await tokenBalance(order.token, order.recipient)) - before;
+          setDone({ symbol: pending.symbol, amount: got > 0n ? compact(got, pending.decimals) : null });
+          setPhase(got > 0n ? "done" : "refunded");
+          setPending(null);
+        }
+      } catch {
+        // Keep polling; the next tick retries.
+      }
+    };
+
+    tick();
+    const timer = setInterval(() => !stop && tick(), 8000);
+    return () => {
+      stop = true;
+      clearInterval(timer);
+    };
+  }, [pending, phase]);
+
+  function reset() {
+    filled.current = false;
+    setDone(null);
+    setZec("");
+    setPhase("form");
+  }
+
+  if (phase !== "form") {
+    const index = STEPS.findIndex((s) => s.phase === (phase === "refunded" ? "done" : phase));
+    const symbol = done?.symbol ?? pending?.symbol ?? token?.symbol ?? "";
+    return (
+      <section className="panel flex min-h-[26rem] flex-col justify-between p-7">
+        <ol className="flex items-center gap-2 text-[13px]">
+          {STEPS.map((s, i) => (
+            <li key={s.phase} className="flex flex-1 items-center gap-2">
+              <span className={i <= index ? "text-ink" : "text-faint"}>{s.label}</span>
+              {i < STEPS.length - 1 && (
+                <span className={`h-px flex-1 ${i < index ? "bg-amber" : "bg-line"}`} />
+              )}
+            </li>
+          ))}
+        </ol>
+
+        <div>
+          {phase === "signing" && <Big title="Confirm in Noir Wallet" note="Your ZEC leaves the shielded pool once." />}
+          {phase === "swapping" && <Big title="Swapping ZEC to BNB" note="Usually under ten minutes. Keep this tab open." live />}
+          {phase === "buying" && <Big title={`Buying ${symbol}`} note="The contract is placing your order." live />}
+          {phase === "done" && <Big title={`${done?.amount} ${symbol}`} note="Delivered to your address." />}
+          {phase === "refunded" && (
+            <Big title="Price moved too far" note="Your BNB was sent to your address instead." />
+          )}
+        </div>
+
+        {phase === "done" || phase === "refunded" ? (
+          <button onClick={reset} className="btn-quiet">
+            New order
+          </button>
+        ) : (
+          <p className="text-[13px] text-faint">Reloading is fine. The order is saved in this browser.</p>
+        )}
+      </section>
+    );
+  }
+
+  const ready = Boolean(token && amount && to && estimate && ROUTER && (!fresh || recipient));
+
+  return (
+    <section className="panel p-2">
+      <Field label="You pay">
+        <input
+          inputMode="decimal"
+          placeholder="0.00"
+          value={zec}
+          onChange={(e) => setZec(e.target.value.replace(",", "."))}
+          className="amount"
+          aria-label="Amount in ZEC"
+        />
+        <Unit>ZEC</Unit>
+      </Field>
+
+      <Field label="You get">
+        {token ? (
+          <button onClick={() => pickToken("")} className="flex min-w-0 flex-1 items-baseline gap-3 text-left">
+            <span className="amount truncate">{estimate ? compact(estimate.tokens, token.decimals) : "…"}</span>
+          </button>
+        ) : (
+          <input
+            placeholder="Paste a Four.meme token"
+            value={tokenInput}
+            onChange={(e) => pickToken(e.target.value)}
+            className="min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-faint"
+            aria-label="Four.meme token address or link"
+            spellCheck={false}
+          />
+        )}
+        {token && <Unit>{token.symbol}</Unit>}
+      </Field>
+
+      <Field label="To">
+        <input
+          placeholder="BNB Chain address"
+          value={recipient}
+          onChange={(e) => {
+            setRecipient(e.target.value.trim());
+            setFresh(null);
+          }}
+          className="min-w-0 flex-1 bg-transparent font-mono text-[14px] outline-none placeholder:font-sans placeholder:text-[17px] placeholder:text-faint"
+          aria-label="Recipient address on BNB Chain"
+          spellCheck={false}
+        />
+        {!recipient && (
+          <button onClick={newWallet} className="shrink-0 text-[13px] text-amber hover:underline">
+            Make a new one
+          </button>
+        )}
+      </Field>
+
+      {fresh && (
+        <div className="mx-2 mb-2 rounded-lg border border-amber/30 bg-amber/5 p-3 text-[13px]">
+          <p className="text-ink">Save this key now. It is the only way into the new wallet.</p>
+          <button
+            onClick={() => navigator.clipboard.writeText(fresh)}
+            className="mt-2 w-full truncate rounded-md bg-night px-3 py-2 text-left font-mono text-[12px] text-muted hover:text-ink"
+            title="Copy"
+          >
+            {fresh}
+          </button>
+        </div>
+      )}
+
+      <div className="px-2 pb-2">
+        <button onClick={wallet ? submit : onConnect} disabled={busy || (wallet ? !ready : false)} className="btn">
+          {!wallet ? "Connect Noir Wallet" : busy ? "Preparing…" : "Buy"}
+        </button>
+        <p className="mt-3 min-h-5 px-1 text-[13px] text-faint">
+          {error ? (
+            <span className="text-rust">{error}</span>
+          ) : estimate ? (
+            `≈ ${Number(formatUnits(estimate.bnb, 18)).toFixed(4)} BNB · about ${Math.round(estimate.seconds / 60)} min · refunded in BNB if the price slips`
+          ) : !ROUTER ? (
+            "Preview only: the router is not deployed yet."
+          ) : wallet ? (
+            `${wallet.balance} ZEC shielded`
+          ) : (
+            "No BNB wallet to fund. No gas to find."
+          )}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="mb-2 block rounded-xl bg-night px-5 py-4 focus-within:ring-1 focus-within:ring-line">
+      <span className="block text-[12px] tracking-wide text-faint">{label}</span>
+      <span className="mt-1 flex items-center gap-3">{children}</span>
+    </label>
+  );
+}
+
+function Unit({ children }: { children: React.ReactNode }) {
+  return <span className="shrink-0 rounded-full border border-line px-3 py-1 text-[13px] text-muted">{children}</span>;
+}
+
+function Big({ title, note, live }: { title: string; note: string; live?: boolean }) {
+  return (
+    <div>
+      <h2 className="font-display text-[2.6rem] leading-[1.05] text-ink">
+        {title}
+        {live && <span className="ml-1 inline-block animate-pulse text-amber">.</span>}
+      </h2>
+      <p className="mt-3 text-[15px] text-muted">{note}</p>
+    </div>
+  );
+}

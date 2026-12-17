@@ -1,0 +1,60 @@
+import type { Address } from "viem";
+import { SWAP_API } from "./config";
+
+const ZEC = "nep141:zec.omft.near";
+const BNB = "nep141:bnb.omdep.near";
+
+export type Quote = {
+  bnbOut: bigint;
+  minBnbOut: bigint;
+  seconds: number;
+  /** Zcash address to pay. Only present on a live quote. */
+  payTo: string | null;
+};
+
+type QuoteInput = { zatoshi: bigint; recipient: Address; refundTo: string; live?: boolean };
+
+export async function quote({ zatoshi, recipient, refundTo, live = false }: QuoteInput): Promise<Quote> {
+  const res = await fetch(`${SWAP_API}/quote`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    referrerPolicy: "no-referrer",
+    body: JSON.stringify({
+      dry: !live,
+      swapType: "EXACT_INPUT",
+      slippageTolerance: 100,
+      originAsset: ZEC,
+      depositType: "ORIGIN_CHAIN",
+      destinationAsset: BNB,
+      amount: zatoshi.toString(),
+      refundTo,
+      refundType: "ORIGIN_CHAIN",
+      recipient,
+      recipientType: "DESTINATION_CHAIN",
+      deadline: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+    }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.message ?? "No route right now");
+  return {
+    bnbOut: BigInt(body.quote.amountOut),
+    minBnbOut: BigInt(body.quote.minAmountOut),
+    seconds: body.quote.timeEstimate,
+    payTo: body.quote.depositAddress ?? null,
+  };
+}
+
+export type SwapStatus = "waiting" | "swapping" | "done" | "refunded" | "failed";
+
+export async function swapStatus(payTo: string): Promise<SwapStatus> {
+  const res = await fetch(`${SWAP_API}/status?depositAddress=${encodeURIComponent(payTo)}`, {
+    referrerPolicy: "no-referrer",
+  });
+  if (!res.ok) return "waiting";
+  const { status } = await res.json();
+  if (status === "SUCCESS") return "done";
+  if (status === "REFUNDED") return "refunded";
+  if (status === "FAILED") return "failed";
+  if (status === "PROCESSING" || status === "KNOWN_DEPOSIT_TX") return "swapping";
+  return "waiting";
+}

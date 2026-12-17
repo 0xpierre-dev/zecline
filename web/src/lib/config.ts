@@ -1,0 +1,13 @@
+import type { Address } from "viem";
+
+export const FOUR_MEME: Address = "0x5c952063c7fc8610FFDB798152D69F0B9550762b";
+export const HELPER: Address = "0xF251F83e40a78868FcfA3FA4599Dad6494E46034";
+
+export const ROUTER = (process.env.NEXT_PUBLIC_ROUTER || undefined) as Address | undefined;
+export const BSC_RPC = process.env.NEXT_PUBLIC_BSC_RPC || "https://bsc-rpc.publicnode.com";
+export const SWAP_API = "https://1click.chaindefuser.com/v0";
+
+/** What the relayer may keep at most, in wei. Real cost is far below. */
+export const MAX_FEE = 200_000_000_000_000n;
+export const ORDER_TTL = 2 * 60 * 60;
+export const SLIPPAGE_BPS = 1000n;
