@@ -552,6 +552,9 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
     const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), haloMaterial);
     scene.add(halo);
 
+    // Bottom right of the paragraph beside the form, in scene units.
+    let corner: { x: number; y: number } | null = null;
+
     function weave(end: THREE.Vector3, beside: boolean) {
       // Beside the form the threads leave towards it; under the form they leave from higher up, where they show.
       const towards = end.clone().sub(center).normalize();
@@ -561,20 +564,17 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
 
       const leave = center.clone().addScaledVector(towards, RADIUS + 0.35);
       const span = end.clone().sub(leave);
+      // The line comes into the form from the side, but never from further out than the gap next to the text.
+      const room = beside && corner ? Math.min(1.35, Math.max(0.45, end.x - corner.x - 0.2)) : 1.35;
       const bend = beside
-        ? [new THREE.Vector3(0.2, -0.45, 0.5), new THREE.Vector3(0.25, -0.5, 0.15), new THREE.Vector3(-1.35, -0.62, 0)]
+        ? [new THREE.Vector3(0.2, -0.45, 0.5), new THREE.Vector3(0.25, -0.5, 0.15), new THREE.Vector3(-room, -0.62, 0)]
         : [new THREE.Vector3(0, 0.1, 0.3), new THREE.Vector3(0, 0.16, 0.3), new THREE.Vector3(0, 0.22, 0.1)];
-      const main = new THREE.CatmullRomCurve3(
-        [
-          leave,
-          leave.clone().addScaledVector(span, 0.3).add(bend[0]),
-          leave.clone().addScaledVector(span, 0.6).add(bend[1]),
-          end.clone().add(bend[2]),
-          end,
-        ],
-        false,
-        "centripetal",
-      );
+      const way = [
+        leave.clone().addScaledVector(span, 0.3).add(bend[0]),
+        leave.clone().addScaledVector(span, 0.6).add(bend[1]),
+      ];
+      if (beside && corner) for (const p of way) if (p.x < corner.x + 0.25) p.y = Math.min(p.y, corner.y - 0.3);
+      const main = new THREE.CatmullRomCurve3([leave, ...way, end.clone().add(bend[2]), end], false, "centripetal");
 
       // Roots sit on a sunflower pattern around the source and keep their place in the bundle, so threads never cross.
       const noise = rng(11);
@@ -644,6 +644,16 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
       const end = new THREE.Vector3(x * halfW, y * halfH, 0);
       if (beside) {
         center.set(-halfW + 0.27, -halfH - 2.89, -0.6);
+        // On short or narrow windows the paragraph comes down over the globe: lower the globe until it
+        // clears it, and remember the paragraph's corner so that the line goes round it too.
+        const text = anchor.current?.previousElementSibling?.lastElementChild?.getBoundingClientRect();
+        if (text) {
+          const across = (px: number) => (((px - box.left) / w) * 2 - 1) * halfW;
+          corner = { x: across(text.right), y: (1 - ((text.bottom - box.top) / h) * 2) * halfH };
+          const nearest = Math.min(Math.max(center.x, across(text.left)), corner.x);
+          const rise = Math.sqrt(Math.max(RADIUS * RADIUS - (nearest - center.x) ** 2, 0));
+          center.y = Math.min(center.y, corner.y - 0.3 - rise);
+        }
       } else {
         const above = anchor.current?.previousElementSibling?.getBoundingClientRect().bottom;
         const lift = a && above !== undefined ? Math.max(24, (a.top - above) * LIFT) : 72;
