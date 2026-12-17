@@ -301,9 +301,22 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
     };
 
     tick();
-    // Whatever time is lost here is added to the wait, so look often.
-    const timer = setInterval(tick, 3000);
-    return () => clearInterval(timer);
+    // Whatever time is lost here is added to the wait, so look often. Browsers slow the timers of a page
+    // left in the background, down to one a minute: a worker keeps the pace, and coming back looks at once.
+    let clock: Worker | null = null;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    try {
+      clock = new Worker("/tick.js");
+      clock.onmessage = tick;
+    } catch {
+      timer = setInterval(tick, 3000);
+    }
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clock?.terminate();
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
   }, [pending, phase]);
 
   function reset() {
