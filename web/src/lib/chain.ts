@@ -57,7 +57,3 @@ export async function estimateOut(token: Address, wei: bigint): Promise<bigint> 
   });
   return res[2];
 }
-
-export function tokenBalance(token: Address, owner: Address) {
-  return client.readContract({ address: token, abi: erc20Abi, functionName: "balanceOf", args: [owner] });
-}

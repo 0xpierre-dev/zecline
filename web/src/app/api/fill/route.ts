@@ -34,9 +34,9 @@ export async function POST(request: Request) {
   const balance = await client.getBalance({ address: deposit });
   if (balance === 0n) return Response.json({ error: "nothing to fill yet" }, { status: 409 });
 
-  const account = privateKeyToAccount(key as `0x${string}`);
-  const call = { address: ROUTER, abi: routerAbi, functionName: "fill", account } as const;
   try {
+    const account = privateKeyToAccount((key.trim().startsWith("0x") ? key.trim() : `0x${key.trim()}`) as `0x${string}`);
+    const call = { address: ROUTER, abi: routerAbi, functionName: "fill", account } as const;
     const [gas, gasPrice] = await Promise.all([
       client.estimateContractGas({ ...call, args: [order, 0n] }),
       client.getGasPrice(),
@@ -47,7 +47,8 @@ export async function POST(request: Request) {
 
     const { request: tx } = await client.simulateContract({ ...call, args: [order, fee] });
     const wallet = createWalletClient({ account, chain: bsc, transport: http(BSC_RPC) });
-    return Response.json({ hash: await wallet.writeContract(tx) });
+    // Room above the estimate: a buy that runs short of gas would take the whole fill down with it.
+    return Response.json({ hash: await wallet.writeContract({ ...tx, gas: (gas * 3n) / 2n }) });
   } catch {
     return Response.json({ error: "fill failed" }, { status: 502 });
   }

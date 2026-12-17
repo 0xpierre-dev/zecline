@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type Address, type Hex, formatUnits, isAddress, parseUnits } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { type Token, client, estimateOut, parseToken, readToken, tokenBalance } from "@/lib/chain";
+import { type Token, client, estimateOut, parseToken, readToken } from "@/lib/chain";
 import { MAX_FEE, ORDER_TTL, ROUTER, SLIPPAGE_BPS } from "@/lib/config";
+import { type Outcome, findFill, readFill } from "@/lib/fill";
 import { type Order, depositAddress, fromWire, randomSalt, toWire } from "@/lib/order";
 import { type Pending, setPending, usePending } from "@/lib/pending";
 import { quote, swapStatus } from "@/lib/swap";
@@ -48,7 +49,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
   const [done, setDone] = useState<{ symbol: string; amount: string | null; paid: string; to: string; hash: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const filled = useRef(false);
+  const ticking = useRef(false);
 
   useEffect(() => onProgress(PROGRESS[phase]), [phase, onProgress]);
 
@@ -148,6 +149,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
         decimals: token.decimals,
         zec,
         at: Date.now(),
+        block: (await client.getBlockNumber()).toString(),
       };
       setPending(next);
       try {
@@ -165,64 +167,69 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
     }
   }
 
-  // Follow the order: wait for the BNB, ask for the fill, read the result.
+  // Follow the order: wait for the BNB, ask for the fill, read what it did.
   useEffect(() => {
     if (!pending || !ROUTER || (phase !== "swapping" && phase !== "buying")) return;
     const order = fromWire(pending.order);
     const deposit = depositAddress(ROUTER, order);
-    let stop = false;
+
+    const finish = (result: Outcome) => {
+      setDone({
+        symbol: pending.symbol,
+        amount: result.bought ? compact(result.tokens, pending.decimals) : null,
+        paid: pending.zec,
+        to: order.recipient,
+        hash: result.hash,
+      });
+      setPhase(result.bought ? "done" : "refunded");
+      setPending(null);
+    };
 
     const tick = async () => {
+      if (ticking.current) return;
+      ticking.current = true;
       try {
-        if (!filled.current) {
-          const [status, balance] = await Promise.all([
-            swapStatus(pending.payTo),
-            client.getBalance({ address: deposit }),
-          ]);
-          if (status === "refunded" || status === "failed") {
+        const [status, balance, code] = await Promise.all([
+          swapStatus(pending.payTo),
+          client.getBalance({ address: deposit }),
+          client.getCode({ address: deposit }),
+        ]);
+        if (balance === 0n) {
+          if (code) {
+            // Already filled, by an earlier visit or by someone else: read it back from the chain.
+            const past = await findFill(order, pending.block ? BigInt(pending.block) : undefined);
+            if (past) finish(past);
+          } else if (status === "refunded" || status === "failed") {
             setPending(null);
             setError("The swap was refunded to your Zcash wallet");
             setPhase("form");
-            return;
           }
-          if (balance === 0n) return;
-          setPhase("buying");
-          const before = await tokenBalance(order.token, order.recipient);
-          const res = await fetch("/api/fill", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ order: pending.order }),
-          });
-          const body = await res.json();
-          if (!res.ok) throw new Error(body.error);
-          filled.current = true;
-          await client.waitForTransactionReceipt({ hash: body.hash });
-          const got = (await tokenBalance(order.token, order.recipient)) - before;
-          setDone({
-            symbol: pending.symbol,
-            amount: got > 0n ? compact(got, pending.decimals) : null,
-            paid: pending.zec,
-            to: order.recipient,
-            hash: body.hash,
-          });
-          setPhase(got > 0n ? "done" : "refunded");
-          setPending(null);
+          return;
         }
+        setPhase("buying");
+        const res = await fetch("/api/fill", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ order: pending.order }),
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error);
+        // A fill that reverted leaves the BNB where it is: the next tick asks again.
+        const result = await readFill(order, body.hash);
+        if (result) finish(result);
       } catch {
         // Keep polling; the next tick retries.
+      } finally {
+        ticking.current = false;
       }
     };
 
     tick();
-    const timer = setInterval(() => !stop && tick(), 8000);
-    return () => {
-      stop = true;
-      clearInterval(timer);
-    };
+    const timer = setInterval(tick, 8000);
+    return () => clearInterval(timer);
   }, [pending, phase]);
 
   function reset() {
-    filled.current = false;
     setDone(null);
     setZec("");
     setPhase("form");

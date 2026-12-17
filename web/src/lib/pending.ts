@@ -9,6 +9,8 @@ export type Pending = {
   decimals: number;
   zec: string;
   at: number;
+  /** Block height when the order was made: where to look for its fill. */
+  block?: string;
 };
 
 const KEY = "zecline.order";
