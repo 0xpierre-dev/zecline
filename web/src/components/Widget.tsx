@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type Address, type Hex, formatUnits, isAddress, parseUnits } from "viem";
+import { type Address, type Hex, formatUnits, isAddress, isAddressEqual, parseUnits, zeroAddress } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { type Token, client, estimateOut, parseToken, readToken } from "@/lib/chain";
-import { MAX_FEE, ORDER_TTL, ROUTER, SLIPPAGE_BPS } from "@/lib/config";
+import { MAX_FEE, ORDER_TTL, ROUTER, SLIPPAGE_BPS, USDT } from "@/lib/config";
+import { routerAbi } from "@/lib/generated";
 import { type Outcome, findFill, readFill } from "@/lib/fill";
 import { type Order, depositAddress, fromWire, randomSalt, toWire } from "@/lib/order";
 import { type Pending, setPending, usePending } from "@/lib/pending";
-import { quote, swapStatus, zecPrice } from "@/lib/swap";
+import { type Prices, prices, quote, swapStatus } from "@/lib/swap";
 import { type Launch, trending } from "@/lib/trending";
 import { type Wallet, connect, hasWallet, pay } from "@/lib/wallet";
 
@@ -41,6 +42,19 @@ function numeric(raw: string, decimals: number) {
 }
 
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const roundDollars = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+/** What a launch is worth in dollars, when it is priced in something we have a price for. */
+function worth(cap: bigint, quote: Address, rates: Prices | null) {
+  const amount = Number(formatUnits(cap, 18));
+  if (isAddressEqual(quote, zeroAddress)) return rates ? roundDollars.format(amount * rates.bnb) : null;
+  return isAddressEqual(quote, USDT) ? roundDollars.format(amount) : null;
+}
 const trim = (n: number, decimals: number) => n.toFixed(decimals).replace(/\.?0+$/, "");
 
 function zatoshi(zec: string): bigint | null {
@@ -59,7 +73,8 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
   const [launches, setLaunches] = useState<Launch[] | null>(null);
   const [browsing, setBrowsing] = useState(false);
   const [inDollars, setInDollars] = useState(false);
-  const [price, setPrice] = useState<number | null>(null);
+  const [rates, setRates] = useState<Prices | null>(null);
+  const price = rates?.zec ?? null;
   const [recipient, setRecipient] = useState("");
   const [fresh, setFresh] = useState<Hex | null>(null);
   const [saved, setSaved] = useState<false | "copied" | "shown">(false);
@@ -86,8 +101,8 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
   useEffect(() => {
     let stale = false;
     const load = () =>
-      zecPrice()
-        .then((p) => !stale && p && setPrice(p))
+      prices()
+        .then((p) => !stale && p && setRates(p))
         .catch(() => {});
     load();
     const timer = setInterval(load, 60_000);
@@ -190,6 +205,9 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
         salt: randomSalt(),
       };
       const deposit = depositAddress(ROUTER, order);
+      // The BNB is about to be sent there for good: make sure the contract agrees on the address.
+      const theirs = await client.readContract({ address: ROUTER, abi: routerAbi, functionName: "depositAddress", args: [order] });
+      if (!isAddressEqual(theirs, deposit)) throw new Error("This page is out of date with the contract. Nothing was sent.");
       const live = await quote({ zatoshi: amount, recipient: deposit, refundTo: w.shielded, live: true }).catch(() =>
         quote({ zatoshi: amount, recipient: deposit, refundTo: w.transparent, live: true }),
       );
@@ -389,7 +407,15 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
         </button>
       </Field>
 
-      <Field label="You get">
+      <Field
+        label="You get"
+        aside={
+          token &&
+          [worth(token.cap, token.quote, rates) && `worth ${worth(token.cap, token.quote, rates)}`, `${Math.round(token.progress * 100)}% of curve`]
+            .filter(Boolean)
+            .join(" · ")
+        }
+      >
         {token ? (
           <button onClick={() => pickToken("")} className="flex min-w-0 flex-1 items-baseline gap-3 text-left">
             <span className="amount truncate">{estimate ? compact(estimate.tokens, token.decimals) : "…"}</span>
@@ -425,12 +451,12 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
         <div className="mb-2 rounded-xl bg-night px-5 py-3">
           <p className="flex justify-between text-[12px] tracking-wide text-faint">
             <span>Most bought in the last hour</span>
-            <span>curve filled</span>
+            <span>worth · curve filled</span>
           </p>
           {!launches ? (
             <p className="py-3 text-[13px] text-faint">Reading the chain…</p>
           ) : !launches.length ? (
-            <p className="py-3 text-[13px] text-faint">No launch priced in BNB was bought in the last hour.</p>
+            <p className="py-3 text-[13px] text-faint">No launch was bought in the last hour.</p>
           ) : (
             <ul className="mt-1">
               {launches.map((launch) => {
@@ -445,7 +471,8 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
                       <Avatar address={launch.address} symbol={launch.symbol} listed />
                       <span className="max-w-[40%] shrink-0 truncate text-[15px] text-ink">{launch.symbol}</span>
                       <span className="min-w-0 flex-1 truncate text-[13px] text-faint group-hover:text-muted">{launch.name}</span>
-                      <span className="h-1 w-12 shrink-0 overflow-hidden rounded-full bg-line">
+                      <span className="shrink-0 font-mono text-[12px] text-muted">{worth(launch.cap, launch.quote, rates)}</span>
+                      <span className="hidden h-1 w-10 shrink-0 overflow-hidden rounded-full bg-line sm:block">
                         <span className="block h-full rounded-full bg-amber" style={{ width: `${filled}%` }} />
                       </span>
                       <span className="w-9 shrink-0 text-right font-mono text-[12px] text-muted">{filled}%</span>

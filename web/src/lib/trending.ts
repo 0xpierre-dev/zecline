@@ -1,4 +1,4 @@
-import { type Address, erc20Abi, toHex, zeroAddress } from "viem";
+import { type Address, erc20Abi, toHex } from "viem";
 import { client, helperAbi } from "./chain";
 import { FOUR_MEME, HELPER } from "./config";
 
@@ -9,13 +9,16 @@ export type Launch = {
   address: Address;
   symbol: string;
   name: string;
-  /** BNB spent on it in the window. */
-  volume: bigint;
+  /** Purchases in the window. */
+  buys: number;
   /** Share of the launch curve already filled, 0 to 1. */
   progress: number;
+  quote: Address;
+  /** Last price times supply, in the asset the launch is priced in. */
+  cap: bigint;
 };
 
-/** Launches priced in BNB that were bought in about the last hour, most bought first. Read from the chain alone. */
+/** Launches still on their curve that were bought in about the last hour, most bought first. Read from the chain alone. */
 export async function trending(limit = 6): Promise<Launch[]> {
   const head = await client.getBlockNumber();
   const logs = await client.request({
@@ -23,13 +26,13 @@ export async function trending(limit = 6): Promise<Launch[]> {
     params: [{ address: FOUR_MEME, topics: [PURCHASE], fromBlock: toHex(head - 9000n), toBlock: toHex(head) }],
   });
 
-  const volume = new Map<Address, bigint>();
+  const buys = new Map<Address, number>();
   for (const { data } of logs) {
     const token = `0x${data.slice(26, 66)}` as Address;
-    volume.set(token, (volume.get(token) ?? 0n) + BigInt(`0x${data.slice(258, 322)}`));
+    buys.set(token, (buys.get(token) ?? 0) + 1);
   }
 
-  const tokens = [...volume.keys()];
+  const tokens = [...buys.keys()];
   const infos = await client.multicall({
     allowFailure: true,
     contracts: tokens.map((token) => ({ address: HELPER, abi: helperAbi, functionName: "getTokenInfo", args: [token] }) as const),
@@ -38,28 +41,30 @@ export async function trending(limit = 6): Promise<Launch[]> {
     .flatMap((address, i) => {
       const info = infos[i].result;
       if (!info) return [];
-      const [, manager, quote, , , , , , , funds, maxFunds, liquidityAdded] = info;
-      if (liquidityAdded || quote !== zeroAddress || manager.toLowerCase() !== FOUR_MEME.toLowerCase()) return [];
+      const [, manager, quote, price, , , , , , funds, maxFunds, liquidityAdded] = info;
+      if (liquidityAdded || manager.toLowerCase() !== FOUR_MEME.toLowerCase()) return [];
       const progress = maxFunds > 0n ? Number((funds * 10_000n) / maxFunds) / 10_000 : 0;
-      return [{ address, volume: volume.get(address) ?? 0n, progress }];
+      return [{ address, buys: buys.get(address) ?? 0, progress, quote, price }];
     })
-    .sort((a, b) => (b.volume > a.volume ? 1 : b.volume < a.volume ? -1 : 0))
+    .sort((a, b) => b.buys - a.buys || b.progress - a.progress)
     .slice(0, limit);
 
-  const labels = await client.multicall({
+  const facts = await client.multicall({
     allowFailure: true,
     contracts: open.flatMap(
       ({ address }) =>
         [
           { address, abi: erc20Abi, functionName: "symbol" },
           { address, abi: erc20Abi, functionName: "name" },
+          { address, abi: erc20Abi, functionName: "totalSupply" },
         ] as const,
     ),
   });
   // Names come from whoever made the token: kept short, shown as plain text.
-  return open.map((launch, i) => ({
+  return open.map(({ price, ...launch }, i) => ({
     ...launch,
-    symbol: String(labels[i * 2].result ?? "?").slice(0, 16),
-    name: String(labels[i * 2 + 1].result ?? "").slice(0, 40),
+    symbol: String(facts[i * 3].result ?? "?").slice(0, 16),
+    name: String(facts[i * 3 + 1].result ?? "").slice(0, 40),
+    cap: (price * BigInt(facts[i * 3 + 2].result ?? 0)) / 10n ** 18n,
   }));
 }
