@@ -9,16 +9,24 @@ const TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
  */
 export async function GET(request: Request) {
   const token = new URL(request.url).searchParams.get("token") ?? "";
+  // Where it stopped, sent back on a failure: this route is hard to debug from outside.
+  let step = "input";
   try {
     if (!isAddress(token)) throw new Error();
-    const info = await fetch(`https://four.meme/meme-api/v1/private/token/get?address=${token}`, {
+    step = "lookup";
+    const lookup = await fetch(`https://four.meme/meme-api/v1/private/token/get?address=${token}`, {
       signal: AbortSignal.timeout(6000),
-    }).then((r) => r.json());
+    });
+    step = `lookup ${lookup.status}`;
+    const info = await lookup.json();
+    step = "address";
     const url = new URL(String(info?.data?.image));
     if (url.protocol !== "https:" || url.hostname !== "static.four.meme") throw new Error();
 
+    step = "picture";
     const image = await fetch(url, { signal: AbortSignal.timeout(6000) });
     const type = image.headers.get("content-type")?.split(";")[0] ?? "";
+    step = `picture ${image.status} ${type}`;
     const bytes = await image.arrayBuffer();
     if (!image.ok || !TYPES.includes(type) || bytes.byteLength > 2_000_000) throw new Error();
 
@@ -31,6 +39,6 @@ export async function GET(request: Request) {
       },
     });
   } catch {
-    return new Response(null, { status: 404, headers: { "cache-control": "public, max-age=300" } });
+    return new Response(null, { status: 404, headers: { "cache-control": "public, max-age=300", "x-reason": step } });
   }
 }
