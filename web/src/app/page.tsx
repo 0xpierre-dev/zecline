@@ -12,14 +12,14 @@ export default function Home() {
 
   return (
     <main className="relative flex min-h-dvh flex-col overflow-hidden">
-      <header className="relative z-10 flex items-center justify-between px-6 py-6 sm:px-10">
-        <span className="font-display text-[26px] italic leading-none">zecline</span>
-        <span className="rounded-full border border-line px-3 py-1 text-[12px] text-muted">Unaudited · small amounts only</span>
-      </header>
-
-      <div className="relative flex flex-1 items-center">
+      <div className="relative flex flex-1 flex-col">
         <Scene progress={progress} anchor={anchor} />
-        <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-24 px-6 pt-4 pb-10 sm:px-10 lg:gap-12 lg:py-10 lg:grid-cols-[1.15fr_minmax(0,26rem)]">
+        <header className="relative flex items-center justify-between px-6 py-6 sm:px-10">
+          <span className="font-display text-[26px] italic leading-none">zecline</span>
+          <span className="rounded-full border border-line px-3 py-1 text-[12px] text-muted">Unaudited · small amounts only</span>
+        </header>
+
+        <div className="relative mx-auto my-auto grid w-full max-w-6xl grid-cols-1 items-center gap-24 px-6 pt-4 pb-10 sm:px-10 lg:gap-12 lg:py-10 lg:grid-cols-[1.15fr_minmax(0,26rem)]">
           <div className="max-w-xl">
             <h1 className="font-display text-[clamp(2.9rem,7vw,5.4rem)] leading-[0.98] tracking-[-0.01em]">
               Shielded ZEC in.
