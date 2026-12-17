@@ -7,7 +7,8 @@ export const ROUTER = (process.env.NEXT_PUBLIC_ROUTER || undefined) as Address |
 export const BSC_RPC = process.env.NEXT_PUBLIC_BSC_RPC || "https://bsc-rpc.publicnode.com";
 export const SWAP_API = "https://1click.chaindefuser.com/v0";
 
-/** What the relayer may keep at most, in wei. Real cost is far below. */
-export const MAX_FEE = 200_000_000_000_000n;
+/** What whoever fills an order may keep at most, in wei: a few times the usual gas. */
+export const MAX_FEE = 100_000_000_000_000n;
 export const ORDER_TTL = 2 * 60 * 60;
-export const SLIPPAGE_BPS = 1000n;
+/** How far the price may move between the quote and the buy before the order refunds instead. */
+export const SLIPPAGE_BPS = 500n;

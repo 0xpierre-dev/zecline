@@ -1,10 +1,12 @@
-import { createWalletClient, http, isAddress, isHex } from "viem";
+import { createPublicClient, createWalletClient, encodeFunctionData, http, isAddress, isHex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { bsc } from "viem/chains";
 import { client } from "@/lib/chain";
 import { BSC_RPC, ROUTER } from "@/lib/config";
 import { routerAbi } from "@/lib/generated";
 import { depositAddress, fromWire } from "@/lib/order";
+
+const quiet = createPublicClient({ chain: bsc, transport: http(process.env.RELAYER_RPC || "https://rpc.48.club") });
 
 const uint = (v: unknown) => typeof v === "string" && /^\d{1,78}$/.test(v);
 
@@ -45,10 +47,22 @@ export async function POST(request: Request) {
     const fee = cost > order.maxFee ? order.maxFee : cost;
     if (fee > balance) return Response.json({ error: "deposit too small" }, { status: 409 });
 
-    const { request: tx } = await client.simulateContract({ ...call, args: [order, fee] });
+    await client.simulateContract({ ...call, args: [order, fee] });
     const wallet = createWalletClient({ account, chain: bsc, transport: http(BSC_RPC) });
     // Room above the estimate: a buy that runs short of gas would take the whole fill down with it.
-    return Response.json({ hash: await wallet.writeContract({ ...tx, gas: (gas * 3n) / 2n }) });
+    const raw = await wallet.signTransaction(
+      await wallet.prepareTransactionRequest({
+        to: ROUTER,
+        data: encodeFunctionData({ abi: routerAbi, functionName: "fill", args: [order, fee] }),
+        gas: (gas * 3n) / 2n,
+      }),
+    );
+    // The transaction carries the whole order. Sent privately, nobody sees it before it is in a
+    // block, so nobody can trade around it. The public route is only the fallback.
+    const hash = await quiet
+      .sendRawTransaction({ serializedTransaction: raw })
+      .catch(() => client.sendRawTransaction({ serializedTransaction: raw }));
+    return Response.json({ hash });
   } catch {
     return Response.json({ error: "fill failed" }, { status: 502 });
   }

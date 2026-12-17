@@ -79,5 +79,6 @@ Four.meme is not on testnet, so there the router is deployed against a stand-in 
 - Router on BNB Chain: [`0xd4c464da6c5104019f5433b06ead07e7d2fddd0c`](https://bscscan.com/address/0xd4c464da6c5104019f5433b06ead07e7d2fddd0c)
 - Not audited. Small amounts only.
 - Launches priced in BNB and still on their curve, for now.
+- An order accepts a 5% price move between the quote and the purchase; past that it refunds in BNB. The relayer sends its transaction through a private endpoint, so the order is not seen before it lands.
 
 MIT license.
