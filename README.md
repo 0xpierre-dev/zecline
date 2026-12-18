@@ -37,7 +37,7 @@ The swap and the purchase are public, like any other: anyone can see that a toke
 ## Guard rails
 
 - **A price floor.** The price may move 5% between the quote and the purchase. Past that, you get the BNB back instead of fewer tokens. The contract counts what you received itself rather than taking the launchpad's word for it.
-- **No front-running.** The purchase goes to block builders privately: the order is not seen before it is in a block, so nobody can trade around it.
+- **Sent privately.** The purchase goes to block builders through a private channel, to keep bots from trading around it. If that channel does not answer, it is sent the usual, public way.
 - **A capped fee.** Whoever fills the order keeps at most 0.0001 BNB for the gas.
 - **An order you cannot lose either.** The order lives in your browser; while it runs, the app hands you a link that carries it, to follow it from any other browser. The link sits after the `#`, so it is never sent to a server.
 - **A key you cannot lose by accident.** When the app makes a fresh address, it will not let you buy before you have copied its key.
