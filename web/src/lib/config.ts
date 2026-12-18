@@ -3,6 +3,8 @@ import type { Address } from "viem";
 export const FOUR_MEME: Address = "0x5c952063c7fc8610FFDB798152D69F0B9550762b";
 export const HELPER: Address = "0xF251F83e40a78868FcfA3FA4599Dad6494E46034";
 export const USDT: Address = "0x55d398326f99059fF775485246999027B3197955";
+/** ZEC as it exists on BNB Chain, pegged by Binance. Some launches are priced in it. */
+export const ZEC_ON_BNB: Address = "0x1Ba42e5193dfA8B03D15dd1B86a3113bbBEF8Eeb";
 
 export const ROUTER = (process.env.NEXT_PUBLIC_ROUTER || undefined) as Address | undefined;
 export const BSC_RPC = process.env.NEXT_PUBLIC_BSC_RPC || "https://bsc-rpc.publicnode.com";

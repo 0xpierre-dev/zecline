@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { type Address, type Hex, formatUnits, isAddress, isAddressEqual, parseUnits, zeroAddress } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { type Token, client, estimateOut, parseToken, readToken } from "@/lib/chain";
-import { MAX_FEE, ORDER_TTL, ROUTER, SLIPPAGE_BPS, USDT } from "@/lib/config";
+import { MAX_FEE, ORDER_TTL, ROUTER, SLIPPAGE_BPS, USDT, ZEC_ON_BNB } from "@/lib/config";
 import { routerAbi } from "@/lib/generated";
 import { type Outcome, findFill, readFill } from "@/lib/fill";
 import { type Order, depositAddress, fromWire, randomSalt, toWire } from "@/lib/order";
@@ -54,6 +54,7 @@ const roundDollars = new Intl.NumberFormat("en-US", {
 function worth(cap: bigint, quote: Address, rates: Prices | null) {
   const amount = Number(formatUnits(cap, 18));
   if (isAddressEqual(quote, zeroAddress)) return rates ? roundDollars.format(amount * rates.bnb) : null;
+  if (isAddressEqual(quote, ZEC_ON_BNB)) return rates ? roundDollars.format(amount * rates.zec) : null;
   return isAddressEqual(quote, USDT) ? roundDollars.format(amount) : null;
 }
 const trim = (n: number, decimals: number) => n.toFixed(decimals).replace(/\.?0+$/, "");
