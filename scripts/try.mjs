@@ -20,7 +20,7 @@ const option = (name) => (has(name) ? process.argv[process.argv.indexOf(`--${nam
 
 const router = process.argv[2];
 if (!router || !isAddress(router))
-  throw new Error('usage: pnpm try:router <router> [--testnet] [--token <address>] [--value 0.001] [--refund] [--saved] [--send | --pay-only | --resume]');
+  throw new Error('usage: pnpm try:router <router> [--testnet] [--token <address>] [--value 0.001] [--gas 1500000] [--refund] [--saved] [--send | --pay-only | --resume]');
 const account = signer();
 if (!account) throw new Error('Set DEPLOYER_KEY in .env');
 
@@ -33,7 +33,7 @@ let order;
 // --saved pays and fills the order already in the file; --resume only fills it.
 if (has('resume') || has('saved')) {
   const saved = JSON.parse(readFileSync(SAVED, 'utf8'));
-  order = { ...saved, minOut: BigInt(saved.minOut), maxFee: BigInt(saved.maxFee), deadline: BigInt(saved.deadline) };
+  order = { ...saved, minOut: BigInt(saved.minOut), maxFee: BigInt(saved.maxFee), deadline: BigInt(saved.deadline), buyGas: BigInt(saved.buyGas) };
 } else {
   // On a test network the stand-in for Four.meme is its own token.
   const token = option('token') ?? (testnet ? fourMeme : undefined);
@@ -45,6 +45,7 @@ if (has('resume') || has('saved')) {
     minOut: has('refund') ? 2n ** 255n : 1n,
     maxFee: fee,
     deadline: BigInt(Math.floor(Date.now() / 1000) + 3600),
+    buyGas: BigInt(option('gas') ?? 1_500_000),
     salt: toHex(randomBytes(32)),
   };
 }
@@ -99,7 +100,8 @@ if (!has('send') && !has('pay-only') && !has('resume')) {
   }
 
   const before = await held();
-  const hash = await wallet.writeContract({ address: router, abi: Router.abi, functionName: 'fill', args: [order, fee] });
+  const call = { account, address: router, abi: Router.abi, functionName: 'fill', args: [order, fee] };
+  const hash = await wallet.writeContract({ ...call, gas: ((await client.estimateContractGas(call)) * 11n) / 10n });
   console.log(`Fill ${hash}, waiting…`);
   const receipt = await client.waitForTransactionReceipt({ hash, confirmations: 3 });
   if (receipt.status !== 'success') throw new Error(`The fill reverted: retry with --resume`);

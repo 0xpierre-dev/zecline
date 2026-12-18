@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type Address, type Hex, formatUnits, isAddress, isAddressEqual, parseUnits, zeroAddress } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { type Token, client, estimateOut, parseToken, readToken } from "@/lib/chain";
-import { MAX_FEE, ORDER_TTL, ROUTER, SLIPPAGE_BPS, USDT, ZEC_ON_BNB } from "@/lib/config";
+import { type Token, client, estimateBuyGas, estimateOut, parseToken, readToken } from "@/lib/chain";
+import { BUY_GAS_PERCENT, MAX_FEE, ORDER_TTL, ROUTER, SLIPPAGE_BPS, USDT, ZEC_ON_BNB } from "@/lib/config";
 import { routerAbi } from "@/lib/generated";
 import { type Outcome, findFill, readFill } from "@/lib/fill";
 import { type Order, depositAddress, fromWire, randomSalt, toWire } from "@/lib/order";
@@ -200,15 +200,19 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
       setPhase("signing");
 
       const dry = await quote({ zatoshi: amount, recipient: to, refundTo: DRY_REFUND });
-      const expected = await estimateOut(token.address, dry.minBnbOut - MAX_FEE);
-      const order: Order = {
+      const spend = dry.minBnbOut - MAX_FEE;
+      const expected = await estimateOut(token.address, spend);
+      const draft: Order = {
         token: token.address,
         recipient: to,
         minOut: (expected * (10_000n - SLIPPAGE_BPS)) / 10_000n,
         maxFee: MAX_FEE,
         deadline: BigInt(Math.floor(Date.now() / 1000) + ORDER_TTL),
+        buyGas: 0n,
         salt: randomSalt(),
       };
+      // The order says how much gas its buy must get: what it takes now, with room for the launch to move.
+      const order: Order = { ...draft, buyGas: ((await estimateBuyGas(draft, spend)) * BUY_GAS_PERCENT) / 100n };
       const deposit = depositAddress(ROUTER, order);
       // The BNB is about to be sent there for good: make sure the contract agrees on the address.
       const theirs = await client.readContract({ address: ROUTER, abi: routerAbi, functionName: "depositAddress", args: [order] });

@@ -24,6 +24,8 @@ function read(): Pending | null {
     let value: Pending | null = null;
     try {
       value = raw ? JSON.parse(raw) : null;
+      // An order kept from an earlier version of the app no longer means anything.
+      if (value && !valid(value)) value = null;
     } catch {}
     cache = { raw, value };
   }
@@ -60,6 +62,7 @@ function valid(p: Pending): boolean {
       digits(o.minOut, 78) &&
       digits(o.maxFee, 78) &&
       digits(o.deadline, 20) &&
+      digits(o.buyGas, 20) &&
       isHex(o.salt) &&
       o.salt.length === 66 &&
       typeof p.payTo === "string" &&

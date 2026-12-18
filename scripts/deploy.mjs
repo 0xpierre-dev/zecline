@@ -50,7 +50,7 @@ if (!account) {
     const router = await create(routerData(standIn ?? FOUR_MEME, standIn ?? HELPER));
 
     // The live contract and the off-chain derivation must agree on where an order's BNB goes.
-    const order = { token: FOUR_MEME, recipient: account.address, minOut: 1n, maxFee: 1n, deadline: 1n, salt: zeroHash };
+    const order = { token: FOUR_MEME, recipient: account.address, minOut: 1n, maxFee: 1n, deadline: 1n, buyGas: 1n, salt: zeroHash };
     const live = await client.readContract({
       address: router,
       abi: Router.abi,

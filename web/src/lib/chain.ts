@@ -2,6 +2,7 @@ import { type Address, createPublicClient, erc20Abi, http, isAddress, parseAbi, 
 import { bsc } from "viem/chains";
 import { BSC_RPC, FOUR_MEME, HELPER, ROUTER } from "./config";
 import { routerAbi } from "./generated";
+import type { Order } from "./order";
 
 export const client = createPublicClient({ chain: bsc, transport: http(BSC_RPC) });
 
@@ -62,7 +63,7 @@ export async function readToken(address: Address): Promise<Token> {
  */
 export async function estimateOut(token: Address, wei: bigint): Promise<bigint> {
   if (!ROUTER) throw new Error("The router is not deployed yet");
-  const probe = { token, recipient: PROBE, minOut: 0n, maxFee: 0n, deadline: 0n, salt: zeroHash };
+  const probe = { token, recipient: PROBE, minOut: 0n, maxFee: 0n, deadline: 0n, buyGas: 0n, salt: zeroHash };
   const { result } = await client.simulateContract({
     account: ROUTER,
     address: ROUTER,
@@ -72,4 +73,21 @@ export async function estimateOut(token: Address, wei: bigint): Promise<bigint> 
     stateOverride: [{ address: ROUTER, balance: wei }],
   });
   return result;
+}
+
+/**
+ * Gas the router's buy step takes for this order right now. The buy only
+ * succeeds when it delivers the order's minimum, so this is the gas of a
+ * real purchase, to the real recipient.
+ */
+export async function estimateBuyGas(order: Order, wei: bigint): Promise<bigint> {
+  if (!ROUTER) throw new Error("The router is not deployed yet");
+  return client.estimateContractGas({
+    account: ROUTER,
+    address: ROUTER,
+    abi: routerAbi,
+    functionName: "buy",
+    args: [order, wei],
+    stateOverride: [{ address: ROUTER, balance: wei }],
+  });
 }

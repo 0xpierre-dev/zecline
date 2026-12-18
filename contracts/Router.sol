@@ -25,6 +25,8 @@ struct Order {
     uint256 minOut;
     uint256 maxFee;
     uint64 deadline;
+    /// Gas the buy must be given.
+    uint64 buyGas;
     bytes32 salt;
 }
 
@@ -54,6 +56,8 @@ contract Router {
     IFourMeme public immutable fourMeme;
     IHelper public immutable helper;
     bool private busy;
+    // What a fill spends between checking its gas and starting the buy, with room to spare.
+    uint256 private constant SPARE = 10_000;
 
     event Filled(bytes32 indexed id, address indexed token, address indexed recipient, uint256 spent);
     event Refunded(bytes32 indexed id, address indexed recipient, uint256 amount);
@@ -98,13 +102,12 @@ contract Router {
 
         bool bought;
         if (block.timestamp <= o.deadline) {
-            uint256 gasBefore = gasleft();
-            try this.buy(o, amount) {
+            // The buy runs with the gas its order asks for, or not at all. Given less, it
+            // could fail deep inside the launchpad and pass for a buy that was refused.
+            if (gasleft() < (uint256(o.buyGas) * 64) / 63 + SPARE) revert OutOfGas();
+            try this.buy{gas: o.buyGas}(o, amount) {
                 bought = true;
-            } catch {
-                // A buy starved of gas is not a failed buy: the caller must come back with more.
-                if (gasleft() < gasBefore / 63) revert OutOfGas();
-            }
+            } catch {}
         }
 
         // Whatever was not spent goes to the recipient: all of it on a refund,

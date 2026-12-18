@@ -15,3 +15,5 @@ export const MAX_FEE = 100_000_000_000_000n;
 export const ORDER_TTL = 2 * 60 * 60;
 /** How far the price may move between the quote and the buy before the order refunds instead. */
 export const SLIPPAGE_BPS = 500n;
+/** Gas an order asks for its buy, in percent of what the buy takes when the order is made. */
+export const BUY_GAS_PERCENT = 150n;

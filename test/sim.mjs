@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createPublicClient, http, encodeFunctionData, decodeFunctionResult, parseEther, zeroHash } from 'viem';
+import { createPublicClient, http, encodeFunctionData, decodeFunctionResult, parseAbi, parseEther, toHex, zeroAddress, zeroHash } from 'viem';
 import { bsc } from 'viem/chains';
 import { compile } from '../scripts/compile.mjs';
 import { depositAddress } from '../lib/order.mjs';
@@ -7,18 +7,42 @@ import { depositAddress } from '../lib/order.mjs';
 // Plays whole orders against live BNB Chain state, inside eth_call: nothing is sent.
 const FOUR_MEME = '0x5c952063c7fc8610ffdb798152d69f0b9550762b';
 const HELPER = '0xf251f83e40a78868fcfa3fa4599dad6494e46034';
-// A launch priced in BNB, and one priced in another asset. Both must still be on their curve.
-const TOKEN = process.env.TOKEN ?? '0x79da8e49da3c4068c633404947e56c7151ed4444';
-const QUOTED = process.env.QUOTED ?? '0xb598bc14e6293a2047322cb725e576dd2c3effff';
+const PURCHASE = '0x7db52723a3b2cdd6164364b3b766e65e540d7be48ffa89582956d8eaebe62942';
+const INFO = parseAbi([
+  'function getTokenInfo(address) view returns (uint256, address manager, address quote, uint256, uint256, uint256, uint256, uint256, uint256, uint256 funds, uint256 maxFunds, bool listed)',
+]);
 const HARNESS = '0x00000000000000000000000000000000000051aa';
 const MOCK = '0x00000000000000000000000000000000000051ab';
 const LIAR = '0x00000000000000000000000000000000000051ac';
 const CALLER = '0x1111111111111111111111111111111111111234';
 const RECIPIENT = '0x2222222222222222222222222222222222225678';
+// An address that already holds BNB: paying it costs less gas than paying a new one.
+const USED = '0x000000000000000000000000000000000000dEaD';
 
 const { Harness, Receiver, MockFourMeme, Liar } = compile(['contracts', 'test']);
 const client = createPublicClient({ chain: bsc, transport: http(process.env.BSC_RPC ?? 'https://bsc-rpc.publicnode.com') });
 const now = Number((await client.getBlock()).timestamp);
+
+// The launches bought in the last minutes that are still early on their curve,
+// those priced in BNB first, then those priced in another asset.
+async function launches() {
+  const head = await client.getBlockNumber();
+  const logs = await client.request({
+    method: 'eth_getLogs',
+    params: [{ address: FOUR_MEME, topics: [PURCHASE], fromBlock: toHex(head - 4000n), toBlock: 'latest' }],
+  });
+  const seen = [...new Set(logs.map((l) => `0x${l.data.slice(26, 66)}`))].reverse();
+  const infos = await client.multicall({
+    allowFailure: true,
+    contracts: seen.map((token) => ({ address: HELPER, abi: INFO, functionName: 'getTokenInfo', args: [token] })),
+  });
+  const open = seen.filter((_, i) => {
+    const x = infos[i].result;
+    return x && x[1].toLowerCase() === FOUR_MEME && !x[11] && x[9] * 2n < x[10];
+  });
+  const inBnb = (token) => infos[seen.indexOf(token)].result[2] === zeroAddress;
+  return [open.filter(inBnb), open.filter((t) => !inBnb(t))];
+}
 
 async function run(order, { value = parseEther('0.01'), fee = parseEther('0.0001'), venue, gas = 0n } = {}) {
   const args = [venue ?? FOUR_MEME, venue ?? HELPER, order, fee, gas];
@@ -42,11 +66,12 @@ async function run(order, { value = parseEther('0.01'), fee = parseEther('0.0001
 }
 
 const base = {
-  token: TOKEN,
+  token: MOCK,
   recipient: RECIPIENT,
   minOut: 1n,
   maxFee: parseEther('0.001'),
   deadline: BigInt(now + 3600),
+  buyGas: 1_200_000n,
   salt: zeroHash,
 };
 const refunded = (r) => {
@@ -54,24 +79,45 @@ const refunded = (r) => {
   assert.equal(r.recipientBnb, r.value - r.fee);
 };
 
+// TOKEN and QUOTED when given. Otherwise the first live launch of each kind that
+// the launchpad sells: a few are priced in an asset it has no route to.
+async function sold(candidates) {
+  for (const token of candidates.slice(0, 10)) {
+    const r = await run({ ...base, token }).catch(() => null);
+    if (r?.tokens > 0n) return token;
+  }
+}
+const [inBnb, inOther] = process.env.TOKEN && process.env.QUOTED ? [[], []] : await launches();
+const TOKEN = process.env.TOKEN ?? (await sold(inBnb));
+const QUOTED = process.env.QUOTED ?? (await sold(inOther));
+assert(TOKEN && QUOTED, 'no launch to play with: set TOKEN and QUOTED');
+
 for (const [name, token] of [['priced in BNB', TOKEN], ['priced in another asset', QUOTED]]) {
   const order = { ...base, token };
   const r = await run(order);
   assert(r.tokens > 0n, 'recipient holds the token');
   assert.equal(r.relayerBnb, r.fee);
-  console.log(`buy, ${name}: ok`, { tokens: r.tokens, bnbBack: r.recipientBnb, changeInQuote: r.recipientQuote });
+  console.log(`buy, ${name} (${token}): ok`, { tokens: r.tokens, bnbBack: r.recipientBnb, changeInQuote: r.recipientQuote });
 
   refunded(await run({ ...order, minOut: 2n ** 200n }));
   console.log(`  price moved: refunded`);
 
-  // Nobody can turn a buy into a refund by starving it of gas: it is all or nothing.
-  let reverted = 0;
-  for (let gas = 150_000n; gas <= 1_000_000n; gas += 25_000n) {
-    const starved = await run(order, { gas }).catch(() => null);
-    if (starved) assert(starved.tokens > 0n, `forced refund with ${gas} gas`);
-    else reverted++;
+  // Nobody can turn a buy into a refund by starving the fill of gas: it buys or it reverts.
+  let reverted = 0, bought = 0;
+  for (let gas = 150_000n; gas <= 1_500_000n; gas += 25_000n) {
+    for (const recipient of [RECIPIENT, USED]) {
+      const before = recipient === USED ? (await run({ ...order, recipient, deadline: 0n })).tokens : 0n;
+      const starved = await run({ ...order, recipient }, { gas }).catch(() => null);
+      if (!starved) reverted++;
+      else assert(starved.tokens > before && ++bought, `forced refund with ${gas} gas`);
+    }
   }
-  console.log(`  short of gas: reverted ${reverted} times, never refunded`);
+  assert(bought > 0);
+  console.log(`  short of gas: reverted ${reverted} times, bought ${bought} times, never refunded`);
+
+  // The order sets how much gas its buy gets: too little is its own doing, and it is refunded.
+  refunded(await run({ ...order, buyGas: 60_000n }));
+  console.log(`  too little gas asked by the order itself: refunded`);
 }
 {
   refunded(await run({ ...base, deadline: BigInt(now - 60) }));

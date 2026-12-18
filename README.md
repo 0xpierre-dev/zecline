@@ -22,7 +22,7 @@
 
 If the price moved too far or the order ran out of time, the BNB goes to your address instead of the token.
 
-Nobody holds the money in between. The deposit address is computed from the order itself (token, recipient, minimum amount, fee cap, deadline), so the BNB can only go where the order says. Anyone may call `fill`; whoever does is paid back for the gas out of the order, never more than its fee cap.
+Nobody holds the money in between. The deposit address is computed from the order itself (token, recipient, minimum amount, fee cap, deadline, gas for the purchase), so the BNB can only go where the order says. Anyone may call `fill`; whoever does is paid back for the gas out of the order, never more than its fee cap.
 
 ## What stays private
 

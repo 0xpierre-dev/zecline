@@ -7,6 +7,8 @@ export type Order = {
   minOut: bigint;
   maxFee: bigint;
   deadline: bigint;
+  /** Gas the buy must be given. */
+  buyGas: bigint;
   salt: Hex;
 };
 
@@ -19,6 +21,7 @@ const ORDER = [
       { name: "minOut", type: "uint256" },
       { name: "maxFee", type: "uint256" },
       { name: "deadline", type: "uint64" },
+      { name: "buyGas", type: "uint64" },
       { name: "salt", type: "bytes32" },
     ],
   },
@@ -52,6 +55,7 @@ export function toWire(order: Order): Wire {
     minOut: order.minOut.toString(),
     maxFee: order.maxFee.toString(),
     deadline: order.deadline.toString(),
+    buyGas: order.buyGas.toString(),
     salt: order.salt,
   };
 }
@@ -63,6 +67,7 @@ export function fromWire(w: Wire): Order {
     minOut: BigInt(w.minOut),
     maxFee: BigInt(w.maxFee),
     deadline: BigInt(w.deadline),
+    buyGas: BigInt(w.buyGas),
     salt: w.salt as Hex,
   };
 }

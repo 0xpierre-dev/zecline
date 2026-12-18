@@ -15,7 +15,7 @@ function parse(body: unknown) {
   if (!o) return null;
   if (typeof o.token !== "string" || !isAddress(o.token)) return null;
   if (typeof o.recipient !== "string" || !isAddress(o.recipient)) return null;
-  if (!uint(o.minOut) || !uint(o.maxFee) || !uint(o.deadline)) return null;
+  if (!uint(o.minOut) || !uint(o.maxFee) || !uint(o.deadline) || !uint(o.buyGas)) return null;
   if (typeof o.salt !== "string" || !isHex(o.salt) || o.salt.length !== 66) return null;
   return fromWire(o as Parameters<typeof fromWire>[0]);
 }
@@ -45,18 +45,23 @@ export async function POST(request: Request) {
       client.estimateContractGas({ ...call, args: [order, 0n] }),
       client.getGasPrice(),
     ]);
-    const cost = gas * gasPrice * 2n;
+    // The estimate is the least a fill can run with: it holds the gas the order asks for its
+    // buy, which is more than the buy should take. A little room on top, in case things moved.
+    const limit = (gas * 11n) / 10n;
+    const cost = limit * gasPrice;
+    // An order can ask for any amount of gas, and make this key pay for it. Past twice what
+    // the order pays back, leave it: the buyer can still be refunded once it has expired.
+    if (cost > order.maxFee * 2n) return Response.json({ error: "too much gas for the fee" }, { status: 409 });
     const fee = cost > order.maxFee ? order.maxFee : cost;
     if (fee > balance) return Response.json({ error: "deposit too small" }, { status: 409 });
 
     await client.simulateContract({ ...call, args: [order, fee] });
     const wallet = createWalletClient({ account, chain: bsc, transport: http(BSC_RPC) });
-    // Room above the estimate: a buy that runs short of gas would take the whole fill down with it.
     const raw = await wallet.signTransaction(
       await wallet.prepareTransactionRequest({
         to: ROUTER,
         data: encodeFunctionData({ abi: routerAbi, functionName: "fill", args: [order, fee] }),
-        gas: (gas * 3n) / 2n,
+        gas: limit,
       }),
     );
     // The transaction carries the whole order. Sent privately, nobody sees it before it is in a
