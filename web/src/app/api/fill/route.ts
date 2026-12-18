@@ -2,7 +2,7 @@ import { createPublicClient, createWalletClient, encodeFunctionData, http, isAdd
 import { privateKeyToAccount } from "viem/accounts";
 import { bsc } from "viem/chains";
 import { client } from "@/lib/chain";
-import { BSC_RPC, ROUTER } from "@/lib/config";
+import { BSC_RPC, MAX_FEE, ROUTER } from "@/lib/config";
 import { routerAbi } from "@/lib/generated";
 import { depositAddress, fromWire } from "@/lib/order";
 
@@ -31,6 +31,8 @@ export async function POST(request: Request) {
 
   const order = parse(await request.json().catch(() => null));
   if (!order) return Response.json({ error: "bad order" }, { status: 400 });
+  // An order that caps the fee below the app's own cap would have this key pay its gas for nothing.
+  if (order.maxFee < MAX_FEE) return Response.json({ error: "fee cap too low" }, { status: 400 });
 
   const deposit = depositAddress(ROUTER, order);
   const balance = await client.getBalance({ address: deposit });

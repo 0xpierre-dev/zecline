@@ -83,7 +83,7 @@ Four.meme is not on testnet, so there the router is deployed against a stand-in 
 |---|---|
 | `contracts/Router.sol` | everything that runs on chain, about a hundred and fifty lines |
 | `web/` | the app: one page, one server route that sends `fill` |
-| `scripts/`, `test/` | deploy, try and simulate |
+| `scripts/`, `lib/`, `test/` | deploy, try and simulate |
 
 ## Status
 
