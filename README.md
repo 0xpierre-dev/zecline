@@ -51,7 +51,7 @@ The swap and the purchase are public, like any other: anyone can see that a toke
 | From payment to delivery | 1 min 53 s | 4 min 1 s | 2 min 30 s |
 | Transactions | [Zcash](https://blockchair.com/zcash/transaction/31fb8c373281a76ec6ae2bde377f71fd8ebcd544f5f65e160f74a7cae556d175) · [BNB Chain](https://bscscan.com/tx/0x0b68817ef5d15148d2e2d84f8d70c9a9fc654b3beae2f68dcfa7b8cb7ada8701) | [Zcash](https://blockchair.com/zcash/transaction/87d7fcc5e4eff3bc0b4f85b2a47df5b21ecc95e7d15619d364940b8a41abb47c) · [BNB Chain](https://bscscan.com/tx/0xb14ffe7eb52abad7d0837a048592856c21c6434c94921ab5a0b08e69733e580b) | [Zcash](https://blockchair.com/zcash/transaction/49e989d5d8809eefe747a729430466d2874b232f642114c10849a6398e813771) · [BNB Chain](https://bscscan.com/tx/0xbdebcb998f2731a8736aa660309995e8dbf23a3655bbd79287b791892984b49b) |
 
-Two minutes when the next Zcash block comes quickly, more when it does not: most of the wait is Zcash confirming the payment. The first run went through the first version of the router.
+Two minutes when the next Zcash block comes quickly, more when it does not: most of the wait is Zcash confirming the payment. These runs went through earlier versions of the router.
 
 ## Run it
 
@@ -87,7 +87,7 @@ Four.meme is not on testnet, so there the router is deployed against a stand-in 
 
 ## Status
 
-- Router on BNB Chain: [`0x6dfc5c6a354f6a59150e55ab242529f3426d6fc1`](https://bscscan.com/address/0x6dfc5c6a354f6a59150e55ab242529f3426d6fc1#code).
+- Router on BNB Chain: [`0x333f510526102fbaefb9f500f2b8fae3febc66f9`](https://bscscan.com/address/0x333f510526102fbaefb9f500f2b8fae3febc66f9#code).
 - Not audited. Small amounts only.
 - Launches still on their curve, whether priced in BNB or in another asset such as USDT or ZEC.
 
