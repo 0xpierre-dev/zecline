@@ -404,6 +404,12 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
           <button onClick={reset} className="btn-quiet">
             New order
           </button>
+        ) : phase === "signing" ? (
+          // Noir Wallet 2.3 cannot price a site's payment while it is docked as a side panel.
+          <p className="text-[13px] text-faint">
+            Noir Wallet only offers <span className="text-ink">Retry</span>? Reject, turn off{" "}
+            <span className="text-ink">Sidebar</span> in its menu, then buy again.
+          </p>
         ) : (
           <div className="text-[13px] text-faint">
             <p>
