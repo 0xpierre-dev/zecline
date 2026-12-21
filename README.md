@@ -46,12 +46,13 @@ The swap and the purchase are public, like any other: anyone can see that a toke
 
 | Paid, shielded | Received | From payment to delivery | Transactions |
 |---|---|---|---|
+| 0.01 ZEC | 244,187 tokens of a launch priced in USDT | 1 min 50 s | [Zcash](https://blockchair.com/zcash/transaction/7e26fa3eb925937058a4419eda272bd0d704a805bcbbc87d08b29525b07915bd) · [BNB Chain](https://bscscan.com/tx/0x8eaa3a995fddb063f48964c75686e501e7405c155e0291bb51ecb93723bd653e) |
 | 0.01 ZEC | 250,809 tokens of a launch priced in BNB | 1 min 32 s | [Zcash](https://blockchair.com/zcash/transaction/db6c02ebb496cb8094a56cfa2d57386149cec06faca5d7c2db20b0bc056886e7) · [BNB Chain](https://bscscan.com/tx/0x2d4b006858fa368ded5f7c7717e72cc52877371f8a602f237aee4c551768a3a4) |
 | 0.01 ZEC | 1,732,871 tokens of a launch priced in ZEC | 2 min 30 s | [Zcash](https://blockchair.com/zcash/transaction/49e989d5d8809eefe747a729430466d2874b232f642114c10849a6398e813771) · [BNB Chain](https://bscscan.com/tx/0xbdebcb998f2731a8736aa660309995e8dbf23a3655bbd79287b791892984b49b) |
 | 0.01 ZEC | 238,138 tokens of a launch priced in USDT | 4 min 1 s | [Zcash](https://blockchair.com/zcash/transaction/87d7fcc5e4eff3bc0b4f85b2a47df5b21ecc95e7d15619d364940b8a41abb47c) · [BNB Chain](https://bscscan.com/tx/0xb14ffe7eb52abad7d0837a048592856c21c6434c94921ab5a0b08e69733e580b) |
 | 0.01 ZEC | 418,881 tokens of a launch priced in BNB | 1 min 53 s | [Zcash](https://blockchair.com/zcash/transaction/31fb8c373281a76ec6ae2bde377f71fd8ebcd544f5f65e160f74a7cae556d175) · [BNB Chain](https://bscscan.com/tx/0x0b68817ef5d15148d2e2d84f8d70c9a9fc654b3beae2f68dcfa7b8cb7ada8701) |
 
-Two minutes when the next Zcash block comes quickly, more when it does not: most of the wait is Zcash confirming the payment. The first line is the latest run, through the router below; the others went through its earlier versions.
+Two minutes when the next Zcash block comes quickly, more when it does not: most of the wait is Zcash confirming the payment. Latest runs first. The first two went through the router below, the others through its earlier versions.
 
 ## Run it
 
