@@ -56,6 +56,17 @@ export async function prices(): Promise<Prices | null> {
   return zec && bnb && zec > 0 && bnb > 0 ? { zec, bnb } : null;
 }
 
+/** Tells the swap service about the payment, so that it does not have to find it by itself. Only saves time. */
+export async function announce(payTo: string, txid: string) {
+  if (!/^[0-9a-f]{64}$/i.test(txid)) return;
+  await fetch(`${SWAP_API}/deposit/submit`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    referrerPolicy: "no-referrer",
+    body: JSON.stringify({ txHash: txid, depositAddress: payTo }),
+  }).catch(() => {});
+}
+
 /** "seen": the payment is known and Zcash is confirming it. "swapping": it is being turned into BNB. */
 export type SwapStatus = "waiting" | "seen" | "swapping" | "done" | "refunded" | "failed";
 

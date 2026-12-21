@@ -10,7 +10,7 @@ import { type Outcome, findFill, readFill } from "@/lib/fill";
 import { type Order, depositAddress, fromWire, randomSalt, toWire } from "@/lib/order";
 import { type Pending, restoreFromLink, setPending, toLink, usePending } from "@/lib/pending";
 import { picture } from "@/lib/pictures";
-import { type Prices, type SwapStatus, prices, quote, swapStatus } from "@/lib/swap";
+import { type Prices, type SwapStatus, announce, prices, quote, swapStatus } from "@/lib/swap";
 import { type Launch, trending } from "@/lib/trending";
 import { type Wallet, connect, hasWallet, pay } from "@/lib/wallet";
 
@@ -233,7 +233,8 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
       };
       setPending(next);
       try {
-        await pay(live.payTo, zec);
+        const txid = await pay(live.payTo, zec);
+        void announce(live.payTo, txid);
       } catch (e) {
         setPending(null);
         throw e;
