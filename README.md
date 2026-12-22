@@ -27,6 +27,7 @@ Nobody holds the money in between. The deposit address is computed from the orde
 ## What stays private
 
 - Your ZEC leaves the shielded pool for a one-time address. The amount shows; where it came from does not.
+- zecline never passes on your Zcash address. The swap service lets anyone read the refund address of a swap, so if a swap fails, the ZEC is credited to your BNB Chain address inside NEAR Intents, for you to withdraw.
 - The tokens land on an address with no funding history: nothing ties it to an exchange account or to another wallet of yours. The app can make a fresh one in the browser.
 - Quotes and chain reads go straight from your browser to the swap service and to a BNB Chain node. The app's own server hears about an order only when it is time to fill it.
 - The list of launches is read from the chain. Only its pictures come from Four.meme, and they are the same for every visitor: nothing about the token you type in or buy is asked there.

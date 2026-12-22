@@ -12,9 +12,18 @@ export type Quote = {
   payTo: string | null;
 };
 
-type QuoteInput = { zatoshi: bigint; recipient: Address; refundTo: string; live?: boolean };
+type QuoteInput = {
+  zatoshi: bigint;
+  recipient: Address;
+  /**
+   * Gets the ZEC back, inside NEAR Intents, if the swap fails. Anyone can read the refund address of a
+   * quote, so it is the buyer's BNB Chain address, public already, and never their Zcash one.
+   */
+  owner: Address;
+  live?: boolean;
+};
 
-export async function quote({ zatoshi, recipient, refundTo, live = false }: QuoteInput): Promise<Quote> {
+export async function quote({ zatoshi, recipient, owner, live = false }: QuoteInput): Promise<Quote> {
   const res = await fetch(`${SWAP_API}/quote`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -27,8 +36,8 @@ export async function quote({ zatoshi, recipient, refundTo, live = false }: Quot
       depositType: "ORIGIN_CHAIN",
       destinationAsset: BNB,
       amount: zatoshi.toString(),
-      refundTo,
-      refundType: "ORIGIN_CHAIN",
+      refundTo: owner.toLowerCase(),
+      refundType: "INTENTS",
       recipient,
       recipientType: "DESTINATION_CHAIN",
       deadline: new Date(Date.now() + 60 * 60 * 1000).toISOString(),

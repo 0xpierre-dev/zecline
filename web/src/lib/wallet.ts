@@ -1,6 +1,6 @@
 import type { NoirZcashWalletAdapter } from "@rhea-finance/zcash-wallet-adapter/noir-wallet";
 
-export type Wallet = { shielded: string; transparent: string; balance: string };
+export type Wallet = { balance: string };
 
 let adapter: NoirZcashWalletAdapter | null = null;
 
@@ -18,9 +18,9 @@ export async function hasWallet() {
 
 export async function connect(): Promise<Wallet> {
   const noir = await load();
-  const { shielded, transparent } = await noir.connect();
+  await noir.connect();
   const balance = await noir.getBalance();
-  return { shielded, transparent, balance: balance.shielded };
+  return { balance: balance.shielded };
 }
 
 /** Pays from the shielded balance. Returns the Zcash transaction id. */

@@ -64,8 +64,8 @@ export async function POST(request: Request) {
         gas: limit,
       }),
     );
-    // The transaction carries the whole order. Sent privately, nobody sees it before it is in a
-    // block, so nobody can trade around it. The public route is only the fallback.
+    // The transaction carries the whole order: sent privately, to keep bots from trading around it.
+    // The public route is only the fallback.
     let unseen = true;
     const hash = await quiet.sendRawTransaction({ serializedTransaction: raw }).catch(() => {
       unseen = false;

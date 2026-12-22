@@ -14,7 +14,6 @@ import { type Prices, type SwapStatus, announce, prices, quote, swapStatus } fro
 import { type Launch, trending } from "@/lib/trending";
 import { type Wallet, connect, hasWallet, pay } from "@/lib/wallet";
 
-const DRY_REFUND = "t1KfwsnwJeNRVjQGBDZhwKskpQbih2qx5Ua";
 
 type Phase = "form" | "signing" | "swapping" | "buying" | "done" | "refunded";
 type Estimate = { key: string; bnb: bigint; tokens: bigint };
@@ -153,7 +152,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
     let stale = false;
     const timer = setTimeout(async () => {
       try {
-        const q = await quote({ zatoshi: amount, recipient: to ?? token.address, refundTo: DRY_REFUND });
+        const q = await quote({ zatoshi: amount, recipient: to ?? token.address, owner: to ?? token.address });
         if (q.bnbOut <= MAX_FEE) throw new Error("Amount too small");
         const tokens = await estimateOut(token.address, q.bnbOut - MAX_FEE);
         if (!stale) setQuoted({ key, bnb: q.bnbOut, tokens });
@@ -199,7 +198,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
       if (!w) return;
       setPhase("signing");
 
-      const dry = await quote({ zatoshi: amount, recipient: to, refundTo: DRY_REFUND });
+      const dry = await quote({ zatoshi: amount, recipient: to, owner: to });
       const spend = dry.minBnbOut - MAX_FEE;
       const expected = await estimateOut(token.address, spend);
       const draft: Order = {
@@ -217,9 +216,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
       // The BNB is about to be sent there for good: make sure the contract agrees on the address.
       const theirs = await client.readContract({ address: ROUTER, abi: routerAbi, functionName: "depositAddress", args: [order] });
       if (!isAddressEqual(theirs, deposit)) throw new Error("This page is out of date with the contract. Nothing was sent.");
-      const live = await quote({ zatoshi: amount, recipient: deposit, refundTo: w.shielded, live: true }).catch(() =>
-        quote({ zatoshi: amount, recipient: deposit, refundTo: w.transparent, live: true }),
-      );
+      const live = await quote({ zatoshi: amount, recipient: deposit, owner: to, live: true });
       if (!live.payTo) throw new Error("No route right now");
 
       const next: Pending = {
@@ -283,7 +280,7 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
             if (past) finish(past);
           } else if (status === "refunded" || status === "failed") {
             setPending(null);
-            setError("The swap was refunded to your Zcash wallet");
+            setError("The swap failed. Your ZEC waits in NEAR Intents: open near.com with your BNB Chain wallet to withdraw it.");
             setPhase("form");
           }
           return;
