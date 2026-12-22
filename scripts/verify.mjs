@@ -9,7 +9,8 @@ import { compile, standardInput } from './compile.mjs';
 const [router, deployment] = process.argv.slice(2);
 if (!router || !deployment) throw new Error('usage: pnpm verify:router <router> <deployment tx hash>');
 
-const client = createPublicClient({ chain: bsc, transport: http(process.env.BSC_RPC || 'https://bsc-rpc.publicnode.com') });
+// This node keeps old transactions, which the one used elsewhere does not.
+const client = createPublicClient({ chain: bsc, transport: http(process.env.BSC_RPC || 'https://bsc-dataseed.bnbchain.org') });
 const [tx, receipt] = await Promise.all([
   client.getTransaction({ hash: deployment }),
   client.getTransactionReceipt({ hash: deployment }),

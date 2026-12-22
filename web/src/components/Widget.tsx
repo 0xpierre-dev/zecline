@@ -276,8 +276,13 @@ export function Widget({ onProgress }: { onProgress: (p: number) => void }) {
         if (balance === 0n) {
           if (code) {
             // Already filled, by an earlier visit or by someone else: read it back from the chain.
-            const past = await findFill(order, pending.block ? BigInt(pending.block) : undefined);
-            if (past) finish(past);
+            // Public nodes forget after an hour or so: by then, only that it is settled can be told.
+            const past = await findFill(order, pending.block ? BigInt(pending.block) : undefined).catch(() => "forgotten" as const);
+            if (past === "forgotten") {
+              setPending(null);
+              setError("This order is already settled: look at your BNB Chain address.");
+              setPhase("form");
+            } else if (past) finish(past);
           } else if (status === "refunded" || status === "failed") {
             setPending(null);
             setError("The swap failed. Your ZEC waits in NEAR Intents: open near.com with your BNB Chain wallet to withdraw it.");
