@@ -1,0 +1,2 @@
+# The compiled contract depends on every byte of its source, line endings included.
+* text=auto eol=lf
