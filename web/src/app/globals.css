@@ -1,54 +1,306 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-zcash: #f4b728;
-  --color-ink: #17130a;
-  --color-dim: #5f5e68;
-  --color-mist: #f2f2f5;
-  --color-leaf: #047a55;
-  --font-sans: var(--font-schibsted), system-ui, sans-serif;
-  --font-window: var(--font-dm), system-ui, sans-serif;
+  --color-night: #0c0b0a;
+  --color-coal: #141311;
+  --color-line: #2b2823;
+  --color-ink: #efe9df;
+  --color-muted: #a39b8d;
+  --color-faint: #7d7568;
+  --color-amber: #f0b340;
+  --color-mint: #6fe0b0;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-display: var(--font-instrument), Georgia, serif;
 }
 
+/* Phones seen through a browser: little height, so everything tightens up. */
+@custom-variant short (@media (max-height: 760px) and (max-width: 1023px));
+
 html {
+  background: var(--color-night);
+  color-scheme: dark;
   scroll-behavior: smooth;
-  color-scheme: light;
 }
 
 body {
-  background: var(--color-mist);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
 ::selection {
-  background: var(--color-ink);
-  color: var(--color-zcash);
+  background: var(--color-amber);
+  color: var(--color-night);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-amber);
   outline-offset: 3px;
 }
 
 @layer components {
   .title {
-    @apply text-[clamp(1.9rem,4vw,3rem)] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance;
+    @apply font-display text-[clamp(2.4rem,5.2vw,4rem)] leading-[1.02] tracking-[-0.01em] text-balance;
+  }
+  .panel {
+    @apply rounded-2xl border border-line bg-coal;
   }
   .link {
-    @apply underline decoration-1 underline-offset-4 hover:decoration-2;
+    @apply underline decoration-line decoration-1 underline-offset-4 transition hover:text-ink hover:decoration-amber;
   }
+
+  .btn {
+    @apply h-12 flex-1 rounded-xl text-[14.5px] font-medium transition active:scale-[0.98];
+  }
+  .btn-main {
+    @apply bg-amber text-night hover:brightness-110;
+  }
+  .btn-quiet {
+    @apply border border-line text-ink hover:border-faint hover:bg-white/[0.03];
+  }
+  .btn-wait {
+    @apply bg-line/60 text-muted;
+  }
+  .btn-invite {
+    animation: invite 3.2s 3s ease-out infinite;
+  }
+
+  /* Where the line plugs into the window: top on phones, side on wide screens. */
+  .port {
+    @apply absolute top-0 left-1/2 z-10 size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber
+      lg:top-1/2 lg:left-0;
+    box-shadow:
+      0 0 0 3px var(--color-night),
+      0 0 14px 2px color-mix(in srgb, var(--color-amber) 70%, transparent);
+    transition: box-shadow 600ms;
+  }
+  .port[data-live="true"] {
+    box-shadow:
+      0 0 0 3px var(--color-night),
+      0 0 30px 8px color-mix(in srgb, var(--color-amber) 85%, transparent);
+  }
+
+  .window {
+    background: color-mix(in srgb, #17150f 94%, transparent);
+    border: 1px solid var(--color-line);
+    box-shadow: 0 40px 90px -30px #000;
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition:
+      transform 250ms ease-out,
+      border-color 700ms;
+  }
+  .window::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(22rem circle at var(--mx, 0%) var(--my, 50%), rgb(240 179 64 / 0.07), transparent 65%);
+  }
+  .window[data-done="true"] {
+    border-color: color-mix(in srgb, var(--color-mint) 45%, var(--color-line));
+  }
+
+  .choice {
+    transition:
+      border-color 200ms,
+      background-color 200ms,
+      transform 150ms;
+  }
+  .choice:active {
+    transform: scale(0.985);
+  }
+
+  /* The route between the two coins. */
   .dashes {
-    background: repeating-linear-gradient(90deg, var(--color-leaf) 0 4px, transparent 4px 10px);
+    background: repeating-linear-gradient(90deg, var(--color-amber) 0 4px, transparent 4px 10px);
+    transition: opacity 400ms;
   }
   .dashes-moving {
     animation: dashes 700ms linear infinite;
   }
+  .route-fill {
+    background: linear-gradient(90deg, rgb(240 179 64 / 0.35), var(--color-amber));
+    box-shadow: 0 0 12px rgb(240 179 64 / 0.7);
+  }
+  .route-fill[data-done="true"] {
+    background: linear-gradient(90deg, var(--color-amber), var(--color-mint));
+    box-shadow: 0 0 12px rgb(111 224 176 / 0.6);
+  }
+  .mote {
+    position: absolute;
+    top: -2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: #ffe2a0;
+    box-shadow: 0 0 10px 2px rgb(240 179 64 / 0.8);
+    animation: mote 1.8s calc(var(--n) * 0.6s) cubic-bezier(0.45, 0, 0.55, 1) infinite backwards;
+  }
+  .burst {
+    position: absolute;
+    inset: 0;
+    border-radius: 99px;
+    border: 2px solid var(--color-mint);
+    animation: burst 900ms ease-out both;
+  }
+
   .spinner {
-    border-width: 2px;
-    border-color: var(--color-leaf);
+    border: 2px solid var(--color-amber);
     border-right-color: transparent;
     animation: spin 800ms linear infinite;
+  }
+  .detail {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 300ms,
+      opacity 300ms;
+  }
+  .detail > span {
+    overflow: hidden;
+  }
+  .detail-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  /* From the wallet window down to the site. */
+  .drop {
+    position: relative;
+    width: 1px;
+    height: 1.75rem;
+    overflow: hidden;
+    background: var(--color-line);
+  }
+  .drop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent, var(--color-mint));
+    transform: translateY(-101%);
+  }
+  .drop[data-state="done"]::after {
+    transform: none;
+    transition: transform 350ms ease-in;
+  }
+  .site {
+    transition:
+      border-color 500ms 300ms,
+      box-shadow 700ms 300ms;
+  }
+  .site[data-done="true"] {
+    border-color: color-mix(in srgb, var(--color-mint) 60%, transparent);
+    box-shadow: 0 0 45px -12px color-mix(in srgb, var(--color-mint) 70%, transparent);
+  }
+
+  .line-up {
+    display: block;
+    animation: line-up 900ms var(--delay, 0ms) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .fade-in {
+    animation: rise 900ms 350ms ease-out both;
+  }
+  .window-in {
+    animation: fade 900ms 250ms ease-out both;
+  }
+  .swap-in {
+    animation: rise 320ms ease-out both;
+  }
+  .pop {
+    animation: pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+
+  /* The line that runs through the three steps. */
+  .thread-line {
+    position: absolute;
+    top: 0.75rem;
+    bottom: 3rem;
+    left: 7px;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(var(--color-amber), var(--color-amber) 70%, var(--color-mint));
+    box-shadow: 0 0 16px rgb(240 179 64 / 0.45);
+  }
+  .node {
+    position: absolute;
+    top: 0.9rem;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 99px;
+    background: var(--color-night);
+    border: 2px solid var(--color-amber);
+    box-shadow: 0 0 18px rgb(240 179 64 / 0.6);
+  }
+  .step:last-child .node {
+    border-color: var(--color-mint);
+    box-shadow: 0 0 18px rgb(111 224 176 / 0.6);
+  }
+
+  /* The lit edge of the globe again, at the end of the page. */
+  .horizon {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: max(150vw, 60rem);
+    height: 46rem;
+    border-radius: 50%;
+    transform: translate(-50%, 78%);
+    background: radial-gradient(closest-side, #1c1609 60%, #171309 90%, #2b200c);
+    box-shadow:
+      0 -1px 0 0 rgb(255 214 130 / 0.8),
+      0 -6px 26px 0 rgb(240 179 64 / 0.55),
+      0 -30px 120px 10px rgb(240 179 64 / 0.22);
+  }
+
+  .lane {
+    background: linear-gradient(90deg, rgb(163 155 141 / 0.25), var(--color-muted));
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .lane[data-first="true"] {
+    background: linear-gradient(90deg, var(--color-amber), #ffd98a);
+    box-shadow: 0 0 18px rgb(240 179 64 / 0.7);
+  }
+  .lane-range {
+    background: repeating-linear-gradient(115deg, rgb(163 155 141 / 0.5) 0 3px, transparent 3px 8px);
+    opacity: 0;
+  }
+  .race[data-run="true"] .lane {
+    animation: grow var(--time) 200ms linear forwards;
+  }
+  .race[data-run="true"] .lane-range {
+    animation: fade 1.2s calc(var(--wait) + 200ms) ease-out forwards;
+  }
+}
+
+/* Motion tied to scrolling. Browsers without it show the finished state. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise-far both ease-out;
+      animation-timeline: view();
+      animation-range: entry 5% entry 75%;
+    }
+    .horizon {
+      animation: horizon both ease-out;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    .thread {
+      view-timeline: --thread block;
+    }
+    .thread-line {
+      animation: draw both linear;
+      animation-timeline: --thread;
+      animation-range: cover 38vh cover calc(100% - 62vh);
+    }
+    .node {
+      animation: light both linear;
+      animation-timeline: view();
+      animation-range: cover 36vh cover 42vh;
+    }
   }
 }
 
@@ -57,10 +309,96 @@ body {
     background-position-x: 10px;
   }
 }
-
+@keyframes mote {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 6px);
+    opacity: 0;
+  }
+}
+@keyframes burst {
+  to {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
 @keyframes spin {
   to {
     rotate: 360deg;
+  }
+}
+@keyframes invite {
+  0% {
+    box-shadow: 0 0 0 0 rgb(240 179 64 / 0.5);
+  }
+  45%,
+  100% {
+    box-shadow: 0 0 0 14px rgb(240 179 64 / 0);
+  }
+}
+@keyframes line-up {
+  from {
+    transform: translateY(45%);
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+@keyframes rise-far {
+  from {
+    transform: translateY(48px);
+    opacity: 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+@keyframes horizon {
+  from {
+    transform: translate(-50%, 100%);
+    opacity: 0;
+  }
+}
+@keyframes draw {
+  from {
+    clip-path: inset(0 -20px 100%);
+  }
+  to {
+    clip-path: inset(0 -20px 0);
+  }
+}
+@keyframes light {
+  from {
+    border-color: var(--color-line);
+    box-shadow: 0 0 0 transparent;
+  }
+}
+@keyframes grow {
+  to {
+    transform: none;
   }
 }
 
@@ -68,8 +406,15 @@ body {
   html {
     scroll-behavior: auto;
   }
-  .dashes-moving,
-  .spinner {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .window {
+    transform: none;
   }
 }

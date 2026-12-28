@@ -1,17 +1,8 @@
-import { Demo } from "@/components/Demo";
-import { CODE_URL, RUNS, VIDEO_URL } from "@/config";
-
-const STEPS = [
-  ["The site asks as usual", "It sends its normal request for BNB or USDT. It has nothing to install and nothing to change."],
-  ["Your wallet offers your ZEC", "If your account cannot cover the payment, the wallet quotes it in ZEC. You see the most it can cost and you approve it once."],
-  ["The site gets the exact amount", "The ZEC is exchanged through NEAR Intents and delivered straight to the site. The site receives a normal transaction hash."],
-] as const;
-
-const SOURCES = [
-  ["Instant", "ZEC you already hold in NEAR Confidential, one of the private balances in Noir Wallet.", "About 15 seconds, as estimated by NEAR Intents", "No Zcash transaction when you pay."],
-  ["Shielded", "Your shielded Zcash balance.", "2 to 4 minutes, mostly waiting for a Zcash block", "Your Zcash address stays hidden. The amount that leaves the pool is visible."],
-  ["Transparent", "Your transparent Zcash address.", "2 to 4 minutes", "Your address and the amount are public."],
-] as const;
+import type { ReactNode } from "react";
+import { Check, Usdt, Zec } from "@/components/Coins";
+import { Hero } from "@/components/Hero";
+import { Race } from "@/components/Race";
+import { RUNS } from "@/config";
 
 const CASES = [
   ["You close the page halfway", "The wallet keeps following the payment. When you come back, it asks whether to use it, so you do not pay twice."],
@@ -29,74 +20,76 @@ const LIMITS = [
   "It has not been audited. Use small amounts.",
 ];
 
+function Step({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+  return (
+    <li className="step relative grid items-center gap-x-16 gap-y-6 pl-12 md:grid-cols-2 md:pl-20">
+      <span aria-hidden className="node" />
+      <div>
+        <h3 className="font-display text-[30px] leading-tight sm:text-[36px]">{title}</h3>
+        <p className="mt-3 max-w-sm text-[16px] leading-relaxed text-muted">{text}</p>
+      </div>
+      <div className="reveal panel p-5 text-[14px]">{children}</div>
+    </li>
+  );
+}
+
 export default function Home() {
   return (
-    <main>
-      <div className="bg-zcash">
-        <div className="mx-auto max-w-6xl px-5 pb-16 sm:px-8 lg:pb-24">
-          <header className="flex items-center justify-between py-6 text-[15px] font-semibold">
-            <span className="text-[20px] font-bold tracking-tight">zecline</span>
-            <nav className="flex gap-6">
-              <a href="#how" className="link">How it works</a>
-              {CODE_URL && <a href={CODE_URL} className="link">Code</a>}
-            </nav>
-          </header>
-          <div className="grid gap-12 pt-8 lg:grid-cols-[1fr_1.1fr] lg:gap-10 lg:pt-4">
-            <div className="lg:pt-16">
-              <h1 className="text-[clamp(2.7rem,6.4vw,4.9rem)] leading-[0.98] font-extrabold tracking-[-0.035em] text-balance">
-                <span className="block">They ask for USDT.</span> <span className="block">You pay in ZEC.</span>
-              </h1>
-              <p className="mt-7 max-w-[31rem] text-[18px] leading-[1.55]">
-                A new way to pay in Noir Wallet: use your Zcash on sites that only take BNB or USDT. The site gets the exact amount it asked for and never has to support ZEC.
-              </p>
-              {VIDEO_URL && (
-                <a href={VIDEO_URL} className="mt-8 inline-flex h-12 items-center rounded-lg bg-ink px-6 text-[15px] font-semibold text-white hover:bg-black">
-                  Watch a real payment
-                </a>
-              )}
-            </div>
-            <Demo />
-          </div>
-        </div>
-      </div>
+    <main id="top" className="overflow-x-clip">
+      <Hero />
 
-      <section id="how" className="mx-auto max-w-6xl scroll-mt-8 px-5 py-20 sm:px-8 lg:py-28">
-        <h2 className="title max-w-2xl">The site does nothing new. Your wallet does.</h2>
-        <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-          {STEPS.map(([title, text]) => (
-            <li key={title} className="border-t-2 border-ink pt-5">
-              <h3 className="text-[19px] font-bold tracking-tight">{title}</h3>
-              <p className="mt-2 text-[16px] leading-relaxed text-dim">{text}</p>
-            </li>
-          ))}
+      <section id="how" className="mx-auto max-w-5xl scroll-mt-6 px-6 pt-24 pb-28 sm:px-10 lg:pt-36">
+        <h2 className="title reveal max-w-2xl">The site does nothing new. Your wallet does.</h2>
+        <ol className="thread relative mt-20 space-y-24 lg:space-y-32">
+          <span aria-hidden className="thread-line" />
+          <Step title="The site asks as usual" text="It sends its normal request for BNB or USDT. It has nothing to install and nothing to change.">
+            <p className="text-muted">corner-coffee.example</p>
+            <p className="mt-3 text-[17px]">House blend, 250 g</p>
+            <div className="mt-4 flex h-12 items-center justify-center rounded-xl bg-ink text-[15px] font-medium text-night">Pay 2 USDT</div>
+            <p className="mt-3 text-center text-[13px] text-faint">Your account on BNB Chain: 0 USDT</p>
+          </Step>
+          <Step title="Your wallet offers your ZEC" text="If your account cannot cover the payment, the wallet quotes it in ZEC. You see the most it can cost, and you approve it once.">
+            <div className="flex items-center gap-4">
+              <Zec className="size-14 shrink-0" />
+              <span className="dashes dashes-moving h-0.5 flex-1" />
+              <Usdt className="size-14 shrink-0" />
+            </div>
+            <div className="mt-4 flex justify-between gap-4 text-[15px] sm:text-[17px]">
+              <span>0.002515 ZEC</span>
+              <span>2 USDT</span>
+            </div>
+          </Step>
+          <Step title="The site gets the exact amount" text="The ZEC is exchanged through NEAR Intents and delivered straight to the site, with a normal transaction hash.">
+            <div className="flex items-center justify-between">
+              <span>
+                <span className="block text-muted">Received by the site</span>
+                <span className="mt-1 block font-display text-[34px] leading-none">2.00 USDT</span>
+              </span>
+              <span className="grid size-12 place-items-center rounded-full bg-mint/15 text-mint">
+                <Check className="size-6" />
+              </span>
+            </div>
+          </Step>
         </ol>
       </section>
 
-      <section className="bg-white">
-        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
-          <h2 className="title max-w-2xl">Pick which ZEC to spend</h2>
-          <dl className="mt-10">
-            {SOURCES.map(([name, from, time, seen]) => (
-              <div key={name} className="grid gap-x-8 gap-y-2 border-t border-[#d8d8de] py-6 md:grid-cols-[10rem_1.2fr_1fr_1.2fr]">
-                <dt className="text-[22px] font-bold tracking-tight">{name}</dt>
-                <dd className="text-[16px] leading-relaxed">{from}</dd>
-                <dd className="text-[16px] leading-relaxed font-semibold">{time}</dd>
-                <dd className="text-[16px] leading-relaxed text-dim">{seen}</dd>
-              </div>
-            ))}
-          </dl>
+      <section id="speed" className="border-t border-line/60 bg-coal/60">
+        <div className="mx-auto max-w-5xl px-6 py-24 sm:px-10 lg:py-32">
+          <h2 className="title reveal">Same payment, three speeds</h2>
+          <p className="reveal mt-5 max-w-lg text-[17px] leading-relaxed text-muted">You choose which ZEC to spend. The fastest one that can cover the payment is picked for you.</p>
+          <Race />
         </div>
       </section>
 
       {RUNS.length > 0 && (
-        <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8 lg:pt-28">
-          <h2 className="title">Paid for real</h2>
+        <section className="mx-auto max-w-5xl px-6 pt-24 sm:px-10 lg:pt-32">
+          <h2 className="title reveal">Paid for real</h2>
           <ul className="mt-10">
             {RUNS.map((run) => (
-              <li key={run.bscTx} className="flex flex-wrap items-baseline gap-x-8 gap-y-1 border-t border-[#d8d8de] py-5 text-[16px]">
-                <b className="w-32">{run.paid}</b>
-                <span className="w-28 text-dim">{run.source}</span>
-                <span className="w-24 tabular-nums">{run.took}</span>
+              <li key={run.bscTx} className="reveal flex flex-wrap items-baseline gap-x-8 gap-y-1 border-t border-line py-5 text-[16px]">
+                <b className="w-32 font-medium">{run.paid}</b>
+                <span className="w-28 text-muted">{run.source}</span>
+                <span className="w-24 text-amber tabular-nums">{run.took}</span>
                 {run.zcashTx && <a className="link" href={`https://mainnet.zcashexplorer.app/transactions/${run.zcashTx}`}>Zcash transaction</a>}
                 <a className="link" href={`https://bscscan.com/tx/${run.bscTx}`}>BNB Chain transaction</a>
               </li>
@@ -105,28 +98,38 @@ export default function Home() {
         </section>
       )}
 
-      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
-        <h2 className="title max-w-2xl">When a payment does not go to plan</h2>
-        <dl className="mt-12 grid gap-x-16 gap-y-10 md:grid-cols-2">
+      <section className="mx-auto max-w-5xl px-6 py-24 sm:px-10 lg:py-32">
+        <h2 className="title reveal max-w-xl">When a payment does not go to plan</h2>
+        <dl className="mt-14 grid gap-4 md:grid-cols-2">
           {CASES.map(([title, text]) => (
-            <div key={title}>
-              <dt className="text-[19px] font-bold tracking-tight">{title}</dt>
-              <dd className="mt-2 max-w-md text-[16px] leading-relaxed text-dim">{text}</dd>
+            <div key={title} className="reveal panel p-6 transition-colors hover:border-faint">
+              <dt className="text-[19px]">{title}</dt>
+              <dd className="mt-2 text-[15px] leading-relaxed text-muted">{text}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <section className="bg-ink text-white">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:py-28">
-          <h2 className="title">What it cannot do yet</h2>
-          <ul className="space-y-4 text-[17px] leading-relaxed">
+      <section className="border-t border-line/60">
+        <div className="mx-auto grid max-w-5xl gap-10 px-6 py-24 sm:px-10 lg:grid-cols-[1fr_1.5fr] lg:py-32">
+          <h2 className="title reveal">What it cannot do yet</h2>
+          <ul className="text-[16px] leading-relaxed text-muted">
             {LIMITS.map((limit) => (
-              <li key={limit} className="border-t border-white/20 pt-4">{limit}</li>
+              <li key={limit} className="border-t border-line py-4 first:border-0 first:pt-0">{limit}</li>
             ))}
           </ul>
         </div>
-        <footer className="mx-auto max-w-6xl px-5 pb-10 text-[14px] text-white/65 sm:px-8">
+      </section>
+
+      <section className="relative overflow-hidden pt-24 text-center lg:pt-32">
+        <span aria-hidden className="horizon" />
+        <div className="relative px-6">
+          <h2 className="title reveal mx-auto max-w-2xl">Spend ZEC where nobody takes it yet.</h2>
+          <a href="#top" className="btn btn-main mt-9 inline-flex items-center px-7">
+            Try the demo again
+          </a>
+        </div>
+        <footer className="relative px-6 pt-56 pb-8 text-[13px] text-muted">
           Independent work built on the open source code of Noir Wallet. Not an official Noir Wallet release.
         </footer>
       </section>

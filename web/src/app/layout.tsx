@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Schibsted_Grotesk } from "next/font/google";
+import { Geist, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
-const text = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["latin"] });
-const wallet = DM_Sans({ variable: "--font-dm", subsets: ["latin"] });
+const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const display = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400" });
 
 const site =
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -25,11 +25,11 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-export const viewport: Viewport = { themeColor: "#f4b728", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#0c0b0a", colorScheme: "dark" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${text.variable} ${wallet.variable} antialiased`}>
+    <html lang="en" className={`${sans.variable} ${display.variable} antialiased`}>
       <body>{children}</body>
     </html>
   );
