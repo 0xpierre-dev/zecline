@@ -1,17 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { DM_Sans, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const display = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
+const text = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["latin"] });
+const wallet = DM_Sans({ variable: "--font-dm", subsets: ["latin"] });
 
 const site =
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
-const title = "zecline · Shielded ZEC in, BNB tokens out";
+const title = "zecline · They ask for USDT, you pay in ZEC";
 const description =
-  "Buy a Four.meme launch straight from your shielded Zcash balance. One signature, no BNB wallet to fund first, no gas to find.";
+  "Pay sites on BNB Chain with your Zcash, from Noir Wallet. The site gets the exact amount it asked for and has nothing to change.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
@@ -26,12 +25,12 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-export const viewport: Viewport = { themeColor: "#0c0b0a", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#f4b728", colorScheme: "light" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${display.variable} h-full antialiased`}>
-      <body className="min-h-full">{children}</body>
+    <html lang="en" className={`${text.variable} ${wallet.variable} antialiased`}>
+      <body>{children}</body>
     </html>
   );
 }

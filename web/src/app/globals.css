@@ -1,57 +1,75 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-night: #0c0b0a;
-  --color-coal: #141311;
-  --color-line: #2b2823;
-  --color-ink: #efe9df;
-  --color-muted: #a39b8d;
-  --color-faint: #6f685d;
-  --color-amber: #f0b340;
-  --color-rust: #e0795a;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-instrument);
+  --color-zcash: #f4b728;
+  --color-ink: #17130a;
+  --color-dim: #5f5e68;
+  --color-mist: #f2f2f5;
+  --color-leaf: #047a55;
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+  --font-window: var(--font-dm), system-ui, sans-serif;
 }
 
-/* Phones seen through a browser: little height, so everything tightens up. */
-@custom-variant short (@media (max-height: 760px) and (max-width: 1023px));
-
 html {
-  background: var(--color-night);
-  color-scheme: dark;
+  scroll-behavior: smooth;
+  color-scheme: light;
 }
 
 body {
+  background: var(--color-mist);
   color: var(--color-ink);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 ::selection {
-  background: var(--color-amber);
-  color: var(--color-night);
+  background: var(--color-ink);
+  color: var(--color-zcash);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
 }
 
 @layer components {
-  .panel {
-    @apply rounded-2xl border border-line bg-coal;
+  .title {
+    @apply text-[clamp(1.9rem,4vw,3rem)] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance;
   }
-  /* Where the line plugs into the form: top on phones, side on wide screens. */
-  .port {
-    @apply absolute top-0 left-1/2 z-10 size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber
-      lg:top-1/2 lg:left-0;
-    box-shadow:
-      0 0 0 3px var(--color-night),
-      0 0 14px 2px color-mix(in srgb, var(--color-amber) 70%, transparent);
+  .link {
+    @apply underline decoration-1 underline-offset-4 hover:decoration-2;
   }
-  .amount {
-    @apply min-w-0 flex-1 bg-transparent font-mono text-[28px] tracking-tight outline-none placeholder:text-faint short:text-[24px];
+  .dashes {
+    background: repeating-linear-gradient(90deg, var(--color-leaf) 0 4px, transparent 4px 10px);
   }
-  .btn {
-    @apply h-14 w-full rounded-xl bg-amber text-[16px] font-medium text-night transition
-      hover:brightness-110 active:scale-[0.99] disabled:bg-line disabled:text-faint short:h-12;
+  .dashes-moving {
+    animation: dashes 700ms linear infinite;
   }
-  .btn-quiet {
-    @apply h-12 w-full rounded-xl border border-line text-[15px] text-ink transition hover:border-faint;
+  .spinner {
+    border-width: 2px;
+    border-color: var(--color-leaf);
+    border-right-color: transparent;
+    animation: spin 800ms linear infinite;
+  }
+}
+
+@keyframes dashes {
+  to {
+    background-position-x: 10px;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .dashes-moving,
+  .spinner {
+    animation: none;
   }
 }

@@ -1,15 +1,14 @@
 import type { NextConfig } from "next";
 
 const dev = process.env.NODE_ENV !== "production";
-const rpc = new URL(process.env.NEXT_PUBLIC_BSC_RPC || "https://bsc-rpc.publicnode.com").origin;
 
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://static.four.meme",
+  "img-src 'self' data:",
   "font-src 'self'",
-  `connect-src 'self' https://1click.chaindefuser.com https://four.meme ${rpc}${dev ? " ws:" : ""}`,
+  `connect-src 'self'${dev ? " ws:" : ""}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

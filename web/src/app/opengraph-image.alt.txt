@@ -1,1 +1,1 @@
-The zecline app: pay in shielded ZEC, receive a Four.meme token on BNB Chain
+They ask for USDT. You pay in ZEC. The Pay with ZEC window of a wallet: 0.002515 ZEC on one side, 2 USDT on the other.
