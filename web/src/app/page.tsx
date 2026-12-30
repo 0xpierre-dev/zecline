@@ -1,17 +1,10 @@
 import type { ReactNode } from "react";
 import { Check, GiftCard, Near, Usdt, Zec } from "@/components/Coins";
+import { GoodToKnow } from "@/components/GoodToKnow";
 import { Hero } from "@/components/Hero";
 import { Horizon } from "@/components/Horizon";
 import { Race } from "@/components/Race";
-import { RUNS } from "@/config";
-
-const DETAILS = [
-  ["Where does it work?", "On any page that shows an address and an amount in USDT, USDC or the network’s own coin, on BNB Chain, Ethereum, Base, Arbitrum or Polygon. Our real payments were made on BNB Chain; the others were only tested with quotes. If a page only shows a QR code, paste its address."],
-  ["What if something goes wrong?", "If the exchange fails, the ZEC is refunded to your wallet. If you close the page, the payment is still followed, and the wallet stops you from paying twice. If the address or the amount changes before you pay, nothing is sent."],
-  ["What is private?", "The shop is paid by the exchange service, so it does not see your wallet. The payment it receives is public on BNB Chain, and NEAR sees the swap. Shielded payments are listed in the NEAR explorer with a refund address, a new one each time."],
-  ["What can it not do yet?", "Ledger and Keystone are not supported. Purchases through a contract only work when priced in the network’s own coin. A site that checks who sent the money may not recognise it."],
-  ["Can I trust it?", "It is experimental and has not been audited. Use small amounts."],
-] as const;
+import { CODE_URL, RUNS } from "@/config";
 
 function Step({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
@@ -102,30 +95,26 @@ export default function Home() {
         </section>
       )}
 
-      <section className="mx-auto grid max-w-5xl gap-10 px-6 pt-24 pb-10 sm:px-10 lg:grid-cols-[1fr_1.6fr] lg:pt-32">
-        <h2 className="title reveal">Good to know</h2>
-        <div className="reveal">
-          {DETAILS.map(([question, answer]) => (
-            <details key={question} className="more group border-t border-line first:border-0" name="details">
-              <summary className="flex cursor-pointer items-center justify-between gap-6 py-5 text-[18px]">
-                {question}
-                <span aria-hidden className="plus" />
-              </summary>
-              <p className="max-w-xl pb-6 text-[15.5px] leading-relaxed text-muted">{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      <GoodToKnow />
 
       <section className="relative overflow-hidden pt-28 text-center lg:pt-36">
         <Horizon />
         <div className="relative px-6">
-          <h2 className="reveal mx-auto max-w-3xl font-display text-[clamp(2.8rem,6vw,5rem)] leading-[1] tracking-[-0.015em] text-balance">Spend ZEC where nobody takes it.</h2>
-          <a href="#top" className="btn-shine mt-10 inline-flex h-12 items-center rounded-xl bg-amber px-7 text-[15px] font-medium text-night transition hover:brightness-110">
+          <h2 className="reveal mx-auto max-w-3xl font-display text-[clamp(2.6rem,6vw,5rem)] leading-[1] tracking-[-0.015em] text-balance">Spend ZEC where nobody takes it.</h2>
+          <a data-beam href="#top" className="btn-shine mt-10 inline-flex h-12 items-center rounded-xl bg-amber px-7 text-[15px] font-medium text-night transition hover:brightness-110">
             Try the demo
           </a>
         </div>
-        <footer className="relative px-6 pt-[22rem] pb-8 text-[13px] text-muted">Built on Noir Wallet’s open source code. Not an official release.</footer>
+        <footer className="relative mx-auto flex max-w-6xl flex-col items-center gap-6 px-6 pt-[23rem] pb-9 text-[13.5px] text-muted sm:px-10 lg:flex-row lg:justify-between">
+          <a href="#top" className="font-display text-[26px] leading-none text-ink">zecline</a>
+          <nav aria-label="Links" className="flex flex-wrap justify-center gap-x-7 gap-y-3">
+            {CODE_URL && <a href={CODE_URL} className="link">Code</a>}
+            <a href="https://zknoir.com" className="link">Noir Wallet</a>
+            <a href="https://near-intents.org" className="link">NEAR Intents</a>
+            <a href="https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon" className="link">BNB Privacy Hackathon</a>
+          </nav>
+          <p className="text-faint">Independent work, not an official Noir release.</p>
+        </footer>
       </section>
     </main>
   );

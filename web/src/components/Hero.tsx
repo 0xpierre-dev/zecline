@@ -1,16 +1,26 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CODE_URL, VIDEO_URL } from "@/config";
-import { Bnb, Usdc, Usdt, Zec } from "./Coins";
-import { Demo } from "./Demo";
+import { Zec } from "./Coins";
+import { Demo, TOKENS } from "./Demo";
+import { Reel } from "./Reel";
 
 const Scene = dynamic(() => import("./Scene").then((module) => module.Scene), { ssr: false });
 
 export function Hero() {
   const [progress, setProgress] = useState(0);
+  const [token, setToken] = useState(0);
   const anchor = useRef<HTMLDivElement>(null);
+  const idle = progress === 0;
+
+  // The headline and the demo change token together, and stop while a payment plays.
+  useEffect(() => {
+    if (!idle || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => setToken((n) => (n + 1) % TOKENS.length), 3000);
+    return () => clearInterval(timer);
+  }, [idle]);
 
   return (
     <div className="relative flex min-h-dvh flex-col">
@@ -26,22 +36,19 @@ export function Hero() {
 
       <div className="relative mx-auto my-auto grid w-full max-w-6xl grid-cols-1 items-center gap-24 px-6 pt-4 pb-12 short:gap-14 short:pt-0 sm:px-10 lg:grid-cols-[1.15fr_minmax(0,23rem)] lg:gap-12 lg:py-6">
         <div className="max-w-xl">
-          <h1 className="font-display text-[clamp(2.7rem,5.9vw,5rem)] leading-[1] tracking-[-0.015em] short:text-[2.7rem]">
+          <h1 className="font-display text-[clamp(2.2rem,11.5vw,2.7rem)] leading-[1] tracking-[-0.015em] sm:text-[clamp(2.7rem,5.9vw,5rem)]">
             <span className="line-up">
               They ask for <span className="sr-only">USDT.</span>
-              <span aria-hidden className="roll">
-                <span>
-                  <Usdt className="coin" />
-                  USDT.
-                </span>
-                <span>
-                  <Usdc className="coin" />
-                  USDC.
-                </span>
-                <span>
-                  <Bnb className="coin" />
-                  BNB.
-                </span>
+              <span aria-hidden>
+                <Reel
+                  index={token}
+                  items={TOKENS.map(({ name, Coin }) => (
+                    <span key={name}>
+                      <Coin className="coin" />
+                      {name}.
+                    </span>
+                  ))}
+                />
               </span>
             </span>
             <span className="line-up [--delay:140ms]">
@@ -67,7 +74,7 @@ export function Hero() {
 
         <div ref={anchor} className="relative mx-auto mb-[6.5rem] w-full max-w-[23rem]">
           <span aria-hidden className="port" data-live={progress > 0} />
-          <Demo onProgress={setProgress} />
+          <Demo token={token} onProgress={setProgress} />
         </div>
       </div>
     </div>

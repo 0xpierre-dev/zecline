@@ -1,7 +1,8 @@
 "use client";
 
 import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
-import { Check, Eye, GiftCard, Near, Shield, Usdt, Zec } from "./Coins";
+import { Bnb, Check, Eye, GiftCard, Near, Shield, Usdc, Usdt, Zec } from "./Coins";
+import { Reel } from "./Reel";
 
 type Source = "instant" | "shielded" | "transparent";
 type Phase = "review" | "sending" | "confirming" | "swapping" | "delivered";
@@ -24,6 +25,13 @@ const TIMELINE: Record<Source, readonly { phase: Phase; ms: number; s: number }[
   ],
 };
 
+// What the shop asks for: the same 20 euros in each token.
+export const TOKENS = [
+  { name: "USDT", amount: "22.31 USDT", Coin: Usdt },
+  { name: "USDC", amount: "22.31 USDC", Coin: Usdc },
+  { name: "BNB", amount: "0.048 BNB", Coin: Bnb },
+] as const;
+
 const SOURCES = [
   { id: "instant", name: "Instant", detail: "with NEAR Intents", time: "33 s", Icon: Near },
   { id: "shielded", name: "Shielded", detail: "2 to 3 min", time: null, Icon: Shield },
@@ -32,7 +40,7 @@ const SOURCES = [
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
 
-function Route({ running, done, progress, dim }: { running: boolean; done: boolean; progress: number; dim: boolean }) {
+function Route({ token, running, done, progress, dim }: { token: number; running: boolean; done: boolean; progress: number; dim: boolean }) {
   return (
     <div className="flex items-start">
       <p className="w-24 shrink-0 text-center">
@@ -47,21 +55,23 @@ function Route({ running, done, progress, dim }: { running: boolean; done: boole
       <p className="w-24 shrink-0 text-center">
         <span className="relative mx-auto block size-16">
           {done && <span className="burst" />}
-          <Usdt className="size-16" />
+          <Reel index={token} items={TOKENS.map(({ name, Coin }) => <Coin key={name} className="block size-16" />)} />
           {done && (
             <span className="pop absolute -right-0.5 -bottom-0.5 grid size-6 place-items-center rounded-full bg-mint text-night ring-4 ring-[#15130f]">
               <Check className="size-3.5" />
             </span>
           )}
         </span>
-        <b className="mt-3 block text-[17px] font-medium whitespace-nowrap">22.31 USDT</b>
+        <b className="mt-3 block text-[17px] font-medium whitespace-nowrap">
+          <Reel index={token} items={TOKENS.map(({ amount }) => amount)} className="justify-items-center leading-[1.5]!" />
+        </b>
       </p>
     </div>
   );
 }
 
 /** The wallet window, played back in the page. Nothing here talks to a wallet or a network. */
-export function Demo({ onProgress }: { onProgress: (progress: number) => void }) {
+export function Demo({ token, onProgress }: { token: number; onProgress: (progress: number) => void }) {
   const [source, setSource] = useState<Source>("instant");
   const [phase, setPhase] = useState<Phase>("review");
   const [time, setTime] = useState(0);
@@ -145,7 +155,7 @@ export function Demo({ onProgress }: { onProgress: (progress: number) => void })
         aria-label="Wallet window, demonstration"
         onPointerMove={tilt}
         onPointerLeave={level}
-        className="window window-in relative flex h-[28rem] flex-col rounded-[26px] p-5"
+        className="window window-in relative flex h-[28rem] flex-col rounded-[26px] p-4 min-[360px]:p-5"
         data-done={done}
       >
         <header className="flex items-center justify-between">
@@ -156,7 +166,7 @@ export function Demo({ onProgress }: { onProgress: (progress: number) => void })
         </header>
 
         <div className="mt-7">
-          <Route running={running} done={done} progress={time / total} dim={quoting} />
+          <Route token={token} running={running} done={done} progress={time / total} dim={quoting} />
         </div>
 
         {running || done ? (
@@ -199,7 +209,7 @@ export function Demo({ onProgress }: { onProgress: (progress: number) => void })
                   {id === "instant" ? (
                     <Icon className="size-9 shrink-0" />
                   ) : (
-                    <Icon className={`size-[18px] shrink-0 transition-colors ${selected ? "text-amber" : "text-faint"}`} />
+                    <Icon className={`size-[18px] shrink-0 transition-colors max-[359px]:hidden ${selected ? "text-amber" : "text-faint"}`} />
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14.5px] leading-tight">{name}</span>
@@ -232,7 +242,9 @@ export function Demo({ onProgress }: { onProgress: (progress: number) => void })
               <Check className="size-3" /> Paid
             </span>
           ) : (
-            <span className="pr-2 text-[13px] text-muted">22.31 USDT due</span>
+            <span className="flex items-center gap-1 pr-2 text-[13px] text-muted">
+              <Reel index={token} items={TOKENS.map(({ amount }) => amount)} className="justify-items-end leading-[1.5]!" /> due
+            </span>
           )}
         </div>
       </div>

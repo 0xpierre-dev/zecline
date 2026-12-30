@@ -250,39 +250,41 @@ body {
     mask-image: linear-gradient(#000 52%, rgb(0 0 0 / 0.86) 62%, rgb(0 0 0 / 0.58) 72%, rgb(0 0 0 / 0.28) 83%, rgb(0 0 0 / 0.08) 93%, transparent);
   }
 
-  /* The word that changes in the headline. */
-  .roll {
+  /* One item at a time. The one that waits below jumps back there unseen. */
+  .reel {
     display: inline-grid;
     line-height: 1;
     clip-path: inset(0 -0.1em);
   }
-  .roll > span {
+  .reel > span {
     grid-area: 1 / 1;
-    animation: roll 9s cubic-bezier(0.6, 0, 0.2, 1) infinite both;
+    transition:
+      transform 600ms cubic-bezier(0.6, 0, 0.2, 1),
+      opacity 450ms;
   }
-  .roll > span:nth-child(2) {
-    animation-delay: 3s;
+  .reel > [data-at="before"] {
+    transform: translateY(-105%);
+    opacity: 0;
   }
-  .roll > span:nth-child(3) {
-    animation-delay: 6s;
+  .reel > [data-at="after"] {
+    transform: translateY(105%);
+    opacity: 0;
+    transition: none;
   }
-  .roll > span:nth-child(1) {
-    animation-name: roll-first;
-  }
-  /* Each coin rolls in with its name. */
   .coin {
     display: inline-block;
     width: 0.74em;
     height: 0.74em;
     margin-right: 0.14em;
-    vertical-align: -0.07em;
+    /* Centred on the capitals, which are 0.72em tall. */
+    vertical-align: -0.01em;
   }
-  .roll .coin {
-    animation: coin 9s cubic-bezier(0.3, 0.9, 0.3, 1) infinite both;
-    animation-delay: inherit;
+  .reel svg {
+    transition: transform 1s cubic-bezier(0.3, 0.9, 0.3, 1);
   }
-  .roll > span:nth-child(1) .coin {
-    animation-name: coin-first;
+  .reel > [data-at="after"] svg {
+    transform: rotate(-200deg) scale(0.5);
+    transition: none;
   }
 
   .btn-shine {
@@ -354,6 +356,60 @@ body {
     -webkit-mask-image: radial-gradient(23% 15% at 50% var(--air), #000, rgb(0 0 0 / 0.5) 45%, transparent);
     mask-image: radial-gradient(23% 15% at 50% var(--air), #000, rgb(0 0 0 / 0.5) 45%, transparent);
     animation: breathe 7s ease-in-out infinite;
+  }
+
+  /* Short facts, one per tile. */
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.5rem;
+    min-height: 11rem;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: 22px;
+    background: radial-gradient(120% 90% at 0% 0%, rgb(240 179 64 / 0.06), transparent 60%), var(--color-coal);
+    padding: 1.5rem;
+    transition:
+      border-color 300ms,
+      translate 300ms;
+  }
+  @media (hover: hover) {
+    .tile:hover {
+      border-color: rgb(240 179 64 / 0.45);
+      translate: 0 -3px;
+    }
+  }
+  .tile h3 {
+    font-family: var(--font-display);
+    font-size: 1.65rem;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .tile p {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.03);
+    padding: 0.4rem 0.8rem 0.4rem 0.65rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .chip::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--dot);
+    box-shadow: 0 0 10px var(--dot);
   }
 
   .more summary {
@@ -560,56 +616,6 @@ body {
   90%,
   100% {
     transform: translateX(110%);
-  }
-}
-@keyframes roll {
-  0% {
-    transform: translateY(105%);
-  }
-  6%,
-  33% {
-    transform: none;
-  }
-  39%,
-  100% {
-    transform: translateY(-105%);
-  }
-}
-@keyframes coin {
-  0% {
-    transform: rotate(-200deg) scale(0.5);
-  }
-  11%,
-  100% {
-    transform: none;
-  }
-}
-@keyframes coin-first {
-  0%,
-  90% {
-    transform: none;
-  }
-  90.01% {
-    transform: rotate(-200deg) scale(0.5);
-  }
-  100% {
-    transform: none;
-  }
-}
-@keyframes roll-first {
-  0%,
-  33% {
-    transform: none;
-  }
-  39%,
-  93% {
-    transform: translateY(-105%);
-  }
-  93.01% {
-    transform: translateY(105%);
-  }
-  100% {
-    transform: none;
   }
 }
 @keyframes draw {

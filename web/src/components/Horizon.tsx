@@ -6,11 +6,14 @@ const LIGHTS = 8000;
 const TILT = 0.5;
 // Leans the globe on its side, which keeps the pole out of the picture.
 const LEAN = 1.05;
+// A payment comes down the line every few seconds and spreads over the ground.
+const BEAT = 4.6;
+const FALL = 0.9;
 
 type Spot = { lat: number; lon: number; size: number; phase: number };
 type Hop = { from: Spot; to: Spot; born: number; life: number };
 
-/** Night side of the globe, seen from above its edge: city lights drift by and payments hop between them. */
+/** Night side of the globe, seen from above its edge: payments land on it and the cities they reach light up. */
 export function Horizon() {
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -42,6 +45,9 @@ export function Horizon() {
     let h = 0;
     let radius = 0;
     let top = 0;
+    let beam = 0;
+    const stars = Array.from({ length: 90 }, () => ({ x: random(), y: random() ** 1.5, size: 0.4 + random() * 0.8, phase: random() * 6.28 }));
+    const pointer = { x: 0, eased: 0 };
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio, 2);
       w = el.clientWidth;
@@ -51,6 +57,8 @@ export function Horizon() {
       pen.setTransform(ratio, 0, 0, ratio, 0, 0);
       radius = Math.max(w * 0.95, 820);
       top = h * 0.36;
+      const button = el.closest("section")?.querySelector("[data-beam]");
+      beam = button ? button.getBoundingClientRect().bottom - el.getBoundingClientRect().top + 14 : top - 60;
     };
 
     // Where a place shows on screen, or null on the far side.
@@ -68,9 +76,78 @@ export function Horizon() {
     const hops: Hop[] = [];
     const draw = (now: number) => {
       const t = now / 1000;
-      const turn = t * 0.012;
+      pointer.eased += (pointer.x - pointer.eased) * 0.04;
+      const turn = t * 0.012 + pointer.eased * 0.05;
       pen.clearRect(0, 0, w, h);
       pen.globalCompositeOperation = "lighter";
+
+      for (const star of stars) {
+        pen.fillStyle = `rgb(239 226 200 / ${0.16 + 0.16 * Math.sin(t * 0.9 + star.phase)})`;
+        pen.beginPath();
+        pen.arc(star.x * w - pointer.eased * 8, star.y * top, star.size, 0, 6.29);
+        pen.fill();
+      }
+
+      // How far the last payment has spread, as an angle on the globe, and how strong it still is.
+      const beat = still ? FALL + 0.7 : t % BEAT;
+      const reach = Math.max(0, beat - FALL) * 0.2;
+      const force = beat < FALL ? 0 : Math.max(0, 1 - (beat - FALL) / (BEAT - FALL)) ** 1.4;
+      // The payment lands just in front of the edge.
+      const LAND = 0.09;
+      const touch = { up: Math.cos(LAND), near: Math.sin(LAND) };
+
+      const from = Math.min(beam, top - 26);
+      const land = top + radius - touch.up * radius;
+      const line = pen.createLinearGradient(0, from, 0, land);
+      line.addColorStop(0, "rgb(240 179 64 / 0)");
+      line.addColorStop(1, `rgb(255 214 130 / ${0.35 + 0.4 * force})`);
+      pen.fillStyle = line;
+      pen.fillRect(w / 2 - 0.75, from, 1.5, land - from);
+      if (beat < FALL) {
+        const y = from + (land - from) * (beat / FALL) ** 2;
+        const spark = pen.createRadialGradient(w / 2, y, 0, w / 2, y, 15);
+        spark.addColorStop(0, "rgb(255 244 214 / 1)");
+        spark.addColorStop(0.25, "rgb(255 205 110 / 0.7)");
+        spark.addColorStop(1, "rgb(240 179 64 / 0)");
+        pen.fillStyle = spark;
+        pen.fillRect(w / 2 - 15, y - 15, 30, 30);
+      } else {
+        const size = 60 + 70 * (1 - force);
+        const flash = pen.createRadialGradient(w / 2, land, 0, w / 2, land, size);
+        flash.addColorStop(0, `rgb(255 236 190 / ${0.75 * force ** 2})`);
+        flash.addColorStop(1, "rgb(240 179 64 / 0)");
+        pen.fillStyle = flash;
+        pen.save();
+        pen.translate(0, land);
+        pen.scale(1, 0.3);
+        pen.translate(0, -land);
+        pen.fillRect(w / 2 - size, land - size, size * 2, size * 2);
+        pen.restore();
+      }
+      for (const [lag, strength] of [[0, 0.9], [0.045, 0.45], [0.09, 0.2]] as const) {
+        const angle = reach - lag;
+        if (angle <= 0) continue;
+        // A circle on the globe around the landing point, going from gold to green.
+        const mix = Math.min(1, reach / 0.45);
+        pen.lineWidth = 1.6;
+        let last: { x: number; y: number } | null = null;
+        for (let n = 0; n <= 90; n++) {
+          const a = (n / 90) * Math.PI * 2;
+          const out = Math.sin(angle) * Math.cos(a);
+          const near = Math.cos(angle) * touch.near + out * touch.up;
+          const up = Math.cos(angle) * touch.up - out * touch.near;
+          const next = near > 0 ? { x: w / 2 + Math.sin(angle) * Math.sin(a) * radius, y: top + radius - up * radius } : null;
+          if (last && next) {
+            const edge = 1 - Math.min(1, Math.abs(next.x - w / 2) / (w * 0.52));
+            pen.strokeStyle = `rgb(${240 - 129 * mix} ${179 + 45 * mix} ${64 + 112 * mix} / ${strength * force * edge * Math.min(1, near * 9)})`;
+            pen.beginPath();
+            pen.moveTo(last.x, last.y);
+            pen.lineTo(next.x, next.y);
+            pen.stroke();
+          }
+          last = next;
+        }
+      }
 
       // The same faint grid as on the globe at the top of the page.
       pen.lineWidth = 1;
@@ -98,11 +175,16 @@ export function Horizon() {
         if (!at || at.y > h + 4 || at.x < -4 || at.x > w + 4) continue;
         const edge = Math.min(1, at.near * 5);
         const side = 1 - Math.min(1, Math.abs(at.x - w / 2) / (w * 0.56));
-        const glow = edge * side * (0.55 + 0.35 * Math.sin(t * 0.8 + spot.phase));
+        // A city flares up as the wave goes over it.
+        const sx = (at.x - w / 2) / radius;
+        const sy = (top + radius - at.y) / radius;
+        const away = Math.acos(Math.min(1, Math.max(-1, sy * touch.up + at.near * touch.near)));
+        const hit = force * Math.exp(-(((Math.abs(sx) > 1 ? 9 : away) - reach) ** 2) / 0.0016);
+        const glow = Math.min(1, edge * side * (0.5 + 0.3 * Math.sin(t * 0.8 + spot.phase) + 1.6 * hit));
         if (glow <= 0.01) continue;
-        pen.fillStyle = `rgb(255 205 115 / ${glow})`;
+        pen.fillStyle = hit > 0.35 ? `rgb(200 240 190 / ${glow})` : `rgb(255 205 115 / ${glow})`;
         pen.beginPath();
-        pen.arc(at.x, at.y, spot.size, 0, 6.29);
+        pen.arc(at.x, at.y, spot.size * (1 + 0.9 * hit), 0, 6.29);
         pen.fill();
         if (side > 0.25 && at.near > 0.12 && at.y < h * 0.86) seen.push({ spot, x: at.x });
       }
@@ -172,7 +254,12 @@ export function Horizon() {
     });
     sight.observe(el);
     document.addEventListener("visibilitychange", play);
+    const onPointer = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+    };
+    window.addEventListener("pointermove", onPointer, { passive: true });
     return () => {
+      window.removeEventListener("pointermove", onPointer);
       cancelAnimationFrame(frame);
       observer.disconnect();
       sight.disconnect();
