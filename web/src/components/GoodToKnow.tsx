@@ -11,8 +11,8 @@ const NETWORKS = [
 ] as const;
 
 const AMOUNTS = [
-  ["USDT", "22.31", Usdt],
-  ["USDC", "22.31", Usdc],
+  ["USDT", "22.28", Usdt],
+  ["USDC", "22.28", Usdc],
   ["BNB", "0.048", Bnb],
 ] as const;
 
@@ -91,7 +91,7 @@ export function GoodToKnow() {
           <dl className="w-full max-w-[15rem] text-[14px]">
             <div className="flex items-center justify-between border-b border-white/[0.06] py-3">
               <dt className="text-muted">Amount</dt>
-              <dd className="tabular-nums">22.31 USDT</dd>
+              <dd className="tabular-nums">22.28 USDT</dd>
             </div>
             <div className="flex items-center justify-between py-3">
               <dt className="text-muted">Your wallet</dt>

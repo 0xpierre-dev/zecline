@@ -5,13 +5,13 @@ export const VIDEO_URL: string | null = "#video";
 /** Real payments, the most telling one first. */
 export const RUNS: readonly {
   paid: string;
-  source: "Instant" | "Shielded" | "Transparent";
+  source: "Instant" | "Shield" | "Transparent";
   took: string;
   where: string;
   // Missing when the transaction would point to a purchase.
   bscTx?: string;
 }[] = [
-  { paid: "22.31", source: "Instant", took: "33 s", where: "Gift card on Bitrefill" },
+  { paid: "22.28", source: "Instant", took: "36 s", where: "Gift card on Bitrefill" },
   {
     paid: "2",
     source: "Instant",
@@ -21,7 +21,7 @@ export const RUNS: readonly {
   },
   {
     paid: "2",
-    source: "Shielded",
+    source: "Shield",
     took: "2 min 55 s",
     where: "Our demo shop",
     bscTx: "0x56e9880a33366061154082c39f9e860010a91b673c389aa08f882d1b07ccef3a",

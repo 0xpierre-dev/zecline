@@ -31,7 +31,7 @@ export default function Home() {
           <h2 className="title reveal">Bitrefill doesn’t take ZEC.</h2>
           <p className="reveal mt-5 text-[17px] text-muted">We bought a gift card there with ZEC anyway.</p>
         </div>
-        <div className="mt-8 sm:px-4 lg:mt-10">
+        <div className="mt-10 px-6 sm:px-10 xl:px-4">
           <Film />
         </div>
       </section>
@@ -43,7 +43,7 @@ export default function Home() {
             <p className="flex items-center gap-4 text-[17px]">
               <GiftCard className="h-10 shrink-0" /> €20 gift card
             </p>
-            <div className="mt-4 flex h-12 items-center justify-center rounded-xl bg-ink text-[15px] font-medium text-night">Pay 22.31 USDT</div>
+            <div className="mt-4 flex h-12 items-center justify-center rounded-xl bg-ink text-[15px] font-medium text-night">Pay 22.28 USDT</div>
             <p className="mt-3 text-center text-[13px] text-faint">Your account on BNB Chain: 0 USDT</p>
           </Step>
           <Step title="Your wallet offers your ZEC" text="It reads the request or the page. You check, then approve once.">
@@ -54,14 +54,14 @@ export default function Home() {
             </div>
             <div className="mt-4 flex justify-between gap-4 text-[15px] sm:text-[17px]">
               <span>0.0243 ZEC</span>
-              <span>22.31 USDT</span>
+              <span>22.28 USDT</span>
             </div>
           </Step>
           <Step title="The site gets the exact amount" text="Your ZEC is exchanged on the way and delivered straight to the site.">
             <div className="flex items-center justify-between">
               <span>
                 <span className="block text-muted">Received by the site</span>
-                <span className="mt-1 block font-display text-[34px] leading-none">22.31 USDT</span>
+                <span className="mt-1 block font-display text-[34px] leading-none">22.28 USDT</span>
                 <span className="mt-4 flex items-center gap-2 text-[13px] text-muted">
                   <Near className="size-5" /> through NEAR Intents
                 </span>

@@ -19,8 +19,8 @@ You choose which ZEC to spend:
 
 | | From | Took |
 | --- | --- | --- |
-| Instant | ZEC held in NEAR Confidential | 33 s |
-| Shielded | your shielded balance | 2 to 3 min |
+| Instant | ZEC held in NEAR Confidential | 33 to 36 s |
+| Shield | your shielded balance | 2 to 3 min |
 | Transparent | your transparent balance | not timed |
 
 ## Where the code is
@@ -57,7 +57,7 @@ The relay replaces Noir's own swap server, which needs a private token. It has n
 
 To try the other way in, open any page that shows an address and an amount, then press "Pay this page with ZEC" in the wallet. You can stop at the last window with Reject: nothing is sent.
 
-Instant also needs a free partner key from [NEAR Intents](https://partners.near-intents.org), passed as `NEAR_INTENTS_KEY`, and ZEC moved to NEAR Confidential from the wallet's Swap page. Without it, Shielded works.
+Instant also needs a free partner key from [NEAR Intents](https://partners.near-intents.org), passed as `NEAR_INTENTS_KEY`, and ZEC moved to NEAR Confidential from the wallet's Swap page. Without it, Shield works.
 
 **Run the tests**, from the wallet's folder:
 
@@ -73,7 +73,7 @@ NEAR Intents (1Click) quotes the ZEC needed for the exact amount, exchanges it, 
 | Part of the wallet (`packages/extension/src`) | Role |
 | --- | --- |
 | `background/evm-dapp-zcash-payment.ts` | Quote, send, follow and resume a payment |
-| `background/zec-payment-sources.ts` | Instant, Shielded, Transparent |
+| `background/zec-payment-sources.ts` | Instant, Shield, Transparent |
 | `background/page-zec-payment.ts`, `lib/page-payment.ts` | Read a page and pay it |
 | `popup/components/dapp/EvmZcashPaymentApproval.tsx` | The payment window |
 
@@ -95,9 +95,9 @@ NEAR Intents (1Click) quotes the ZEC needed for the exact amount, exchanges it, 
 
 ## Real payments
 
-- [2 USDT, Shielded, 2 min 55 s](https://bscscan.com/tx/0x56e9880a33366061154082c39f9e860010a91b673c389aa08f882d1b07ccef3a)
+- [2 USDT, Shield, 2 min 55 s](https://bscscan.com/tx/0x56e9880a33366061154082c39f9e860010a91b673c389aa08f882d1b07ccef3a)
 - [2 USDT, Instant, 33 s](https://bscscan.com/tx/0x784da44618e96e038e1764c81e2dd28988e2b24c978beb33c37a95b8e3892f4d)
-- 22.31 USDT on Bitrefill, Instant, 33 s: the video above
+- 22.28 USDT on Bitrefill, Instant, 36 s: the video above
 
 ## Limits
 

@@ -11,7 +11,7 @@ type Phase = "review" | "sending" | "confirming" | "swapping" | "delivered";
 const TIMELINE: Record<Source, readonly { phase: Phase; ms: number; s: number }[]> = {
   instant: [
     { phase: "sending", ms: 600, s: 1 },
-    { phase: "swapping", ms: 2800, s: 32 },
+    { phase: "swapping", ms: 2800, s: 35 },
   ],
   shielded: [
     { phase: "sending", ms: 1300, s: 8 },
@@ -27,15 +27,15 @@ const TIMELINE: Record<Source, readonly { phase: Phase; ms: number; s: number }[
 
 // What the shop asks for: the same 20 euros in each token.
 export const TOKENS = [
-  { name: "USDT", amount: "22.31 USDT", Coin: Usdt },
-  { name: "USDC", amount: "22.31 USDC", Coin: Usdc },
+  { name: "USDT", amount: "22.28 USDT", Coin: Usdt },
+  { name: "USDC", amount: "22.28 USDC", Coin: Usdc },
   { name: "BNB", amount: "0.048 BNB", Coin: Bnb },
 ] as const;
 
 const SOURCES = [
-  { id: "instant", name: "Instant", detail: "with NEAR Intents", time: "33 s", Icon: Near },
-  { id: "shielded", name: "Shielded", detail: "2 to 3 min", time: null, Icon: Shield },
-  { id: "transparent", name: "Transparent", detail: "2 to 3 min", time: null, Icon: Eye },
+  { id: "instant", name: "Instant", detail: "NEAR Confidential", time: "36 s", Icon: Near },
+  { id: "shielded", name: "Shield", detail: "Zcash Shield", time: "2 to 3 min", Icon: Shield },
+  { id: "transparent", name: "Transparent", detail: "Public", time: "2 to 3 min", Icon: Eye },
 ] as const;
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
@@ -155,7 +155,7 @@ export function Demo({ token, onProgress }: { token: number; onProgress: (progre
         aria-label="Wallet window, demonstration"
         onPointerMove={tilt}
         onPointerLeave={level}
-        className="window window-in relative flex h-[28rem] flex-col rounded-[26px] p-4 min-[360px]:p-5"
+        className="window window-in relative flex h-[28.5rem] flex-col rounded-[26px] p-4 min-[360px]:p-5"
         data-done={done}
       >
         <header className="flex items-center justify-between">
@@ -165,7 +165,7 @@ export function Demo({ token, onProgress }: { token: number; onProgress: (progre
           <span className="rounded-full border border-line px-2.5 py-1 text-[11px] text-faint">Demo</span>
         </header>
 
-        <div className="mt-7">
+        <div className="mt-6">
           <Route token={token} running={running} done={done} progress={time / total} dim={quoting} />
         </div>
 
@@ -192,7 +192,7 @@ export function Demo({ token, onProgress }: { token: number; onProgress: (progre
             </ol>
           </div>
         ) : (
-          <div key="review" role="radiogroup" aria-label="Pay from" className="mt-7 grid grid-cols-2 gap-2.5">
+          <div key="review" role="radiogroup" aria-label="Pay from" className="mt-6 grid gap-1.5">
             {SOURCES.map(({ id, name, detail, time: takes, Icon }) => {
               const selected = source === id;
               return (
@@ -202,20 +202,16 @@ export function Demo({ token, onProgress }: { token: number; onProgress: (progre
                   role="radio"
                   aria-checked={selected}
                   onClick={() => choose(id)}
-                  className={`choice flex items-center gap-3 rounded-2xl border p-3 text-left ${id === "instant" ? "col-span-2" : ""} ${
-                    selected ? "border-amber/70 bg-amber/10" : "border-line bg-white/[0.02] hover:border-faint"
+                  className={`choice flex h-[50px] items-center gap-3 rounded-xl border px-3 text-left ${
+                    selected ? "border-amber/70 bg-amber/10" : "border-transparent bg-white/[0.04] hover:bg-white/[0.07]"
                   }`}
                 >
-                  {id === "instant" ? (
-                    <Icon className="size-9 shrink-0" />
-                  ) : (
-                    <Icon className={`size-[18px] shrink-0 transition-colors max-[359px]:hidden ${selected ? "text-amber" : "text-faint"}`} />
-                  )}
+                  <Icon className={id === "instant" ? "size-6 shrink-0" : `size-6 shrink-0 p-[3px] transition-colors ${selected ? "text-amber" : "text-muted"}`} />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[14.5px] leading-tight">{name}</span>
-                    <span className="mt-0.5 block text-[12px] whitespace-nowrap text-muted">{detail}</span>
+                    <span className="block text-[14px] leading-tight">{name}</span>
+                    <span className="mt-0.5 block truncate text-[11.5px] leading-tight text-muted">{detail}</span>
                   </span>
-                  {takes && <span className="font-display text-[24px] leading-none text-amber tabular-nums">{takes}</span>}
+                  <span className={`text-[13px] whitespace-nowrap tabular-nums ${selected ? "text-amber" : "text-muted"}`}>{takes}</span>
                 </button>
               );
             })}
