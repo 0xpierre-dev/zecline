@@ -11,9 +11,9 @@ Shops on BNB Chain take USDT, USDC or BNB, rarely ZEC. zecline adds ZEC payments
 There are two ways in:
 
 - **The site asks the wallet to pay.** If the account cannot cover it, Noir offers to pay with ZEC in the same window.
-- **The site only shows an address and an amount.** "Pay this page with ZEC" reads them, you check them, you pay.
+- **The site only shows an address and an amount.** Press "Pay with ZEC" in the wallet: it reads them, you check them, you pay.
 
-It pays in USDT, USDC or the network's own coin on BNB Chain, Ethereum, Base, Arbitrum and Polygon (no USDT on Base and Arbitrum yet). Our real payments were made on BNB Chain; the other networks have only been tested with quotes.
+It pays in USDT, USDC or the network's own coin on BNB Chain, Ethereum, Base, Arbitrum and Polygon (no USDT on Base and Arbitrum yet). My real payments were made on BNB Chain; the other networks have only been tested with quotes.
 
 You choose which ZEC to spend:
 
@@ -55,7 +55,7 @@ The relay replaces Noir's own swap server, which needs a private token. It has n
 
 **3. Pay.** Create a wallet with Zcash and BNB Chain, and send it some ZEC. Open http://localhost:8787, enter a BNB Chain address of yours, and press Pay. The 2 USDT come back to you, minus the exchange cost.
 
-To try the other way in, open any page that shows an address and an amount, then press "Pay this page with ZEC" in the wallet. You can stop at the last window with Reject: nothing is sent.
+To try the other way in, open any page that shows an address and an amount, then press "Pay with ZEC" at the bottom of the wallet. You can stop at the last window with Reject: nothing is sent.
 
 Instant also needs a free partner key from [NEAR Intents](https://partners.near-intents.org), passed as `NEAR_INTENTS_KEY`, and ZEC moved to NEAR Confidential from the wallet's Swap page. Without it, Shield works.
 
@@ -68,7 +68,7 @@ pnpm test --file=dapp
 
 ## How it works
 
-NEAR Intents (1Click) quotes the ZEC needed for the exact amount, exchanges it, and pays the shop on BNB Chain. There is no contract of ours, and nobody at zecline holds the money.
+NEAR Intents (1Click) quotes the ZEC needed for the exact amount, exchanges it, and pays the shop on BNB Chain. It uses no contract of its own, and nobody at zecline holds the money.
 
 | Part of the wallet (`packages/extension/src`) | Role |
 | --- | --- |
@@ -90,7 +90,7 @@ NEAR Intents (1Click) quotes the ZEC needed for the exact amount, exchanges it, 
 - The shop is paid by the exchange service. It does not see your wallet or your balance.
 - The payment on BNB Chain is public, with its amount and time.
 - NEAR Intents publishes shielded payments with their refund address. The wallet uses a new address for each one, so they do not point to the address you share.
-- Our Instant payment did not show up in the NEAR Intents explorer. NEAR still sees it.
+- My first Instant payment did not show up in the NEAR Intents explorer. NEAR still sees it.
 - Close times and similar amounts can link a deposit to a payment.
 
 ## Real payments

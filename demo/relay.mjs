@@ -69,5 +69,5 @@ createServer(async (req, res) => {
   }
 }).listen(PORT, '127.0.0.1', () => {
   say(`Demo shop: http://localhost:${PORT}`);
-  say(KEY ? 'Instant payments: on' : 'Instant payments: off (no NEAR_INTENTS_KEY). Shielded and Transparent work without a key.');
+  say(KEY ? 'Instant payments: on' : 'Instant payments: off (no NEAR_INTENTS_KEY). Shield and Transparent work without a key.');
 });

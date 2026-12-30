@@ -1,27 +1,26 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif } from "next/font/google";
+import { SITE_URL } from "@/config";
 import "./globals.css";
 
 const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const display = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400" });
 
-const site =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
-const title = "zecline · They ask for USDT, you pay in ZEC";
+const title = "zecline · Pay with ZEC where they ask for USDT";
 const description =
-  "Pay sites on BNB Chain with your Zcash, from Noir Wallet. The site gets the exact amount it asked for and has nothing to change.";
+  "Pay shops that ask for USDT, USDC or BNB with your Zcash, straight from Noir Wallet. The shop gets the exact amount and changes nothing.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(site),
+  metadataBase: new URL(SITE_URL),
   title,
   description,
   applicationName: "zecline",
+  keywords: ["Zcash", "ZEC", "pay with ZEC", "Zcash payments", "BNB Chain", "USDT", "Noir Wallet", "NEAR Intents"],
+  authors: [{ name: "0xPierre", url: "https://x.com/0xPierre_com" }],
+  creator: "0xPierre",
   alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: "zecline", url: "/", title, description },
-  twitter: { card: "summary_large_image", title, description },
-  // Search engines stay out until NEXT_PUBLIC_LISTED is set.
-  robots: process.env.NEXT_PUBLIC_LISTED ? undefined : { index: false, follow: false },
+  openGraph: { type: "website", locale: "en_US", siteName: "zecline", url: "/", title, description },
+  twitter: { card: "summary_large_image", creator: "@0xPierre_com", title, description },
   referrer: "no-referrer",
 };
 
