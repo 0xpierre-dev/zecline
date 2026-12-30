@@ -10,7 +10,7 @@ type Phase = "review" | "sending" | "confirming" | "swapping" | "delivered" | "r
 const TIMELINE: Record<Source, readonly { phase: Phase; ms: number; s: number }[]> = {
   instant: [
     { phase: "sending", ms: 600, s: 1 },
-    { phase: "swapping", ms: 2800, s: 14 },
+    { phase: "swapping", ms: 2800, s: 32 },
   ],
   shielded: [
     { phase: "sending", ms: 1300, s: 8 },
