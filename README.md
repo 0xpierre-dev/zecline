@@ -6,6 +6,8 @@
 
 <p align="center">Built for the <a href="https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon">BNB Privacy Hackathon</a>, track Shielded Labs × NoirWallet: Bringing ZEC to BNB Chain.</p>
 
+<p align="center"><a href="https://zecline.com">Website</a> · <a href="https://www.hackquest.io/projects/Zecline">Hackathon project</a> · <a href="https://github.com/0xpierre-dev/zecline/releases">Download</a></p>
+
 <p align="center"><a href="https://zecline.com/#video"><img src="docs/pay-with-zec.jpg" width="100%" alt="Noir Wallet paying a Bitrefill invoice with ZEC"></a></p>
 
 Shops on BNB Chain take USDT, USDC or BNB, rarely ZEC. zecline adds ZEC payments to [Noir Wallet](https://github.com/NoirWallet/noir-wallet). The shop gets the exact amount it asked for and changes nothing.
