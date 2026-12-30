@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { CODE_URL, VIDEO_URL } from "@/config";
-import { Bnb, Usdc, Usdt } from "./Coins";
+import { Bnb, Usdc, Usdt, Zec } from "./Coins";
 import { Demo } from "./Demo";
 
 const Scene = dynamic(() => import("./Scene").then((module) => module.Scene), { ssr: false });
@@ -31,21 +31,25 @@ export function Hero() {
               They ask for <span className="sr-only">USDT.</span>
               <span aria-hidden className="roll">
                 <span>
-                  <Usdt />
+                  <Usdt className="coin" />
                   USDT.
                 </span>
                 <span>
-                  <Usdc />
+                  <Usdc className="coin" />
                   USDC.
                 </span>
                 <span>
-                  <Bnb />
+                  <Bnb className="coin" />
                   BNB.
                 </span>
               </span>
             </span>
             <span className="line-up [--delay:140ms]">
-              You pay in <span className="text-amber">ZEC</span>.
+              You pay in{" "}
+              <span aria-hidden>
+                <Zec className="coin" />
+              </span>
+              <span className="text-amber">ZEC</span>.
             </span>
           </h1>
           <div className="fade-in mt-7 max-w-md short:mt-4">
