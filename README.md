@@ -20,7 +20,7 @@ You choose which ZEC to spend:
 | | From | Took |
 | --- | --- | --- |
 | Instant | ZEC held in NEAR Confidential | 33 s |
-| Shielded | your shielded balance | 1 min 51 s |
+| Shielded | your shielded balance | 2 to 3 min |
 | Transparent | your transparent balance | not timed |
 
 ## Where the code is
@@ -92,6 +92,12 @@ NEAR Intents (1Click) quotes the ZEC needed for the exact amount, exchanges it, 
 - NEAR Intents publishes shielded payments with their refund address. The wallet uses a new address for each one, so they do not point to the address you share.
 - Our Instant payment did not show up in the NEAR Intents explorer. NEAR still sees it.
 - Close times and similar amounts can link a deposit to a payment.
+
+## Real payments
+
+- [2 USDT, Shielded, 2 min 55 s](https://bscscan.com/tx/0x56e9880a33366061154082c39f9e860010a91b673c389aa08f882d1b07ccef3a)
+- [2 USDT, Instant, 33 s](https://bscscan.com/tx/0x784da44618e96e038e1764c81e2dd28988e2b24c978beb33c37a95b8e3892f4d)
+- 22.31 USDT on Bitrefill, Instant, 33 s: the video above
 
 ## Limits
 

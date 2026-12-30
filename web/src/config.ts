@@ -12,7 +12,12 @@ export const RUNS: readonly {
   // Missing when the transaction would point to a purchase.
   bscTx?: string;
 }[] = [
-  { paid: "2 USDT", source: "Shielded", took: "1 min 51 s" },
+  {
+    paid: "2 USDT",
+    source: "Shielded",
+    took: "2 min 55 s",
+    bscTx: "0x56e9880a33366061154082c39f9e860010a91b673c389aa08f882d1b07ccef3a",
+  },
   {
     paid: "2 USDT",
     source: "Instant",
