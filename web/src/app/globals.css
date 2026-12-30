@@ -300,9 +300,71 @@ body {
     animation: shine 6s 2.5s ease-in-out infinite;
   }
 
-  .video {
-    border: 1px solid var(--color-line);
-    box-shadow: 0 50px 120px -50px rgb(240 179 64 / 0.4);
+  /* The film has its own frame, so its edges melt into the page instead of getting another one. */
+  .film {
+    position: relative;
+  }
+  .film video {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: pointer;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 2.5%, #000 97%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 2.5%, #000 97%, transparent);
+    mask-composite: intersect;
+  }
+  .film video:fullscreen {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .film-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0.6rem 5.7% 0;
+    color: var(--color-muted);
+  }
+  .film-bar button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 99px;
+    transition:
+      color 200ms,
+      background-color 200ms;
+  }
+  .film-bar button:hover {
+    color: var(--color-ink);
+    background: rgb(255 255 255 / 0.06);
+  }
+  .film-bar svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .film-bar input {
+    flex: 1;
+    min-width: 0;
+    height: 1.25rem;
+    appearance: none;
+    cursor: pointer;
+    background: linear-gradient(90deg, var(--color-amber) var(--share, 0%), rgb(255 255 255 / 0.12) var(--share, 0%)) center / 100% 2px no-repeat;
+  }
+  .film-bar input::-webkit-slider-thumb {
+    appearance: none;
+    width: 11px;
+    height: 11px;
+    border-radius: 99px;
+    background: var(--color-amber);
+  }
+  .film-bar input::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--color-amber);
   }
 
   /* The edge of the globe at the end of the page, lit in the middle. */
@@ -358,58 +420,43 @@ body {
     animation: breathe 7s ease-in-out infinite;
   }
 
-  /* Short facts, one per tile. */
+  /* Short facts, one per tile, each with a small picture. */
   .tile {
-    position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 2.5rem;
-    min-height: 11rem;
-    overflow: hidden;
-    border: 1px solid var(--color-line);
-    border-radius: 22px;
-    background: radial-gradient(120% 90% at 0% 0%, rgb(240 179 64 / 0.06), transparent 60%), var(--color-coal);
-    padding: 1.5rem;
-    transition:
-      border-color 300ms,
-      translate 300ms;
+    border-radius: 24px;
+    background: #151412;
+    padding: 1.6rem;
   }
-  @media (hover: hover) {
-    .tile:hover {
-      border-color: rgb(240 179 64 / 0.45);
-      translate: 0 -3px;
-    }
+  .tile-art {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 11.5rem;
+    margin-bottom: 1.4rem;
   }
   .tile h3 {
     font-family: var(--font-display);
-    font-size: 1.65rem;
+    font-size: 1.7rem;
     line-height: 1.1;
-    text-wrap: balance;
   }
   .tile p {
     margin-top: 0.4rem;
-    font-size: 0.875rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
     color: var(--color-muted);
   }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    border: 1px solid var(--color-line);
-    border-radius: 99px;
-    background: rgb(255 255 255 / 0.03);
-    padding: 0.4rem 0.8rem 0.4rem 0.65rem;
-    font-size: 0.875rem;
-    white-space: nowrap;
+  .fan path {
+    fill: none;
+    stroke: var(--color-amber);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 6;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.55;
+    animation: fan 1.1s linear infinite;
   }
-  .chip::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 99px;
-    background: var(--dot);
-    box-shadow: 0 0 10px var(--dot);
+  .refund {
+    animation: refund 1.4s linear infinite;
   }
 
   .more summary {
@@ -489,7 +536,7 @@ body {
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
     }
-    .video {
+    .film {
       animation: arrive both ease-out;
       animation-timeline: view();
       animation-range: entry 0% entry 95%;
@@ -589,6 +636,16 @@ body {
   from {
     transform: translateY(35%);
     opacity: 0;
+  }
+}
+@keyframes refund {
+  to {
+    stroke-dashoffset: 7.1;
+  }
+}
+@keyframes fan {
+  to {
+    stroke-dashoffset: -9;
   }
 }
 @keyframes arrive {

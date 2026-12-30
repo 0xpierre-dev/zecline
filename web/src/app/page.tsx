@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Check, GiftCard, Near, Usdt, Zec } from "@/components/Coins";
+import { Bnb, Check, GiftCard, Near, Shield, Usdt, Zec } from "@/components/Coins";
+import { Film } from "@/components/Film";
 import { GoodToKnow } from "@/components/GoodToKnow";
 import { Hero } from "@/components/Hero";
 import { Horizon } from "@/components/Horizon";
@@ -25,10 +26,14 @@ export default function Home() {
     <main id="top" className="overflow-x-clip">
       <Hero />
 
-      <section id="video" className="mx-auto max-w-5xl scroll-mt-10 px-6 pt-24 sm:px-10 lg:pt-32">
-        <h2 className="title reveal">Bitrefill doesn’t take ZEC.</h2>
-        <p className="reveal mt-5 max-w-lg text-[17px] leading-relaxed text-muted">We bought a gift card there with ZEC anyway.</p>
-        <video className="video mt-12 w-full rounded-2xl" src="/pay-with-zec.mp4" poster="/pay-with-zec.jpg" controls muted playsInline preload="none" />
+      <section id="video" className="mx-auto max-w-[78rem] scroll-mt-10 pt-24 lg:pt-32">
+        <div className="mx-auto max-w-5xl px-6 sm:px-10">
+          <h2 className="title reveal">Bitrefill doesn’t take ZEC.</h2>
+          <p className="reveal mt-5 text-[17px] text-muted">We bought a gift card there with ZEC anyway.</p>
+        </div>
+        <div className="mt-8 sm:px-4 lg:mt-10">
+          <Film />
+        </div>
       </section>
 
       <section id="how" className="mx-auto max-w-5xl scroll-mt-6 px-6 pt-24 pb-28 sm:px-10 lg:pt-36">
@@ -77,23 +82,43 @@ export default function Home() {
         </div>
       </section>
 
-      {RUNS.length > 0 && (
-        <section className="mx-auto max-w-5xl px-6 pt-24 sm:px-10 lg:pt-32">
-          <h2 className="title reveal">Paid for real</h2>
-          <ul className="mt-10">
-            {RUNS.map((run) => (
-              <li key={`${run.paid} ${run.source}`} className="reveal flex flex-wrap items-baseline gap-x-8 gap-y-1 border-t border-line py-5 text-[16px]">
-                <b className="w-32 font-medium">{run.paid}</b>
-                <span className="w-28 text-muted">{run.source}</span>
-                <span className="w-24 text-amber tabular-nums">{run.took}</span>
-                {run.zcashTx && <a className="link" href={`https://mainnet.zcashexplorer.app/transactions/${run.zcashTx}`}>Zcash transaction</a>}
-                {run.where && <span className="text-muted">{run.where}</span>}
-                {run.bscTx && <a className="link" href={`https://bscscan.com/tx/${run.bscTx}`}>BNB Chain transaction</a>}
+      <section className="mx-auto max-w-5xl px-6 pt-24 sm:px-10 lg:pt-32">
+        <h2 className="title reveal">Paid for real</h2>
+        <ul className="mt-12 grid gap-3 md:grid-cols-3">
+          {RUNS.map((run) => {
+            const Source = run.source === "Instant" ? Near : Shield;
+            return (
+              <li key={`${run.paid} ${run.source}`} className="reveal tile">
+                <div className="flex items-start justify-between">
+                  <span className="relative">
+                    <Usdt className="size-12" />
+                    <Bnb className="absolute -right-1.5 -bottom-1 size-[22px] rounded-full ring-[3px] ring-[#151412]" />
+                  </span>
+                  <span className="flex items-center gap-2 rounded-full bg-white/[0.05] py-1.5 pr-3 pl-2 text-[13px]">
+                    <Source className="size-4" /> {run.source}
+                  </span>
+                </div>
+                <p className="mt-9! font-display text-[2.6rem]! leading-none! text-ink!">
+                  {run.paid} <span className="text-[0.55em] text-muted">USDT</span>
+                </p>
+                <p>{run.where}, on BNB Chain</p>
+                <div className="mt-7 flex items-baseline justify-between gap-4 border-t border-white/[0.06] pt-4 text-[14px] whitespace-nowrap">
+                  <span className="tabular-nums">{run.took}</span>
+                  {run.bscTx ? (
+                    <a className="link text-muted" href={`https://bscscan.com/tx/${run.bscTx}`}>
+                      BscScan
+                    </a>
+                  ) : (
+                    <a className="link text-muted" href="#video">
+                      Watch it
+                    </a>
+                  )}
+                </div>
               </li>
-            ))}
-          </ul>
-        </section>
-      )}
+            );
+          })}
+        </ul>
+      </section>
 
       <GoodToKnow />
 
@@ -105,7 +130,7 @@ export default function Home() {
             Try the demo
           </a>
         </div>
-        <footer className="relative mx-auto flex max-w-6xl flex-col items-center gap-6 px-6 pt-[23rem] pb-9 text-[13.5px] text-muted sm:px-10 lg:flex-row lg:justify-between">
+        <footer className="relative mx-auto flex max-w-6xl flex-col items-center gap-6 px-6 pt-[23rem] pb-9 text-[13.5px] text-center text-muted sm:px-10">
           <a href="#top" className="font-display text-[26px] leading-none text-ink">zecline</a>
           <nav aria-label="Links" className="flex flex-wrap justify-center gap-x-7 gap-y-3">
             {CODE_URL && <a href={CODE_URL} className="link">Code</a>}

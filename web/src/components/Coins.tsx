@@ -75,6 +75,63 @@ export function GiftCard({ className }: Props) {
   );
 }
 
+// The network marks below are adapted from Noir Wallet's website (Apache 2.0).
+export function Ethereum({ className }: Props) {
+  return (
+    <svg viewBox="0 0 40 40" className={className} role="img" aria-label="Ethereum">
+      <circle cx="20" cy="20" r="20" fill="#637fea" />
+      <g transform="translate(2.4 2.4) scale(0.88)" fill="#fff">
+        <path d="M20 4 10.8 20 20 25.4l9.2-5.4Z" />
+        <path d="m20 4 9.2 16-9.2 5.4Z" fill="#c5d1ff" />
+        <path d="M20 16 10.8 20l9.2 5.4 9.2-5.4Z" fill="#9caeec" />
+        <path d="M20 16v9.4l-9.2-5.4Z" fill="#dce4ff" />
+        <path d="M10.8 22 20 35.8 29.2 22 20 27.7Z" />
+        <path d="M20 35.8 29.2 22 20 27.7Z" fill="#becdfb" />
+      </g>
+    </svg>
+  );
+}
+
+export function Base({ className }: Props) {
+  return (
+    <svg viewBox="0 0 40 40" className={className} role="img" aria-label="Base">
+      <circle cx="20" cy="20" r="20" fill="#1758ff" />
+      <path d="M7 21.5a13 13 0 1 0 0-3H24v3Z" fill="#fff" />
+    </svg>
+  );
+}
+
+export function Arbitrum({ className }: Props) {
+  return (
+    <svg viewBox="0 0 40 40" className={className} role="img" aria-label="Arbitrum">
+      <circle cx="20" cy="20" r="20" fill="#192d42" />
+      <g transform="translate(2.8 2.8) scale(0.86)" fill="#fff">
+        <path d="m20 4 14 8v16l-14 8-14-8V12Z" fill="#1d334b" stroke="#abc5de" strokeWidth="2" />
+        <path d="m8 28 8-16h4L11 30Zm5 3 9-19h4L16 33Z" />
+        <path d="m20 25 2-4 6 10-4 2Z" fill="#248ada" />
+        <path d="m23 19 2-4.500 8 13-3.500 2Z" fill="#50a7e7" />
+      </g>
+    </svg>
+  );
+}
+
+export function Polygon({ className }: Props) {
+  return (
+    <svg viewBox="0 0 40 40" className={className} role="img" aria-label="Polygon">
+      <circle cx="20" cy="20" r="20" fill="#8351ea" />
+      <path
+        transform="translate(2.4 2.4) scale(0.88)"
+        d="m20 20.500 8-4.700 6 3.500v7l-6 3.500-6-3.500v-3M20 20.500l-8 4.700-6-3.500v-7l6-3.500 6 3.500v3"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="3"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 const outline = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
 export function Check({ className }: Props) {

@@ -2,27 +2,28 @@
 export const CODE_URL: string | null = null;
 export const VIDEO_URL: string | null = "#video";
 
-/** Real payments, from the oldest to the newest. */
+/** Real payments, the most telling one first. */
 export const RUNS: readonly {
   paid: string;
   source: "Instant" | "Shielded" | "Transparent";
   took: string;
-  where?: string;
-  zcashTx?: string;
+  where: string;
   // Missing when the transaction would point to a purchase.
   bscTx?: string;
 }[] = [
+  { paid: "22.31", source: "Instant", took: "33 s", where: "Gift card on Bitrefill" },
   {
-    paid: "2 USDT",
-    source: "Shielded",
-    took: "2 min 55 s",
-    bscTx: "0x56e9880a33366061154082c39f9e860010a91b673c389aa08f882d1b07ccef3a",
-  },
-  {
-    paid: "2 USDT",
+    paid: "2",
     source: "Instant",
     took: "33 s",
+    where: "Our demo shop",
     bscTx: "0x784da44618e96e038e1764c81e2dd28988e2b24c978beb33c37a95b8e3892f4d",
   },
-  { paid: "22.31 USDT", source: "Instant", took: "33 s", where: "Bitrefill" },
+  {
+    paid: "2",
+    source: "Shielded",
+    took: "2 min 55 s",
+    where: "Our demo shop",
+    bscTx: "0x56e9880a33366061154082c39f9e860010a91b673c389aa08f882d1b07ccef3a",
+  },
 ];
