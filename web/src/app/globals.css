@@ -212,16 +212,21 @@ body {
     animation: pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
   }
 
-  /* The line that runs through the three steps. */
+  /* The line through the three steps: each step draws its part, from its own dot to the next one. */
   .thread-line {
     position: absolute;
-    top: 0.75rem;
-    bottom: 3rem;
+    top: calc(0.9rem + 8px);
     left: 7px;
     width: 2px;
-    border-radius: 2px;
-    background: linear-gradient(var(--color-amber), var(--color-amber) 70%, var(--color-mint));
+    height: calc(100% + var(--gap));
+    background: var(--color-amber);
     box-shadow: 0 0 16px rgb(240 179 64 / 0.45);
+  }
+  .step:nth-last-child(2) .thread-line {
+    background: linear-gradient(var(--color-amber), var(--color-mint));
+  }
+  .step:last-child .thread-line {
+    display: none;
   }
   .node {
     position: absolute;
@@ -423,18 +428,16 @@ body {
       animation-timeline: scroll(root);
       animation-range: 0 100vh;
     }
-    .thread {
-      view-timeline: --thread block;
-    }
+    /* The tip stays 62vh down the screen, and a dot lights up as the tip reaches it. */
     .thread-line {
       animation: draw both linear;
-      animation-timeline: --thread;
+      animation-timeline: view();
       animation-range: cover 38vh cover calc(100% - 62vh);
     }
     .node {
       animation: light both linear;
       animation-timeline: view();
-      animation-range: cover 36vh cover 42vh;
+      animation-range: cover 37vh cover 40vh;
     }
   }
 }

@@ -16,6 +16,7 @@ const DETAILS = [
 function Step({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
     <li className="step relative grid items-center gap-x-16 gap-y-6 pl-12 md:grid-cols-2 md:pl-20">
+      <span aria-hidden className="thread-line" />
       <span aria-hidden className="node" />
       <div>
         <h3 className="font-display text-[30px] leading-tight sm:text-[36px]">{title}</h3>
@@ -39,8 +40,7 @@ export default function Home() {
 
       <section id="how" className="mx-auto max-w-5xl scroll-mt-6 px-6 pt-24 pb-28 sm:px-10 lg:pt-36">
         <h2 className="title reveal max-w-2xl">The site does nothing new. Your wallet does.</h2>
-        <ol className="thread relative mt-20 space-y-24 lg:space-y-32">
-          <span aria-hidden className="thread-line" />
+        <ol className="mt-20 grid gap-(--gap) [--gap:6rem] lg:[--gap:8rem]">
           <Step title="The site asks as usual" text="It asks your wallet, or just shows an address and an amount.">
             <p className="flex items-center gap-4 text-[17px]">
               <GiftCard className="h-10 shrink-0" /> €20 gift card
