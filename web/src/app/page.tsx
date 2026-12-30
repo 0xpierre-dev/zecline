@@ -139,7 +139,7 @@ export default function Home() {
           </nav>
           <div className="signature">
             <p>
-              Built by <a href="https://github.com/0xpierre-dev" className="link text-ink">0xPierre</a> for the{" "}
+              Built by <a href="https://x.com/0xPierre_com" className="link text-ink">0xPierre</a> for the{" "}
               <a href="https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon" className="link whitespace-nowrap">
                 <Bnb className="mr-1.5 inline-block size-4 align-[-0.2em]" />
                 BNB Privacy Hackathon
