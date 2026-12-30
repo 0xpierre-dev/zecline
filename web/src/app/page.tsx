@@ -29,7 +29,7 @@ export default function Home() {
 
       <section id="video" className="mx-auto max-w-[78rem] scroll-mt-10 pt-24 lg:pt-32">
         <div className="mx-auto max-w-5xl px-6 sm:px-10">
-          <h2 className="title reveal">Bitrefill doesn’t take ZEC.</h2>
+          <h2 className="title reveal">Bitrefill doesn’t take ZEC</h2>
           <p className="reveal mt-5 text-[17px] text-muted">We bought a gift card there with ZEC anyway.</p>
         </div>
         <div className="mt-10 px-6 sm:px-10 xl:px-4">
@@ -38,7 +38,7 @@ export default function Home() {
       </section>
 
       <section id="how" className="mx-auto max-w-5xl scroll-mt-6 px-6 pt-24 pb-28 sm:px-10 lg:pt-36">
-        <h2 className="title reveal max-w-2xl">The site does nothing new. Your wallet does.</h2>
+        <h2 className="title reveal max-w-2xl">The site does nothing new, your wallet does</h2>
         <ol className="mt-20 grid gap-(--gap) [--gap:6rem] lg:[--gap:8rem]">
           <Step title="The site asks as usual" text="It asks your wallet, or just shows an address and an amount.">
             <p className="flex items-center gap-4 text-[17px]">
@@ -126,7 +126,7 @@ export default function Home() {
       <section className="relative overflow-hidden pt-28 text-center lg:pt-36">
         <Horizon />
         <div className="relative px-6">
-          <h2 className="reveal mx-auto max-w-3xl font-display text-[clamp(2.6rem,6vw,5rem)] leading-[1] tracking-[-0.015em] text-balance">Spend ZEC where nobody takes it.</h2>
+          <h2 className="reveal mx-auto max-w-3xl font-display text-[clamp(2.6rem,6vw,5rem)] leading-[1] tracking-[-0.015em] text-balance">Spend ZEC where nobody takes it</h2>
           <a data-beam href="#top" className="btn-shine mt-10 inline-flex h-12 items-center rounded-xl bg-amber px-7 text-[15px] font-medium text-night transition hover:brightness-110">
             Try the demo
           </a>

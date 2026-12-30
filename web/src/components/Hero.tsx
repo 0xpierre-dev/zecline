@@ -38,14 +38,14 @@ export function Hero() {
         <div className="max-w-xl">
           <h1 className="font-display text-[clamp(2.2rem,11.5vw,2.7rem)] leading-[1] tracking-[-0.015em] sm:text-[clamp(2.7rem,5.9vw,5rem)]">
             <span className="line-up">
-              They ask for <span className="sr-only">USDT.</span>
+              They ask for <span className="sr-only">USDT, </span>
               <span aria-hidden>
                 <Reel
                   index={token}
                   items={TOKENS.map(({ name, Coin }) => (
                     <span key={name}>
                       <Coin className="coin" />
-                      {name}.
+                      {name}
                     </span>
                   ))}
                 />
@@ -56,7 +56,7 @@ export function Hero() {
               <span aria-hidden>
                 <Zec className="coin" />
               </span>
-              <span className="text-amber">ZEC</span>.
+              <span className="text-amber">ZEC</span>
             </span>
           </h1>
           <div className="fade-in mt-7 max-w-md short:mt-4">

@@ -21,7 +21,7 @@ You choose which ZEC to spend:
 | --- | --- | --- |
 | Instant | ZEC held in NEAR Confidential | 33 to 36 s |
 | Shield | your shielded balance | 2 to 3 min |
-| Transparent | your transparent balance | not timed |
+| Transparent | your transparent balance | about the same as Shield, not timed |
 
 ## Where the code is
 
@@ -82,7 +82,7 @@ NEAR Intents (1Click) quotes the ZEC needed for the exact amount, exchanges it, 
 - You see the full address, the network, the exact amount and the most it can cost before anything is sent.
 - Several addresses on the page: nothing is filled in. Several amounts or networks: you choose.
 - The page is read again right before sending. If the payment changed, nothing leaves.
-- The same payment is refused twice for 24 hours, and followed again if the browser closes.
+- For 24 hours, a payment already made is refused if it is asked for again. If the browser closes, it is followed again.
 - A quote far above the value of the payment is refused.
 
 ## What is private

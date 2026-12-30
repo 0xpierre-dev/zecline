@@ -1,12 +1,3 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
-  bigint-buffer: false
-  bufferutil: false
-  secp256k1: false
-  utf-8-validate: false
-# The app only loads the wallet adapter's Noir entry point, which imports none of these.
-overrides:
-  "@rhea-finance/zcash-wallet-adapter>@rhea-finance/crosschain-sdk": "-"
-  "@rhea-finance/zcash-wallet-adapter>@walletconnect/sign-client": "-"
-  "@rhea-finance/zcash-wallet-adapter>qrcode": "-"

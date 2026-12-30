@@ -28,7 +28,7 @@ const QUESTIONS: readonly (readonly [string, ReactNode])[] = [
       "It is a test build of Noir Wallet, with a small demo shop."
     ),
   ],
-  ["Which sites work?", "Any page that shows an address and an amount, or that asks your wallet to pay."],
+  ["Which sites work?", "Pages that show an address and an amount, or that ask your wallet to pay."],
   ["What does it cost?", "The window shows the most you can pay, and the network fee, before you approve."],
   ["Who can see my payment?", "BNB Chain shows the amount. NEAR sees the exchange."],
   ["What does not work yet?", "Ledger, Keystone and some contract purchases. If a page only shows a QR code, paste its address."],
@@ -77,7 +77,7 @@ export function GoodToKnow() {
         <Tile wide title="Five networks" text="Paid for real on BNB Chain, tested with quotes on the others.">
           <Fan />
         </Tile>
-        <Tile title="Dollars or coins" text="USDT, USDC, or the network’s coin.">
+        <Tile title="Dollars or coins" text="USDT, USDC or the network’s coin. No USDT on Base and Arbitrum yet.">
           <ul className="w-full max-w-[15rem]">
             {AMOUNTS.map(([name, amount, Coin]) => (
               <li key={name} className="flex items-center gap-3 border-b border-white/[0.06] py-2.5 text-[15px] last:border-0">
@@ -100,7 +100,7 @@ export function GoodToKnow() {
             </div>
           </dl>
         </Tile>
-        <Tile title="Never paid twice" text="Even if you close the page.">
+        <Tile title="No double payment" text="The same payment is refused for 24 hours.">
           <div className="relative w-full max-w-[13.5rem]">
             <div className="absolute inset-x-4 -top-3 h-14 rounded-2xl bg-white/[0.035]" />
             <div className="relative flex items-center gap-3 rounded-2xl bg-[#211f1b] p-3.5 text-[14.5px]">
@@ -111,7 +111,7 @@ export function GoodToKnow() {
             </div>
           </div>
         </Tile>
-        <Tile title="Refunded if it fails" text="Your ZEC comes back to your wallet.">
+        <Tile title="Refunded if it fails" text="Your ZEC comes back, minus the fees.">
           <div className="relative grid size-24 place-items-center">
             <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" className="absolute inset-0 text-muted">
               <path className="refund" d="M80 30A36 36 0 1 0 84 50" strokeWidth="2.200" strokeDasharray="0.1 7" />

@@ -6,7 +6,7 @@ import { Eye, Near, Shield } from "./Coins";
 // The track is four minutes long. `from` and `to` are the usual arrival times, in seconds.
 const LENGTH = 240;
 const LANES = [
-  { name: "Instant", Icon: Near, from: 36, to: 36, time: "36 seconds", what: "From a private balance on NEAR", seen: "Not listed in the NEAR explorer. NEAR sees it." },
+  { name: "Instant", Icon: Near, from: 36, to: 36, time: "36 seconds", what: "From a private balance on NEAR", seen: "It did not show in the NEAR explorer. NEAR sees it." },
   { name: "Shield", Icon: Shield, from: 110, to: 180, time: "2 to 3 minutes", what: "From your shielded ZEC", seen: "Your usual address does not show. The amount does." },
   { name: "Transparent", Icon: Eye, from: 110, to: 180, time: "2 to 3 minutes", what: "From your transparent ZEC", seen: "Your address and the amount are public." },
 ] as const;
