@@ -9,6 +9,8 @@ const LEAN = 1.05;
 // A payment comes down the line every few seconds and spreads over the ground.
 const BEAT = 4.6;
 const FALL = 0.9;
+// From the edge of the globe to the bottom of the drawing, as in globals.css.
+const GROUND = 348;
 
 type Spot = { lat: number; lon: number; size: number; phase: number };
 type Hop = { from: Spot; to: Spot; born: number; life: number };
@@ -46,7 +48,7 @@ export function Horizon() {
     let radius = 0;
     let top = 0;
     let beam = 0;
-    const stars = Array.from({ length: 90 }, () => ({ x: random(), y: random() ** 1.5, size: 0.4 + random() * 0.8, phase: random() * 6.28 }));
+    const stars = Array.from({ length: 150 }, () => ({ x: random(), y: random() ** 1.5, size: 0.4 + random() * 0.8, phase: random() * 6.28 }));
     const pointer = { x: 0, eased: 0 };
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio, 2);
@@ -56,7 +58,7 @@ export function Horizon() {
       el.height = h * ratio;
       pen.setTransform(ratio, 0, 0, ratio, 0, 0);
       radius = Math.max(w * 0.95, 820);
-      top = h * 0.36;
+      top = h - GROUND;
       const button = el.closest("section")?.querySelector("[data-beam]");
       beam = button ? button.getBoundingClientRect().bottom - el.getBoundingClientRect().top + 14 : top - 60;
     };
@@ -186,7 +188,7 @@ export function Horizon() {
         pen.beginPath();
         pen.arc(at.x, at.y, spot.size * (1 + 0.9 * hit), 0, 6.29);
         pen.fill();
-        if (side > 0.25 && at.near > 0.12 && at.y < h * 0.86) seen.push({ spot, x: at.x });
+        if (side > 0.25 && at.near > 0.12 && at.y < h - 76) seen.push({ spot, x: at.x });
       }
 
       if (hops.length < 5 && seen.length > 8 && Math.random() < 0.03) {
