@@ -1,7 +1,7 @@
 "use client";
 
 import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
-import { Check, Cup, Eye, Near, Shield, Usdt, Zec } from "./Coins";
+import { Check, Eye, GiftCard, Near, Shield, Usdt, Zec } from "./Coins";
 
 type Source = "instant" | "shielded" | "transparent";
 type Phase = "review" | "sending" | "confirming" | "swapping" | "delivered";
@@ -37,7 +37,7 @@ function Route({ running, done, progress, dim }: { running: boolean; done: boole
     <div className="flex items-start">
       <p className="w-24 shrink-0 text-center">
         <Zec className="mx-auto size-16" />
-        <b className={`mt-3 block text-[17px] font-medium whitespace-nowrap tabular-nums transition-opacity duration-200 ${dim ? "opacity-30" : ""}`}>0.0025 ZEC</b>
+        <b className={`mt-3 block text-[17px] font-medium whitespace-nowrap tabular-nums transition-opacity duration-200 ${dim ? "opacity-30" : ""}`}>0.0243 ZEC</b>
       </p>
       <div className="relative mt-[31px] h-0.5 flex-1">
         <span className={`dashes absolute inset-0 ${running ? "dashes-moving opacity-35" : done ? "opacity-0" : "opacity-60"}`} />
@@ -54,7 +54,7 @@ function Route({ running, done, progress, dim }: { running: boolean; done: boole
             </span>
           )}
         </span>
-        <b className="mt-3 block text-[17px] font-medium">2 USDT</b>
+        <b className="mt-3 block text-[17px] font-medium whitespace-nowrap">22.31 USDT</b>
       </p>
     </div>
   );
@@ -225,14 +225,14 @@ export function Demo({ onProgress }: { onProgress: (progress: number) => void })
       <div className="absolute inset-x-0 top-full flex flex-col items-center" aria-live="polite">
         <span className="drop" data-state={done ? "done" : running ? "running" : "idle"} />
         <div className="site flex w-full items-center gap-3 rounded-2xl border border-line bg-coal/90 p-3 text-[14px]" data-done={done}>
-          <Cup className="size-9 shrink-0" />
-          <span className="flex-1">Corner Coffee</span>
+          <GiftCard className="h-9 shrink-0" />
+          <span className="flex-1">€20 gift card</span>
           {done ? (
             <span key="paid" className="pop flex items-center gap-1.5 rounded-full bg-mint/15 px-3 py-1.5 text-[13px] text-mint">
               <Check className="size-3" /> Paid
             </span>
           ) : (
-            <span className="pr-2 text-[13px] text-muted">2 USDT due</span>
+            <span className="pr-2 text-[13px] text-muted">22.31 USDT due</span>
           )}
         </div>
       </div>

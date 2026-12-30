@@ -33,13 +33,20 @@ export function Near({ className }: Props) {
   );
 }
 
-export function Cup({ className }: Props) {
+export function GiftCard({ className }: Props) {
   return (
-    <svg viewBox="0 0 44 44" className={className} aria-hidden>
-      <rect width="44" height="44" rx="12" fill="#e4532b" />
-      <path d="M11 18h18v7a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7z" fill="#fff" />
-      <path d="M29 20h1.6a3.4 3.4 0 0 1 0 6.8H28.600" fill="none" stroke="#fff" strokeWidth="2.4" />
-      <path d="M17 14c-1.600-1.600 1.600-2.400 0-4M23 14c-1.600-1.600 1.600-2.400 0-4" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
+    <svg viewBox="0 0 60 40" className={className} aria-hidden>
+      <defs>
+        <linearGradient id="gift" x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#f6c9de" />
+          <stop offset="0.35" stopColor="#f9e2b0" />
+          <stop offset="0.68" stopColor="#b7ecd0" />
+          <stop offset="1" stopColor="#b9c9fb" />
+        </linearGradient>
+      </defs>
+      <rect width="60" height="40" rx="7" fill="url(#gift)" />
+      <path d="M0 23h60M41 0v40" stroke="#0c0b0a" strokeOpacity="0.55" strokeWidth="2" />
+      <path d="M41 23c-3-8-11-9-10.500-4 .4 3.600 6 4 10.500 4zm0 0c3-8 11-9 10.500-4-.4 3.600-6 4-10.500 4z" fill="none" stroke="#0c0b0a" strokeWidth="2.2" strokeLinejoin="round" />
     </svg>
   );
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Check, Near, Usdt, Zec } from "@/components/Coins";
+import { Check, GiftCard, Near, Usdt, Zec } from "@/components/Coins";
 import { Hero } from "@/components/Hero";
 import { Horizon } from "@/components/Horizon";
 import { Race } from "@/components/Race";
@@ -42,9 +42,10 @@ export default function Home() {
         <ol className="thread relative mt-20 space-y-24 lg:space-y-32">
           <span aria-hidden className="thread-line" />
           <Step title="The site asks as usual" text="It asks your wallet, or just shows an address and an amount.">
-            <p className="text-muted">corner-coffee.example</p>
-            <p className="mt-3 text-[17px]">House blend, 250 g</p>
-            <div className="mt-4 flex h-12 items-center justify-center rounded-xl bg-ink text-[15px] font-medium text-night">Pay 2 USDT</div>
+            <p className="flex items-center gap-4 text-[17px]">
+              <GiftCard className="h-10 shrink-0" /> €20 gift card
+            </p>
+            <div className="mt-4 flex h-12 items-center justify-center rounded-xl bg-ink text-[15px] font-medium text-night">Pay 22.31 USDT</div>
             <p className="mt-3 text-center text-[13px] text-faint">Your account on BNB Chain: 0 USDT</p>
           </Step>
           <Step title="Your wallet offers your ZEC" text="It reads the request or the page. You check, then approve once.">
@@ -54,15 +55,15 @@ export default function Home() {
               <Usdt className="size-14 shrink-0" />
             </div>
             <div className="mt-4 flex justify-between gap-4 text-[15px] sm:text-[17px]">
-              <span>0.002515 ZEC</span>
-              <span>2 USDT</span>
+              <span>0.0243 ZEC</span>
+              <span>22.31 USDT</span>
             </div>
           </Step>
           <Step title="The site gets the exact amount" text="Your ZEC is exchanged on the way and delivered straight to the site.">
             <div className="flex items-center justify-between">
               <span>
                 <span className="block text-muted">Received by the site</span>
-                <span className="mt-1 block font-display text-[34px] leading-none">2.00 USDT</span>
+                <span className="mt-1 block font-display text-[34px] leading-none">22.31 USDT</span>
                 <span className="mt-4 flex items-center gap-2 text-[13px] text-muted">
                   <Near className="size-5" /> through NEAR Intents
                 </span>
