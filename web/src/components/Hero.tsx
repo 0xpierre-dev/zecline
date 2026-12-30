@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { CODE_URL, VIDEO_URL } from "@/config";
+import { Bnb, Usdc, Usdt } from "./Coins";
 import { Demo } from "./Demo";
 
 const Scene = dynamic(() => import("./Scene").then((module) => module.Scene), { ssr: false });
@@ -25,13 +26,22 @@ export function Hero() {
 
       <div className="relative mx-auto my-auto grid w-full max-w-6xl grid-cols-1 items-center gap-24 px-6 pt-4 pb-12 short:gap-14 short:pt-0 sm:px-10 lg:grid-cols-[1.15fr_minmax(0,23rem)] lg:gap-12 lg:py-6">
         <div className="max-w-xl">
-          <h1 className="font-display text-[clamp(3rem,6.6vw,5.6rem)] leading-[0.98] tracking-[-0.015em] short:text-[2.7rem]">
+          <h1 className="font-display text-[clamp(2.7rem,5.9vw,5rem)] leading-[1] tracking-[-0.015em] short:text-[2.7rem]">
             <span className="line-up">
               They ask for <span className="sr-only">USDT.</span>
               <span aria-hidden className="roll">
-                <span>USDT.</span>
-                <span>USDC.</span>
-                <span>BNB.</span>
+                <span>
+                  <Usdt />
+                  USDT.
+                </span>
+                <span>
+                  <Usdc />
+                  USDC.
+                </span>
+                <span>
+                  <Bnb />
+                  BNB.
+                </span>
               </span>
             </span>
             <span className="line-up [--delay:140ms]">

@@ -269,6 +269,19 @@ body {
   .roll > span:nth-child(1) {
     animation-name: roll-first;
   }
+  /* Each coin rolls in with its name. */
+  .roll svg {
+    display: inline-block;
+    width: 0.74em;
+    height: 0.74em;
+    margin-right: 0.14em;
+    vertical-align: -0.07em;
+    animation: coin 9s cubic-bezier(0.3, 0.9, 0.3, 1) infinite both;
+    animation-delay: inherit;
+  }
+  .roll > span:nth-child(1) svg {
+    animation-name: coin-first;
+  }
 
   .btn-shine {
     position: relative;
@@ -390,8 +403,8 @@ body {
     transform-origin: left;
   }
   .lane[data-first="true"] {
-    background: linear-gradient(90deg, var(--color-amber), #ffd98a);
-    box-shadow: 0 0 18px rgb(240 179 64 / 0.7);
+    background: linear-gradient(90deg, #00b877, #00ec97);
+    box-shadow: 0 0 18px rgb(0 236 151 / 0.55);
   }
   .lane-range {
     background: repeating-linear-gradient(115deg, rgb(163 155 141 / 0.5) 0 3px, transparent 3px 8px);
@@ -558,6 +571,27 @@ body {
   39%,
   100% {
     transform: translateY(-105%);
+  }
+}
+@keyframes coin {
+  0% {
+    transform: rotate(-200deg) scale(0.5);
+  }
+  11%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes coin-first {
+  0%,
+  90% {
+    transform: none;
+  }
+  90.01% {
+    transform: rotate(-200deg) scale(0.5);
+  }
+  100% {
+    transform: none;
   }
 }
 @keyframes roll-first {
