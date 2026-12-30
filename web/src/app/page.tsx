@@ -131,14 +131,22 @@ export default function Home() {
           </a>
         </div>
         <footer className="relative mx-auto flex max-w-6xl flex-col items-center gap-6 px-6 pt-[23rem] pb-9 text-[13.5px] text-center text-muted sm:px-10">
-          <a href="#top" className="font-display text-[26px] leading-none text-ink">zecline</a>
+          <a href="#top" className="font-display text-[34px] leading-none text-ink">zecline</a>
           <nav aria-label="Links" className="flex flex-wrap justify-center gap-x-7 gap-y-3">
             {CODE_URL && <a href={CODE_URL} className="link">Code</a>}
             <a href="https://zknoir.com" className="link">Noir Wallet</a>
             <a href="https://near-intents.org" className="link">NEAR Intents</a>
-            <a href="https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon" className="link">BNB Privacy Hackathon</a>
           </nav>
-          <p className="text-faint">Independent work, not an official Noir release.</p>
+          <div className="signature">
+            <p>
+              Built by <a href="https://github.com/0xpierre-dev" className="link text-ink">0xPierre</a> for the{" "}
+              <a href="https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon" className="link whitespace-nowrap">
+                <Bnb className="mr-1.5 inline-block size-4 align-[-0.2em]" />
+                BNB Privacy Hackathon
+              </a>
+            </p>
+            <p>Independent work, not an official Noir release.</p>
+          </div>
         </footer>
       </section>
     </main>

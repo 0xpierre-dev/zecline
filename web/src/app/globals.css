@@ -531,6 +531,18 @@ body {
     animation: refund 1.4s linear infinite;
   }
 
+  /* Who made it, under a line that fades like the horizon above. */
+  .signature {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem 2.25rem;
+    width: 100%;
+    max-width: 52rem;
+    padding-top: 1.6rem;
+    background: linear-gradient(90deg, transparent, rgb(240 179 64 / 0.45), transparent) top / 100% 1px no-repeat;
+  }
+
   .more summary {
     list-style: none;
     transition: color 200ms;
