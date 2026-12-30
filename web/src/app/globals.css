@@ -523,6 +523,10 @@ body {
     line-height: 1.5;
     color: var(--color-muted);
   }
+  /* A price that just moved. */
+  .tick {
+    animation: tick 1.2s ease-out;
+  }
   .fan path {
     fill: none;
     stroke: var(--color-amber);
@@ -730,6 +734,11 @@ body {
 @keyframes refund {
   to {
     stroke-dashoffset: 7.1;
+  }
+}
+@keyframes tick {
+  from {
+    color: var(--color-amber);
   }
 }
 @keyframes fan {

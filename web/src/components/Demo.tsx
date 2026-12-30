@@ -2,6 +2,7 @@
 
 import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
 import { Bnb, Check, Eye, GiftCard, Near, Shield, Usdc, Usdt, Zec } from "./Coins";
+import { Live, Rate } from "./Live";
 import { Reel } from "./Reel";
 
 type Source = "instant" | "shielded" | "transparent";
@@ -29,8 +30,8 @@ const TIMELINE: Record<Source, readonly { phase: Phase; ms: number; s: number }[
 export const TOKENS = [
   { name: "USDT", amount: "22.28 USDT", Coin: Usdt },
   { name: "USDC", amount: "22.28 USDC", Coin: Usdc },
-  { name: "BNB", amount: "0.048 BNB", Coin: Bnb },
-] as const;
+  { name: "BNB", amount: <><Live of="bnb" /> BNB</>, Coin: Bnb },
+];
 
 const SOURCES = [
   { id: "instant", name: "Instant", detail: "NEAR Confidential", time: "36 s", Icon: Near },
@@ -43,16 +44,17 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60)
 function Route({ token, running, done, progress, dim }: { token: number; running: boolean; done: boolean; progress: number; dim: boolean }) {
   return (
     <div className="flex items-start">
-      <p className="w-24 shrink-0 text-center">
+      <p className="w-[6.75rem] shrink-0 text-center">
         <Zec className="mx-auto size-16" />
-        <b className={`mt-3 block text-[17px] font-medium whitespace-nowrap tabular-nums transition-opacity duration-200 ${dim ? "opacity-30" : ""}`}>0.0243 ZEC</b>
+        <b className={`mt-3 block text-[17px] font-medium whitespace-nowrap tabular-nums transition-opacity duration-200 ${dim ? "opacity-30" : ""}`}><Live of="zec" /> ZEC</b>
+        <span className="mt-0.5 block h-4 text-[11.5px] leading-4 whitespace-nowrap text-faint"><Rate /></span>
       </p>
       <div className="relative mt-[31px] h-0.5 flex-1">
         <span className={`dashes absolute inset-0 ${running ? "dashes-moving opacity-35" : done ? "opacity-0" : "opacity-60"}`} />
         {(running || done) && <span className="route-fill absolute inset-y-0 left-0 rounded-full" style={{ width: `${progress * 100}%` }} data-done={done} />}
         {running && [0, 1, 2].map((n) => <span key={n} className="mote" style={{ "--n": n } as CSSProperties} />)}
       </div>
-      <p className="w-24 shrink-0 text-center">
+      <p className="w-[6.75rem] shrink-0 text-center">
         <span className="relative mx-auto block size-16">
           {done && <span className="burst" />}
           <Reel index={token} items={TOKENS.map(({ name, Coin }) => <Coin key={name} className="block size-16" />)} />
@@ -155,7 +157,7 @@ export function Demo({ token, onProgress }: { token: number; onProgress: (progre
         aria-label="Wallet window, demonstration"
         onPointerMove={tilt}
         onPointerLeave={level}
-        className="window window-in relative flex h-[28.5rem] flex-col rounded-[26px] p-4 min-[360px]:p-5"
+        className="window window-in relative flex h-[29.25rem] flex-col [@media(max-height:700px)]:h-[28.25rem] rounded-[26px] p-4 min-[360px]:p-5"
         data-done={done}
       >
         <header className="flex items-center justify-between">
@@ -165,7 +167,7 @@ export function Demo({ token, onProgress }: { token: number; onProgress: (progre
           <span className="rounded-full border border-line px-2.5 py-1 text-[11px] text-faint">Demo</span>
         </header>
 
-        <div className="mt-6">
+        <div className="mt-6 [@media(max-height:700px)]:mt-4">
           <Route token={token} running={running} done={done} progress={time / total} dim={quoting} />
         </div>
 
@@ -192,7 +194,7 @@ export function Demo({ token, onProgress }: { token: number; onProgress: (progre
             </ol>
           </div>
         ) : (
-          <div key="review" role="radiogroup" aria-label="Pay from" className="mt-6 grid gap-1.5">
+          <div key="review" role="radiogroup" aria-label="Pay from" className="mt-6 grid gap-1.5 [@media(max-height:700px)]:mt-4">
             {SOURCES.map(({ id, name, detail, time: takes, Icon }) => {
               const selected = source === id;
               return (
@@ -231,15 +233,15 @@ export function Demo({ token, onProgress }: { token: number; onProgress: (progre
       <div className="absolute inset-x-0 top-full flex flex-col items-center" aria-live="polite">
         <span className="drop" data-state={done ? "done" : running ? "running" : "idle"} />
         <div className="site flex w-full items-center gap-3 rounded-2xl border border-line bg-coal/90 p-3 text-[14px]" data-done={done}>
-          <GiftCard className="h-9 shrink-0" />
-          <span className="flex-1">€20 gift card</span>
+          <GiftCard className="h-9 shrink-0 max-[359px]:h-7" />
+          <span className="flex-1 whitespace-nowrap">€20 gift card</span>
           {done ? (
             <span key="paid" className="pop flex items-center gap-1.5 rounded-full bg-mint/15 px-3 py-1.5 text-[13px] text-mint">
               <Check className="size-3" /> Paid
             </span>
           ) : (
             <span className="flex items-center gap-1 pr-2 text-[13px] text-muted">
-              <Reel index={token} items={TOKENS.map(({ amount }) => amount)} className="justify-items-end leading-[1.5]!" /> due
+              <Reel index={token} items={TOKENS.map(({ amount }) => amount)} className="justify-items-end leading-[1.5]!" /> <span className="max-[359px]:hidden">due</span>
             </span>
           )}
         </div>

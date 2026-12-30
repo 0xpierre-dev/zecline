@@ -4,6 +4,7 @@ import { Film } from "@/components/Film";
 import { GoodToKnow } from "@/components/GoodToKnow";
 import { Hero } from "@/components/Hero";
 import { Horizon } from "@/components/Horizon";
+import { Live } from "@/components/Live";
 import { Race } from "@/components/Race";
 import { CODE_URL, RUNS } from "@/config";
 
@@ -53,7 +54,7 @@ export default function Home() {
               <Usdt className="size-14 shrink-0" />
             </div>
             <div className="mt-4 flex justify-between gap-4 text-[15px] sm:text-[17px]">
-              <span>0.0243 ZEC</span>
+              <span><Live of="zec" /> ZEC</span>
               <span>22.28 USDT</span>
             </div>
           </Step>

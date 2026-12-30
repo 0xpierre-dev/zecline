@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { CODE_URL } from "@/config";
 import { Arbitrum, Base, Bnb, Check, Ethereum, Polygon, Usdc, Usdt, Zec } from "./Coins";
+import { Live } from "./Live";
 
 const NETWORKS = [
   ["BNB Chain", Bnb],
@@ -13,7 +14,7 @@ const NETWORKS = [
 const AMOUNTS = [
   ["USDT", "22.28", Usdt],
   ["USDC", "22.28", Usdc],
-  ["BNB", "0.048", Bnb],
+  ["BNB", <Live key="bnb" of="bnb" />, Bnb],
 ] as const;
 
 const QUESTIONS: readonly (readonly [string, ReactNode])[] = [
