@@ -2,8 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { CODE_URL, VIDEO_URL } from "@/config";
-import { GitHub, Zec } from "./Coins";
+import { CODE_URL, PROJECT_URL, VIDEO_URL } from "@/config";
+import { GitHub, Trophy, Zec } from "./Coins";
 import { Demo, TOKENS } from "./Demo";
 import { Reel } from "./Reel";
 
@@ -27,15 +27,19 @@ export function Hero() {
       <Scene progress={progress} anchor={anchor} />
       <header className="relative flex items-center justify-between px-6 py-6 short:py-4 sm:px-10">
         <span className="font-display text-[27px] leading-none">zecline</span>
-        <nav className="flex items-center gap-7 text-[14px] text-muted">
-          <a href="#how" className="link max-[359px]:hidden">How it works</a>
+        <nav className="flex items-center gap-7 text-[14px] text-muted max-sm:gap-5">
+          <a href="#how" className="link max-sm:hidden">How it works</a>
           <a href="#speed" className="link max-sm:hidden">Speed</a>
           {CODE_URL && (
             <a href={CODE_URL} target="_blank" rel="noreferrer" className="flex items-center gap-2 font-medium text-ink transition hover:text-amber">
-              <GitHub className="size-5" />
+              <GitHub className="size-5 max-[359px]:hidden" />
               Source code
             </a>
           )}
+          <a href={PROJECT_URL} target="_blank" rel="noreferrer" className="flex items-center gap-2 font-medium text-ink transition hover:text-amber">
+            <Trophy className="size-5 max-[359px]:hidden" />
+            <span>Hackathon<span className="max-sm:hidden"> project</span></span>
+          </a>
         </nav>
       </header>
 
