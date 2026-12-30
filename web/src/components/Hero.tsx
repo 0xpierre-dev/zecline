@@ -30,7 +30,7 @@ export function Hero() {
         <nav className="flex items-center gap-7 text-[14px] text-muted">
           <a href="#how" className="link">How it works</a>
           <a href="#speed" className="link max-sm:hidden">Speed</a>
-          {CODE_URL && <a href={CODE_URL} className="link">Code</a>}
+          {CODE_URL && <a href={CODE_URL} target="_blank" rel="noreferrer" className="link">Code</a>}
         </nav>
       </header>
 

@@ -105,7 +105,7 @@ export default function Home() {
                 <div className="mt-7 flex items-baseline justify-between gap-4 border-t border-white/[0.06] pt-4 text-[14px] whitespace-nowrap">
                   <span className="tabular-nums">{run.took}</span>
                   {run.bscTx ? (
-                    <a className="link text-muted" href={`https://bscscan.com/tx/${run.bscTx}`}>
+                    <a className="link text-muted" href={`https://bscscan.com/tx/${run.bscTx}`} target="_blank" rel="noreferrer">
                       BscScan
                     </a>
                   ) : (
@@ -132,15 +132,24 @@ export default function Home() {
         </div>
         <footer className="relative mx-auto flex max-w-6xl flex-col items-center gap-6 px-6 pt-[23rem] pb-9 text-[13.5px] text-center text-muted sm:px-10">
           <a href="#top" className="font-display text-[34px] leading-none text-ink">zecline</a>
-          <nav aria-label="Links" className="flex flex-wrap justify-center gap-x-7 gap-y-3">
-            {CODE_URL && <a href={CODE_URL} className="link">Code</a>}
-            <a href="https://zknoir.com" className="link">Noir Wallet</a>
-            <a href="https://near-intents.org" className="link">NEAR Intents</a>
-          </nav>
+          <p className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-3 text-[15px] max-[359px]:text-[13px]">
+            <span className="max-[479px]:w-full">Powered by</span>
+            <a href="https://zknoir.com" target="_blank" rel="noreferrer" className="flex items-center gap-2 font-medium text-ink transition hover:text-amber">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/noir.png" alt="" width={26} height={25} className="brightness-135" />
+              Noir Wallet
+            </a>
+            and
+            <a href="https://near-intents.org" target="_blank" rel="noreferrer" className="flex items-center gap-2 font-medium text-ink transition hover:text-amber">
+              <Near className="size-[22px]" />
+              NEAR Intents
+            </a>
+          </p>
+          {CODE_URL && <a href={CODE_URL} target="_blank" rel="noreferrer" className="link">Code</a>}
           <div className="signature">
             <p>
-              Built by <a href="https://x.com/0xPierre_com" className="link text-ink">0xPierre</a> for the{" "}
-              <a href="https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon" className="link whitespace-nowrap">
+              Built by <a href="https://x.com/0xPierre_com" target="_blank" rel="noreferrer" className="link text-ink">0xPierre</a> for the{" "}
+              <a href="https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon" target="_blank" rel="noreferrer" className="link whitespace-nowrap">
                 <Bnb className="mr-1.5 inline-block size-4 align-[-0.2em]" />
                 BNB Privacy Hackathon
               </a>

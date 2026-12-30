@@ -21,7 +21,7 @@ const QUESTIONS: readonly (readonly [string, ReactNode])[] = [
     "How do I try it?",
     CODE_URL ? (
       <>
-        It is a test build of Noir Wallet. <a href={CODE_URL} className="link text-ink">Get it on GitHub</a>.
+        It is a test build of Noir Wallet. <a href={CODE_URL} target="_blank" rel="noreferrer" className="link text-ink">Get it on GitHub</a>.
       </>
     ) : (
       "It is a test build of Noir Wallet, with a small demo shop."
