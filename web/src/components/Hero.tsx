@@ -12,9 +12,8 @@ export function Hero() {
   const anchor = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden">
+    <div className="relative flex min-h-dvh flex-col">
       <Scene progress={progress} anchor={anchor} />
-      <span aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-night to-transparent" />
       <header className="relative flex items-center justify-between px-6 py-6 short:py-4 sm:px-10">
         <span className="font-display text-[27px] leading-none">zecline</span>
         <nav className="flex items-center gap-7 text-[14px] text-muted">
@@ -24,25 +23,35 @@ export function Hero() {
         </nav>
       </header>
 
-      <div className="relative mx-auto my-auto grid w-full max-w-6xl grid-cols-1 items-center gap-24 px-6 pt-4 pb-12 short:gap-14 short:pt-0 sm:px-10 lg:grid-cols-[1.15fr_minmax(0,23.5rem)] lg:gap-12 lg:py-6">
+      <div className="relative mx-auto my-auto grid w-full max-w-6xl grid-cols-1 items-center gap-24 px-6 pt-4 pb-12 short:gap-14 short:pt-0 sm:px-10 lg:grid-cols-[1.15fr_minmax(0,23rem)] lg:gap-12 lg:py-6">
         <div className="max-w-xl">
           <h1 className="font-display text-[clamp(3rem,6.6vw,5.6rem)] leading-[0.98] tracking-[-0.015em] short:text-[2.7rem]">
-            <span className="line-up">They ask for USDT.</span>
+            <span className="line-up">
+              They ask for <span className="sr-only">USDT.</span>
+              <span aria-hidden className="roll">
+                <span>USDT.</span>
+                <span>USDC.</span>
+                <span>BNB.</span>
+              </span>
+            </span>
             <span className="line-up [--delay:140ms]">
               You pay in <span className="text-amber">ZEC</span>.
             </span>
           </h1>
-          {VIDEO_URL && (
-            <a href={VIDEO_URL} className="fade-in mt-7 inline-flex h-12 items-center rounded-xl bg-amber px-6 text-[15px] font-medium text-night transition hover:brightness-110">
-              Watch a real payment
-            </a>
-          )}
-          <p className="fade-in mt-7 max-w-md text-[17px] leading-relaxed text-muted short:mt-4 short:text-[15px]">
-            Use your Zcash on sites that only take BNB or USDT, straight from Noir Wallet. The site gets the exact amount it asked for and never has to support ZEC.
-          </p>
+          <div className="fade-in mt-7 max-w-md short:mt-4">
+            <p className="text-[18px] leading-relaxed text-muted short:text-[15px]">Straight from Noir Wallet. The shop changes nothing.</p>
+            {VIDEO_URL && (
+              <a href={VIDEO_URL} className="btn-shine mt-7 inline-flex h-12 items-center gap-2.5 rounded-xl bg-amber px-6 text-[15px] font-medium text-night transition hover:brightness-110">
+                <svg viewBox="0 0 12 12" className="size-3" aria-hidden>
+                  <path d="M2.500 1.200v9.600L10.500 6z" fill="currentColor" />
+                </svg>
+                Watch a real payment
+              </a>
+            )}
+          </div>
         </div>
 
-        <div ref={anchor} className="relative mx-auto mb-[7.5rem] w-full max-w-[23.5rem]">
+        <div ref={anchor} className="relative mx-auto mb-[6.5rem] w-full max-w-[23rem]">
           <span aria-hidden className="port" data-live={progress > 0} />
           <Demo onProgress={setProgress} />
         </div>

@@ -1,27 +1,17 @@
 import type { ReactNode } from "react";
-import { Check, Usdt, Zec } from "@/components/Coins";
+import { Check, Near, Usdt, Zec } from "@/components/Coins";
 import { Hero } from "@/components/Hero";
+import { Horizon } from "@/components/Horizon";
 import { Race } from "@/components/Race";
 import { RUNS } from "@/config";
 
-const CASES = [
-  ["You close the page halfway", "The wallet keeps following the payment. When you come back, it asks whether to use it, so you do not pay twice."],
-  ["The exchange fails", "The site is not charged and the ZEC is refunded to your wallet. The Activity tab shows where the refund is."],
-  ["The site uses a contract", "The wallet first adds the BNB you are missing to your account, then shows you the site’s transaction to review."],
-  ["The page changes before you pay", "The wallet reads it again right before sending. If the address or the amount moved, nothing leaves."],
+const DETAILS = [
+  ["Where does it work?", "On any page that shows an address and an amount in USDT, USDC or the network’s own coin, on BNB Chain, Ethereum, Base, Arbitrum or Polygon. Our real payments were made on BNB Chain; the others were only tested with quotes. If a page only shows a QR code, paste its address."],
+  ["What if something goes wrong?", "If the exchange fails, the ZEC is refunded to your wallet. If you close the page, the payment is still followed, and the wallet stops you from paying twice. If the address or the amount changes before you pay, nothing is sent."],
+  ["What is private?", "The shop is paid by the exchange service, so it does not see your wallet. The payment it receives is public on BNB Chain, and NEAR sees the swap. Shielded payments are listed in the NEAR explorer with a refund address, a new one each time."],
+  ["What can it not do yet?", "Ledger and Keystone are not supported. Purchases through a contract only work when priced in the network’s own coin. A site that checks who sent the money may not recognise it."],
+  ["Can I trust it?", "It is experimental and has not been audited. Use small amounts."],
 ] as const;
-
-const LIMITS = [
-  "The money reaches the site from the exchange service, not from your address. A site that checks the sender may not recognise it.",
-  "A site that stops waiting after a minute may give up before a shielded payment lands.",
-  "Contract purchases priced in USDT or USDC are not covered yet.",
-  "Software wallets only. No Ledger, no Keystone.",
-  "The payment on BNB Chain is public, and the exchange service sees the amount and the recipient.",
-  "NEAR Intents also publishes shielded payments with their refund address, so the wallet uses a new one each time.",
-  "A page that only shows a QR code needs its address pasted by hand.",
-  "Our real payments were made on BNB Chain. The other networks have only been tested with quotes.",
-  "It has not been audited. Use small amounts.",
-];
 
 function Step({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
@@ -42,22 +32,22 @@ export default function Home() {
       <Hero />
 
       <section id="video" className="mx-auto max-w-5xl scroll-mt-10 px-6 pt-24 sm:px-10 lg:pt-32">
-        <h2 className="title reveal">Bitrefill doesn’t take ZEC</h2>
-        <p className="reveal mt-5 max-w-lg text-[17px] leading-relaxed text-muted">We bought a gift card there with ZEC anyway. It works the same on any page that shows an address and an amount, on BNB Chain, Ethereum, Base, Arbitrum or Polygon.</p>
-        <video className="reveal mt-10 w-full rounded-2xl border border-line" src="/pay-with-zec.mp4" poster="/pay-with-zec.jpg" controls muted playsInline preload="none" />
+        <h2 className="title reveal">Bitrefill doesn’t take ZEC.</h2>
+        <p className="reveal mt-5 max-w-lg text-[17px] leading-relaxed text-muted">We bought a gift card there with ZEC anyway.</p>
+        <video className="video mt-12 w-full rounded-2xl" src="/pay-with-zec.mp4" poster="/pay-with-zec.jpg" controls muted playsInline preload="none" />
       </section>
 
       <section id="how" className="mx-auto max-w-5xl scroll-mt-6 px-6 pt-24 pb-28 sm:px-10 lg:pt-36">
         <h2 className="title reveal max-w-2xl">The site does nothing new. Your wallet does.</h2>
         <ol className="thread relative mt-20 space-y-24 lg:space-y-32">
           <span aria-hidden className="thread-line" />
-          <Step title="The site asks as usual" text="It asks your wallet to pay, or just shows an address and an amount. Either works, and it has nothing to install or change.">
+          <Step title="The site asks as usual" text="It asks your wallet, or just shows an address and an amount.">
             <p className="text-muted">corner-coffee.example</p>
             <p className="mt-3 text-[17px]">House blend, 250 g</p>
             <div className="mt-4 flex h-12 items-center justify-center rounded-xl bg-ink text-[15px] font-medium text-night">Pay 2 USDT</div>
             <p className="mt-3 text-center text-[13px] text-faint">Your account on BNB Chain: 0 USDT</p>
           </Step>
-          <Step title="Your wallet offers your ZEC" text="It picks up the site’s request, or reads the address and amount from the page. You check them, see the most it can cost in ZEC, and approve once.">
+          <Step title="Your wallet offers your ZEC" text="It reads the request or the page. You check, then approve once.">
             <div className="flex items-center gap-4">
               <Zec className="size-14 shrink-0" />
               <span className="dashes dashes-moving h-0.5 flex-1" />
@@ -68,11 +58,14 @@ export default function Home() {
               <span>2 USDT</span>
             </div>
           </Step>
-          <Step title="The site gets the exact amount" text="The ZEC is exchanged through NEAR Intents and delivered straight to the site, with a normal transaction hash.">
+          <Step title="The site gets the exact amount" text="Your ZEC is exchanged on the way and delivered straight to the site.">
             <div className="flex items-center justify-between">
               <span>
                 <span className="block text-muted">Received by the site</span>
                 <span className="mt-1 block font-display text-[34px] leading-none">2.00 USDT</span>
+                <span className="mt-4 flex items-center gap-2 text-[13px] text-muted">
+                  <Near className="size-5" /> through NEAR Intents
+                </span>
               </span>
               <span className="grid size-12 place-items-center rounded-full bg-mint/15 text-mint">
                 <Check className="size-6" />
@@ -84,8 +77,8 @@ export default function Home() {
 
       <section id="speed" className="border-t border-line/60 bg-coal/60">
         <div className="mx-auto max-w-5xl px-6 py-24 sm:px-10 lg:py-32">
-          <h2 className="title reveal">Same payment, three speeds</h2>
-          <p className="reveal mt-5 max-w-lg text-[17px] leading-relaxed text-muted">You choose which ZEC to spend. The fastest one that can cover the payment is picked for you.</p>
+          <h2 className="title reveal">Three ways to pay</h2>
+          <p className="reveal mt-5 max-w-lg text-[17px] leading-relaxed text-muted">You choose which ZEC to spend.</p>
           <Race />
         </div>
       </section>
@@ -108,40 +101,30 @@ export default function Home() {
         </section>
       )}
 
-      <section className="mx-auto max-w-5xl px-6 py-24 sm:px-10 lg:py-32">
-        <h2 className="title reveal max-w-xl">When a payment does not go to plan</h2>
-        <dl className="mt-14 grid gap-4 md:grid-cols-2">
-          {CASES.map(([title, text]) => (
-            <div key={title} className="reveal panel p-6 transition-colors hover:border-faint">
-              <dt className="text-[19px]">{title}</dt>
-              <dd className="mt-2 text-[15px] leading-relaxed text-muted">{text}</dd>
-            </div>
+      <section className="mx-auto grid max-w-5xl gap-10 px-6 pt-24 pb-10 sm:px-10 lg:grid-cols-[1fr_1.6fr] lg:pt-32">
+        <h2 className="title reveal">Good to know</h2>
+        <div className="reveal">
+          {DETAILS.map(([question, answer]) => (
+            <details key={question} className="more group border-t border-line first:border-0" name="details">
+              <summary className="flex cursor-pointer items-center justify-between gap-6 py-5 text-[18px]">
+                {question}
+                <span aria-hidden className="plus" />
+              </summary>
+              <p className="max-w-xl pb-6 text-[15.5px] leading-relaxed text-muted">{answer}</p>
+            </details>
           ))}
-        </dl>
-      </section>
-
-      <section className="border-t border-line/60">
-        <div className="mx-auto grid max-w-5xl gap-10 px-6 py-24 sm:px-10 lg:grid-cols-[1fr_1.5fr] lg:py-32">
-          <h2 className="title reveal">What it cannot do yet</h2>
-          <ul className="text-[16px] leading-relaxed text-muted">
-            {LIMITS.map((limit) => (
-              <li key={limit} className="border-t border-line py-4 first:border-0 first:pt-0">{limit}</li>
-            ))}
-          </ul>
         </div>
       </section>
 
-      <section className="relative overflow-hidden pt-24 text-center lg:pt-32">
-        <span aria-hidden className="horizon" />
+      <section className="relative overflow-hidden pt-28 text-center lg:pt-36">
+        <Horizon />
         <div className="relative px-6">
-          <h2 className="title reveal mx-auto max-w-2xl">Spend ZEC where nobody takes it yet.</h2>
-          <a href="#top" className="btn btn-main mt-9 inline-flex items-center px-7">
-            Try the demo again
+          <h2 className="reveal mx-auto max-w-3xl font-display text-[clamp(2.8rem,6vw,5rem)] leading-[1] tracking-[-0.015em] text-balance">Spend ZEC where nobody takes it.</h2>
+          <a href="#top" className="btn-shine mt-10 inline-flex h-12 items-center rounded-xl bg-amber px-7 text-[15px] font-medium text-night transition hover:brightness-110">
+            Try the demo
           </a>
         </div>
-        <footer className="relative px-6 pt-56 pb-8 text-[13px] text-muted">
-          Independent work built on the open source code of Noir Wallet. Not an official Noir Wallet release.
-        </footer>
+        <footer className="relative px-6 pt-[22rem] pb-8 text-[13px] text-muted">Built on Noir Wallet’s open source code. Not an official release.</footer>
       </section>
     </main>
   );

@@ -17,6 +17,7 @@
 @custom-variant short (@media (max-height: 760px) and (max-width: 1023px));
 
 html {
+  interpolate-size: allow-keywords;
   background: var(--color-night);
   color-scheme: dark;
   scroll-behavior: smooth;
@@ -238,20 +239,144 @@ body {
     box-shadow: 0 0 18px rgb(111 224 176 / 0.6);
   }
 
-  /* The lit edge of the globe again, at the end of the page. */
+  /* The globe goes on under its section and dissolves. */
+  .scene {
+    -webkit-mask-image: linear-gradient(#000 52%, rgb(0 0 0 / 0.86) 62%, rgb(0 0 0 / 0.58) 72%, rgb(0 0 0 / 0.28) 83%, rgb(0 0 0 / 0.08) 93%, transparent);
+    mask-image: linear-gradient(#000 52%, rgb(0 0 0 / 0.86) 62%, rgb(0 0 0 / 0.58) 72%, rgb(0 0 0 / 0.28) 83%, rgb(0 0 0 / 0.08) 93%, transparent);
+  }
+
+  /* The word that changes in the headline. */
+  .roll {
+    display: inline-grid;
+    line-height: 1;
+    clip-path: inset(0 -0.1em);
+  }
+  .roll > span {
+    grid-area: 1 / 1;
+    animation: roll 9s cubic-bezier(0.6, 0, 0.2, 1) infinite both;
+  }
+  .roll > span:nth-child(2) {
+    animation-delay: 3s;
+  }
+  .roll > span:nth-child(3) {
+    animation-delay: 6s;
+  }
+  .roll > span:nth-child(1) {
+    animation-name: roll-first;
+  }
+
+  .btn-shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.5) 50%, transparent 65%);
+    transform: translateX(-110%);
+    animation: shine 6s 2.5s ease-in-out infinite;
+  }
+
+  .video {
+    border: 1px solid var(--color-line);
+    box-shadow: 0 50px 120px -50px rgb(240 179 64 / 0.4);
+  }
+
+  /* The edge of the globe at the end of the page, lit in the middle. */
   .horizon {
     position: absolute;
-    left: 50%;
+    inset-inline: 0;
     bottom: 0;
-    width: max(150vw, 60rem);
-    height: 46rem;
+    height: 34rem;
+    --edge: 36%;
+    --size: max(190%, 1640px);
+    -webkit-mask-image: linear-gradient(#000 70%, transparent);
+    mask-image: linear-gradient(#000 70%, transparent);
+  }
+  .horizon-ground,
+  .horizon-rim,
+  .horizon-air {
+    position: absolute;
+    top: var(--edge);
+    left: 50%;
+    width: var(--size);
+    aspect-ratio: 1;
+    margin-left: calc(var(--size) / -2);
     border-radius: 50%;
-    transform: translate(-50%, 78%);
-    background: radial-gradient(closest-side, #1c1609 60%, #171309 90%, #2b200c);
+  }
+  .horizon-ground {
+    background: radial-gradient(40% 15% at 50% 0%, #241a09, #120f0a 60%, var(--color-night));
+  }
+  .horizon-rim {
     box-shadow:
-      0 -1px 0 0 rgb(255 214 130 / 0.8),
-      0 -6px 26px 0 rgb(240 179 64 / 0.55),
-      0 -30px 120px 10px rgb(240 179 64 / 0.22);
+      inset 0 1.5px 0 #ffe9bd,
+      inset 0 4px 14px rgb(240 179 64 / 0.7),
+      inset 0 22px 70px rgb(240 179 64 / 0.16);
+    -webkit-mask-image: radial-gradient(25% 11% at 50% 0%, #000 12%, rgb(0 0 0 / 0.42) 55%, transparent);
+    mask-image: radial-gradient(25% 11% at 50% 0%, #000 12%, rgb(0 0 0 / 0.42) 55%, transparent);
+  }
+  /* The air follows the curve of the ground and thins out above it. */
+  .horizon-air {
+    --air: 230px;
+    top: calc(var(--edge) - var(--air));
+    width: calc(var(--size) + 2 * var(--air));
+    margin-left: calc(var(--size) / -2 - var(--air));
+    background: radial-gradient(
+      closest-side,
+      transparent calc(100% - var(--air) - 1px),
+      rgb(255 208 120 / 0.62) calc(100% - var(--air)),
+      rgb(240 179 64 / 0.34) calc(100% - var(--air) * 0.93),
+      rgb(240 179 64 / 0.16) calc(100% - var(--air) * 0.76),
+      rgb(240 179 64 / 0.05) calc(100% - var(--air) * 0.42),
+      transparent
+    );
+    -webkit-mask-image: radial-gradient(23% 15% at 50% var(--air), #000, rgb(0 0 0 / 0.5) 45%, transparent);
+    mask-image: radial-gradient(23% 15% at 50% var(--air), #000, rgb(0 0 0 / 0.5) 45%, transparent);
+    animation: breathe 7s ease-in-out infinite;
+  }
+
+  .more summary {
+    list-style: none;
+    transition: color 200ms;
+  }
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+  .more summary:hover {
+    color: var(--color-amber);
+  }
+  .more::details-content {
+    height: 0;
+    overflow: hidden;
+    transition:
+      height 350ms ease,
+      content-visibility 350ms allow-discrete;
+  }
+  .more[open]::details-content {
+    height: auto;
+  }
+  .plus {
+    position: relative;
+    flex: none;
+    width: 13px;
+    height: 13px;
+    color: var(--color-amber);
+    transition: rotate 300ms;
+  }
+  .plus::before,
+  .plus::after {
+    content: "";
+    position: absolute;
+    inset: 6px 0 auto;
+    height: 1.5px;
+    background: currentColor;
+  }
+  .plus::after {
+    rotate: 90deg;
+  }
+  .more[open] .plus {
+    rotate: 45deg;
   }
 
   .lane {
@@ -286,7 +411,17 @@ body {
     .horizon {
       animation: horizon both ease-out;
       animation-timeline: view();
-      animation-range: entry 0% entry 100%;
+      animation-range: entry 0% entry 90%;
+    }
+    .video {
+      animation: arrive both ease-out;
+      animation-timeline: view();
+      animation-range: entry 0% entry 95%;
+    }
+    .scene {
+      animation: sink both linear;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
     }
     .thread {
       view-timeline: --thread block;
@@ -378,8 +513,64 @@ body {
 }
 @keyframes horizon {
   from {
-    transform: translate(-50%, 100%);
+    transform: translateY(35%);
     opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    transform: translateY(70px) scale(0.93);
+    opacity: 0.2;
+  }
+}
+@keyframes sink {
+  to {
+    transform: translateY(14vh);
+    opacity: 0.55;
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.7;
+  }
+}
+@keyframes shine {
+  0%,
+  70% {
+    transform: translateX(-110%);
+  }
+  90%,
+  100% {
+    transform: translateX(110%);
+  }
+}
+@keyframes roll {
+  0% {
+    transform: translateY(105%);
+  }
+  6%,
+  33% {
+    transform: none;
+  }
+  39%,
+  100% {
+    transform: translateY(-105%);
+  }
+}
+@keyframes roll-first {
+  0%,
+  33% {
+    transform: none;
+  }
+  39%,
+  93% {
+    transform: translateY(-105%);
+  }
+  93.01% {
+    transform: translateY(105%);
+  }
+  100% {
+    transform: none;
   }
 }
 @keyframes draw {

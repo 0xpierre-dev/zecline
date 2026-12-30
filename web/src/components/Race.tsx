@@ -1,41 +1,14 @@
 "use client";
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { Bolt, Eye, Shield } from "./Coins";
+import { Eye, Near, Shield } from "./Coins";
 
 // The track is four minutes long. `from` and `to` are the usual arrival times, in seconds.
 const LENGTH = 240;
 const LANES = [
-  {
-    name: "Instant",
-    Icon: Bolt,
-    from: 33,
-    to: 33,
-    time: "Under a minute",
-    basis: "33 seconds in our first payment",
-    what: "ZEC you already hold in NEAR Confidential, one of the private balances in Noir Wallet.",
-    seen: "No Zcash transaction when you pay.",
-  },
-  {
-    name: "Shielded",
-    Icon: Shield,
-    from: 120,
-    to: 240,
-    time: "2 to 4 minutes",
-    basis: "Mostly waiting for a Zcash block",
-    what: "Your shielded Zcash balance.",
-    seen: "Your Zcash address stays hidden. The amount that leaves the pool is visible.",
-  },
-  {
-    name: "Transparent",
-    Icon: Eye,
-    from: 120,
-    to: 240,
-    time: "2 to 4 minutes",
-    basis: "Mostly waiting for a Zcash block",
-    what: "Your transparent Zcash address.",
-    seen: "Your address and the amount are public.",
-  },
+  { name: "Instant", Icon: Near, from: 33, to: 33, time: "33 seconds", what: "From a private balance on NEAR", seen: "Not listed in the NEAR explorer. NEAR sees it." },
+  { name: "Shielded", Icon: Shield, from: 110, to: 180, time: "2 to 3 minutes", what: "From your shielded ZEC", seen: "Your usual address does not show. The amount does." },
+  { name: "Transparent", Icon: Eye, from: 110, to: 180, time: "2 to 3 minutes", what: "From your transparent ZEC", seen: "Your address and the amount are public." },
 ] as const;
 
 export function Race() {
@@ -66,11 +39,11 @@ export function Race() {
             ))}
           </div>
         </div>
-        {LANES.map(({ name, Icon, from, to, time, basis, what, seen }, lane) => (
+        {LANES.map(({ name, Icon, from, to, time, what, seen }, lane) => (
           <div key={name} className="grid gap-x-10 gap-y-4 border-t border-line py-7 lg:grid-cols-[17rem_1fr]">
             <div>
               <h3 className="flex items-center gap-2.5 text-[20px]">
-                <Icon className={`size-5 ${lane === 0 ? "text-amber" : "text-faint"}`} />
+                <Icon className={lane === 0 ? "size-7" : "m-1 size-5 text-faint"} />
                 {name}
               </h3>
               <p className="mt-2 text-[14px] leading-relaxed text-muted">{what}</p>
@@ -90,9 +63,8 @@ export function Race() {
                 )}
               </div>
               <p className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 text-[16px]">
-                {time} <span className="text-[13px] text-faint">{basis}</span>
+                {time} <span className="text-[13px] text-faint">{seen}</span>
               </p>
-              <p className="mt-1 text-[14px] text-muted">{seen}</p>
             </div>
           </div>
         ))}

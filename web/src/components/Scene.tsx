@@ -18,6 +18,8 @@ const SAMPLES = 110;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 // How far the globe rises above the form when the form stands in front of it: a share of the gap above the form.
 const LIFT = 0.75;
+// The picture goes on below its section, where it fades out: a share of the section's height.
+const BELOW = 0.32;
 
 /** Deterministic noise, so the picture is the same on every load. */
 function rng(seed: number) {
@@ -131,7 +133,8 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
 
   useEffect(() => {
     const el = mount.current;
-    if (!el) return;
+    const section = el?.parentElement;
+    if (!el || !section) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const small = window.matchMedia("(max-width: 1023px)").matches;
     const maxRatio = Math.min(window.devicePixelRatio, small ? 1.5 : 1.75);
@@ -614,19 +617,20 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
     }
 
     const resize = () => {
-      const box = el.getBoundingClientRect();
+      const box = section.getBoundingClientRect();
       const w = Math.max(box.width, 1);
       const h = Math.max(box.height, 1);
+      const drawn = Math.round(h * (1 + BELOW));
       renderer.setPixelRatio(ratio);
-      renderer.setSize(w, h, false);
+      renderer.setSize(w, drawn, false);
       composer.setPixelRatio(ratio);
-      composer.setSize(w, h);
-      bloom.resolution.set((w * ratio) / 2, (h * ratio) / 2);
-      viewport.value.set(w * ratio, h * ratio);
+      composer.setSize(w, drawn);
+      bloom.resolution.set((w * ratio) / 2, (drawn * ratio) / 2);
+      viewport.value.set(w * ratio, drawn * ratio);
       px.value = ratio;
       camera.aspect = w / h;
       camera.position.z = camera.aspect < 1 ? 10 / Math.max(camera.aspect, 0.5) : 10;
-      camera.updateProjectionMatrix();
+      camera.setViewOffset(w, h, 0, 0, w, drawn);
       dotsMaterial.uniforms.uScale.value = ratio * h * 0.03;
       starsMaterial.uniforms.uScale.value = ratio * h * 0.03;
 
@@ -671,7 +675,7 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
       weave(end, beside);
     };
     const observer = new ResizeObserver(resize);
-    observer.observe(el);
+    observer.observe(section);
     if (anchor.current) observer.observe(anchor.current);
     resize();
 
@@ -752,7 +756,8 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
     <div
       ref={mount}
       aria-hidden
-      className="pointer-events-none absolute inset-0 [&>canvas]:h-full [&>canvas]:w-full"
+      className="scene pointer-events-none absolute inset-x-0 top-0 [&>canvas]:h-full [&>canvas]:w-full"
+      style={{ height: `${(1 + BELOW) * 100}%` }}
     />
   );
 }

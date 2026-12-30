@@ -1,10 +1,10 @@
 "use client";
 
 import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
-import { Bolt, Check, Eye, Shield, Usdt, Zec } from "./Coins";
+import { Check, Cup, Eye, Near, Shield, Usdt, Zec } from "./Coins";
 
 type Source = "instant" | "shielded" | "transparent";
-type Phase = "review" | "sending" | "confirming" | "swapping" | "delivered" | "rejected";
+type Phase = "review" | "sending" | "confirming" | "swapping" | "delivered";
 
 // `ms` is how long a phase lasts here, `s` how long it stands for.
 const TIMELINE: Record<Source, readonly { phase: Phase; ms: number; s: number }[]> = {
@@ -25,43 +25,37 @@ const TIMELINE: Record<Source, readonly { phase: Phase; ms: number; s: number }[
 };
 
 const SOURCES = [
-  { id: "instant", name: "Instant", balance: "0.05", Icon: Bolt, note: "From your NEAR Confidential balance. No Zcash block to wait for." },
-  { id: "shielded", name: "Shielded", balance: "0.0421", Icon: Shield, note: "Arrives in a few minutes. Keep the site open. ZEC left over comes back to you." },
-  { id: "transparent", name: "Transparent", balance: "0.0125", Icon: Eye, note: "Transparent ZEC shows your address and this payment on the Zcash blockchain." },
+  { id: "instant", name: "Instant", detail: "with NEAR Intents", time: "33 s", Icon: Near },
+  { id: "shielded", name: "Shielded", detail: "2 to 3 min", time: null, Icon: Shield },
+  { id: "transparent", name: "Transparent", detail: "2 to 3 min", time: null, Icon: Eye },
 ] as const;
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
 
 function Route({ running, done, progress, dim }: { running: boolean; done: boolean; progress: number; dim: boolean }) {
   return (
-    <div className="rounded-2xl border border-line/80 bg-gradient-to-b from-[#221d12] to-[#14120e] px-4 pt-5 pb-4">
-      <div className="flex items-center gap-3">
-        <Zec className="size-12 shrink-0" />
-        <div className="relative h-0.5 flex-1">
-          <span className={`dashes absolute inset-0 ${running ? "dashes-moving opacity-35" : done ? "opacity-0" : "opacity-60"}`} />
-          {(running || done) && <span className="route-fill absolute inset-y-0 left-0 rounded-full" style={{ width: `${progress * 100}%` }} data-done={done} />}
-          {running && [0, 1, 2].map((n) => <span key={n} className="mote" style={{ "--n": n } as CSSProperties} />)}
-        </div>
-        <span className="relative shrink-0">
+    <div className="flex items-start">
+      <p className="w-24 shrink-0 text-center">
+        <Zec className="mx-auto size-16" />
+        <b className={`mt-3 block text-[17px] font-medium whitespace-nowrap tabular-nums transition-opacity duration-200 ${dim ? "opacity-30" : ""}`}>0.0025 ZEC</b>
+      </p>
+      <div className="relative mt-[31px] h-0.5 flex-1">
+        <span className={`dashes absolute inset-0 ${running ? "dashes-moving opacity-35" : done ? "opacity-0" : "opacity-60"}`} />
+        {(running || done) && <span className="route-fill absolute inset-y-0 left-0 rounded-full" style={{ width: `${progress * 100}%` }} data-done={done} />}
+        {running && [0, 1, 2].map((n) => <span key={n} className="mote" style={{ "--n": n } as CSSProperties} />)}
+      </div>
+      <p className="w-24 shrink-0 text-center">
+        <span className="relative mx-auto block size-16">
           {done && <span className="burst" />}
-          <Usdt className="size-12" />
+          <Usdt className="size-16" />
           {done && (
-            <span className="pop absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-mint text-night ring-[3px] ring-[#17150f]">
-              <Check className="size-3" />
+            <span className="pop absolute -right-0.5 -bottom-0.5 grid size-6 place-items-center rounded-full bg-mint text-night ring-4 ring-[#15130f]">
+              <Check className="size-3.5" />
             </span>
           )}
         </span>
-      </div>
-      <div className={`mt-4 flex justify-between gap-4 transition-opacity duration-200 ${dim ? "opacity-30" : ""}`}>
-        <p className="text-[12px] text-muted">
-          You pay at most
-          <b className="block text-[18px] font-medium text-ink tabular-nums">0.002515 ZEC</b>
-        </p>
-        <p className="text-right text-[12px] text-muted">
-          Site receives
-          <b className="block text-[18px] font-medium text-ink tabular-nums">2 USDT</b>
-        </p>
-      </div>
+        <b className="mt-3 block text-[17px] font-medium">2 USDT</b>
+      </p>
     </div>
   );
 }
@@ -151,136 +145,96 @@ export function Demo({ onProgress }: { onProgress: (progress: number) => void })
         aria-label="Wallet window, demonstration"
         onPointerMove={tilt}
         onPointerLeave={level}
-        className="window window-in relative flex h-[31.75rem] flex-col rounded-[22px] p-4"
+        className="window window-in relative flex h-[28rem] flex-col rounded-[26px] p-5"
         data-done={done}
       >
-        <header className="flex items-center gap-3 px-1">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#2b2417] pb-0.5 font-display text-[20px] text-amber" aria-hidden>
-            c
-          </span>
-          <span>
-            <h2 className="text-[17px] leading-5 font-medium" aria-live="polite">
-              {done ? "Payment delivered" : running ? "Payment on its way" : "Pay with ZEC"}
-            </h2>
-            <p className="text-[12px] text-muted">corner-coffee.example</p>
-          </span>
+        <header className="flex items-center justify-between">
+          <h2 className="text-[17px] font-medium" aria-live="polite">
+            {done ? "Payment delivered" : running ? "Payment on its way" : "Pay with ZEC"}
+          </h2>
+          <span className="rounded-full border border-line px-2.5 py-1 text-[11px] text-faint">Demo</span>
         </header>
 
-        <div className="mt-4">
+        <div className="mt-7">
           <Route running={running} done={done} progress={time / total} dim={quoting} />
         </div>
 
         {running || done ? (
-          <div key="progress" className="swap-in px-1">
-            <ol className="mt-5 space-y-3.5">
+          <div key="progress" className="swap-in mt-8">
+            <p className="text-center font-display text-[56px] leading-none tabular-nums">{clock(time)}</p>
+            <ol className="mt-6 flex justify-center gap-5">
               {timeline.map((step, index) => {
                 const state = index < reached ? "done" : index === reached ? "now" : "next";
-                const label = step.phase === "sending" ? (state === "done" ? "ZEC sent" : "Sending ZEC") : step.phase === "confirming" ? "Zcash confirms it" : "Site paid";
-                const detail =
-                  step.phase === "sending"
-                    ? "Your wallet is preparing the payment."
-                    : step.phase === "confirming"
-                      ? "Waiting for a Zcash block, one about every 75 seconds."
-                      : "Exchanging your ZEC for USDT.";
+                const label = step.phase === "sending" ? "Sent" : step.phase === "confirming" ? "Confirmed" : "Paid";
                 return (
-                  <li key={step.phase} className="flex gap-3">
+                  <li key={step.phase} className={`flex items-center gap-2 text-[13px] transition-colors ${state === "next" ? "text-faint" : ""}`}>
                     <span
-                      className={`mt-px grid size-5 shrink-0 place-items-center rounded-full ${
+                      className={`grid size-[18px] shrink-0 place-items-center rounded-full ${
                         state === "done" ? "pop bg-mint/15 text-mint" : state === "now" ? "spinner" : "border border-line"
                       }`}
                     >
-                      {state === "done" && <Check className="size-3" />}
+                      {state === "done" && <Check className="size-2.5" />}
                     </span>
-                    <span className="flex-1">
-                      <span className={`block text-[13.5px] transition-colors ${state === "next" ? "text-faint" : ""}`}>{label}</span>
-                      <span className={`detail text-[12px] text-muted ${state === "now" ? "detail-open" : ""}`}>
-                        <span>{detail}</span>
-                      </span>
-                    </span>
-                    <span className={`text-[12px] tabular-nums ${state === "done" ? "text-mint" : "text-muted"}`}>
-                      {state === "done" ? clock(step.s) : state === "now" ? "In progress" : ""}
-                    </span>
+                    {label}
                   </li>
                 );
               })}
             </ol>
-            <p className="mt-4 flex items-baseline justify-between border-t border-line/70 pt-3 text-[12px] text-muted">
-              {done ? "Paid in" : source === "instant" ? "Usually under a minute" : "Usually 2 to 4 minutes"}
-              <span className="font-display text-[26px] leading-none text-ink tabular-nums">{clock(time)}</span>
-            </p>
           </div>
         ) : (
-          <div key="review">
-            <div role="radiogroup" aria-label="Pay from" className="mt-3 grid grid-cols-2 gap-2">
-              {SOURCES.map(({ id, name, balance, Icon }) => {
-                const selected = source === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => choose(id)}
-                    className={`choice rounded-xl border px-3 py-2.5 text-left ${id === "instant" ? "col-span-2 flex items-center justify-between" : ""} ${
-                      selected ? "border-amber/80 bg-amber/10" : "border-line hover:border-faint hover:bg-white/[0.03]"
-                    }`}
-                  >
-                    <span>
-                      <span className="flex items-center gap-1.5 text-[14px]">
-                        <Icon className={`size-3.5 transition-colors ${selected ? "text-amber" : "text-faint"}`} />
-                        {name}
-                      </span>
-                      <span className="block text-[12px] text-muted">Bal. {balance} ZEC</span>
-                    </span>
-                    {id === "instant" && <span className="rounded-full bg-amber/15 px-2.5 py-1 text-[12px] text-amber">In seconds</span>}
-                  </button>
-                );
-              })}
-            </div>
-            <p key={source} className="swap-in mt-3 px-1 text-[12px] leading-5 text-muted">
-              {SOURCES.find(({ id }) => id === source)?.note}
-            </p>
+          <div key="review" role="radiogroup" aria-label="Pay from" className="mt-7 grid grid-cols-2 gap-2.5">
+            {SOURCES.map(({ id, name, detail, time: takes, Icon }) => {
+              const selected = source === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => choose(id)}
+                  className={`choice flex items-center gap-3 rounded-2xl border p-3 text-left ${id === "instant" ? "col-span-2" : ""} ${
+                    selected ? "border-amber/70 bg-amber/10" : "border-line bg-white/[0.02] hover:border-faint"
+                  }`}
+                >
+                  {id === "instant" ? (
+                    <Icon className="size-9 shrink-0" />
+                  ) : (
+                    <Icon className={`size-[18px] shrink-0 transition-colors ${selected ? "text-amber" : "text-faint"}`} />
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14.5px] leading-tight">{name}</span>
+                    <span className="mt-0.5 block text-[12px] whitespace-nowrap text-muted">{detail}</span>
+                  </span>
+                  {takes && <span className="font-display text-[24px] leading-none text-amber tabular-nums">{takes}</span>}
+                </button>
+              );
+            })}
           </div>
         )}
 
-        <div className="mt-auto flex gap-2.5">
-          {running || done ? (
-            <button type="button" disabled={running} onClick={reset} className={`btn ${done ? "btn-main" : "btn-wait"}`}>
-              {done ? "Play it again" : "Paying"}
-            </button>
-          ) : phase === "rejected" ? (
-            <button type="button" onClick={reset} className="btn btn-quiet">
-              Rejected, nothing was sent. Ask again
-            </button>
-          ) : (
-            <>
-              <button type="button" onClick={() => setPhase("rejected")} className="btn btn-quiet">
-                Reject
-              </button>
-              <button type="button" onClick={play} disabled={quoting} className="btn btn-main btn-invite">
-                Pay with ZEC
-              </button>
-            </>
-          )}
-        </div>
+        <button
+          type="button"
+          onClick={done ? reset : play}
+          disabled={running || quoting}
+          className={`btn mt-auto flex-none ${running ? "btn-wait" : done ? "btn-quiet" : "btn-main btn-invite"}`}
+        >
+          {running ? "Paying" : done ? "Play it again" : "Pay with ZEC"}
+        </button>
       </section>
 
       <div className="absolute inset-x-0 top-full flex flex-col items-center" aria-live="polite">
         <span className="drop" data-state={done ? "done" : running ? "running" : "idle"} />
-        <div className="site flex w-full items-center justify-between rounded-2xl border border-line bg-coal/90 px-4 py-3 text-[13px]" data-done={done}>
-          <span>
-            House blend, 250 g
-            <span className="block text-[12px] text-muted">Only takes USDT on BNB Chain</span>
-          </span>
+        <div className="site flex w-full items-center gap-3 rounded-2xl border border-line bg-coal/90 p-3 text-[14px]" data-done={done}>
+          <Cup className="size-9 shrink-0" />
+          <span className="flex-1">Corner Coffee</span>
           {done ? (
-            <span key="paid" className="pop flex items-center gap-1.5 rounded-full bg-mint/15 px-3 py-1.5 text-mint">
+            <span key="paid" className="pop flex items-center gap-1.5 rounded-full bg-mint/15 px-3 py-1.5 text-[13px] text-mint">
               <Check className="size-3" /> Paid
             </span>
           ) : (
-            <span className="rounded-full border border-line px-3 py-1.5 text-muted">2 USDT due</span>
+            <span className="pr-2 text-[13px] text-muted">2 USDT due</span>
           )}
         </div>
-        <p className="mt-2 text-[12px] text-faint">Demo, sped up. No wallet, no money.</p>
       </div>
     </>
   );
