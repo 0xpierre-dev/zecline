@@ -1,95 +1,102 @@
-<p align="center">
-  <img src="docs/logo.svg" width="88" alt="">
-</p>
+<p align="center"><img src="docs/logo.svg" width="80" alt=""></p>
 
 <h1 align="center">zecline</h1>
 
-<p align="center">
-  <b>Shielded ZEC in. BNB tokens out.</b><br>
-  Buy a Four.meme launch straight from your shielded Zcash balance.<br>
-  One signature, no BNB wallet to fund first, no gas to find.
-</p>
+<p align="center"><b>They ask for USDT. You pay in ZEC.</b></p>
 
-<p align="center">
-  <img src="docs/app.jpg" width="100%" alt="The zecline app: an amount in ZEC, the Four.meme token it buys, and a BNB Chain address">
-</p>
+<p align="center"><a href="https://zecline.com/#video"><img src="docs/pay-with-zec.jpg" width="100%" alt="Noir Wallet paying a Bitrefill invoice with ZEC"></a></p>
+
+Shops on BNB Chain take USDT, USDC or BNB, rarely ZEC. zecline adds ZEC payments to [Noir Wallet](https://github.com/NoirWallet/noir-wallet). The shop gets the exact amount it asked for and changes nothing.
+
+There are two ways in:
+
+- **The site asks the wallet to pay.** If the account cannot cover it, Noir offers to pay with ZEC in the same window.
+- **The site only shows an address and an amount.** "Pay this page with ZEC" reads them, you check them, you pay.
+
+It pays in USDT, USDC or the network's own coin on BNB Chain, Ethereum, Base, Arbitrum and Polygon (no USDT on Base and Arbitrum yet). Our real payments were made on BNB Chain; the other networks have only been tested with quotes.
+
+You choose which ZEC to spend:
+
+| | From | Took |
+| --- | --- | --- |
+| Instant | ZEC held in NEAR Confidential | 33 s |
+| Shielded | your shielded balance | 1 min 51 s |
+| Transparent | your transparent balance | not timed |
+
+## Where the code is
+
+- **The wallet**: branch [`feat/pay-with-zec`](https://github.com/0xpierre-dev/noir-wallet/tree/feat/pay-with-zec) of my Noir Wallet fork. [See only what I changed](https://github.com/NoirWallet/noir-wallet/compare/main...0xpierre-dev:noir-wallet:feat/pay-with-zec).
+- **`demo/`**: a small shop and a relay, to try it on your computer.
+- **`web/`**: the site, [zecline.com](https://zecline.com).
+
+## Try it
+
+You need Chrome, Node.js 22 and about 0.01 ZEC. Use a new wallet, not your main one.
+
+**1. Get the wallet.** Download `noir-zecline.zip` from the [releases](https://github.com/0xpierre-dev/zecline/releases) and unzip it, or build it (macOS, Linux or WSL):
+
+```bash
+git clone -b feat/pay-with-zec https://github.com/0xpierre-dev/noir-wallet
+cd noir-wallet
+printf 'RHEA_API_URL=http://localhost:8787\nRHEA_SWAP_ACCESS_TOKEN=local\nRHEA_SEND_ACCESS_TOKEN=local\n' > packages/extension/.env.local
+corepack enable && pnpm install
+pnpm --filter @noir-wallet/extension build:local   # result in packages/extension/dist-dev
+```
+
+In `chrome://extensions`, turn on Developer mode, click "Load unpacked" and pick the folder.
+
+**2. Start the demo.** In this repository:
+
+```bash
+node demo/relay.mjs
+```
+
+The relay replaces Noir's own swap server, which needs a private token. It has no dependencies, listens on your computer only and never sees a wallet key.
+
+**3. Pay.** Create a wallet with Zcash and BNB Chain, and send it some ZEC. Open http://localhost:8787, enter a BNB Chain address of yours, and press Pay. The 2 USDT come back to you, minus the exchange cost.
+
+To try the other way in, open any page that shows an address and an amount, then press "Pay this page with ZEC" in the wallet. You can stop at the last window with Reject: nothing is sent.
+
+Instant also needs a free partner key from [NEAR Intents](https://partners.near-intents.org), passed as `NEAR_INTENTS_KEY`, and ZEC moved to NEAR Confidential from the wallet's Swap page. Without it, Shielded works.
+
+**Run the tests**, from the wallet's folder:
+
+```bash
+pnpm test --file=security
+pnpm test --file=dapp
+```
 
 ## How it works
 
-1. **Sign once.** Pick a token (paste its address, or choose among the launches bought in the last hour, read straight from the chain), an amount and a BNB Chain address, then confirm one payment in [Noir Wallet](https://zknoir.com).
-2. **Your ZEC becomes BNB on the way.** NEAR Intents swaps it and delivers the BNB to a deposit address that exists for your order alone.
-3. **A contract buys and delivers.** `Router.fill` buys the token on [Four.meme](https://four.meme) and sends it to your address.
+NEAR Intents (1Click) quotes the ZEC needed for the exact amount, exchanges it, and pays the shop on BNB Chain. There is no contract of ours, and nobody at zecline holds the money.
 
-If the price moved too far or the order ran out of time, the BNB goes to your address instead of the token.
+| Part of the wallet (`packages/extension/src`) | Role |
+| --- | --- |
+| `background/evm-dapp-zcash-payment.ts` | Quote, send, follow and resume a payment |
+| `background/zec-payment-sources.ts` | Instant, Shielded, Transparent |
+| `background/page-zec-payment.ts`, `lib/page-payment.ts` | Read a page and pay it |
+| `popup/components/dapp/EvmZcashPaymentApproval.tsx` | The payment window |
 
-Nobody holds the money in between. The deposit address is computed from the order itself (token, recipient, minimum amount, fee cap, deadline, gas for the purchase), so the BNB can only go where the order says. Anyone may call `fill`; whoever does is paid back for the gas out of the order, never more than its fee cap.
+## What protects the payment
 
-## What stays private
+- You see the full address, the network, the exact amount and the most it can cost before anything is sent.
+- Several addresses on the page: nothing is filled in. Several amounts or networks: you choose.
+- The page is read again right before sending. If the payment changed, nothing leaves.
+- The same payment is refused twice for 24 hours, and followed again if the browser closes.
+- A quote far above the value of the payment is refused.
 
-- Your ZEC leaves the shielded pool for a one-time address. The amount shows; where it came from does not.
-- zecline never passes on your Zcash address. The swap service lets anyone read the refund address of a swap, so if a swap fails, the ZEC is credited to your BNB Chain address inside NEAR Intents, for you to withdraw.
-- The tokens land on an address with no funding history: nothing ties it to an exchange account or to another wallet of yours. The app can make a fresh one in the browser.
-- Quotes and chain reads go straight from your browser to the swap service and to a BNB Chain node. The app's own server hears about an order only when it is time to fill it.
-- The list of launches is read from the chain. Only its pictures come from Four.meme, and they are the same for every visitor: nothing about the token you type in or buy is asked there.
-- The app adds no account, no cookie and no analytics.
+## What is private
 
-The swap and the purchase are public, like any other: anyone can see that a token was bought with ZEC from the shielded pool, not by whom.
+- The shop is paid by the exchange service. It does not see your wallet or your balance.
+- The payment on BNB Chain is public, with its amount and time.
+- NEAR Intents publishes shielded payments with their refund address. The wallet uses a new address for each one, so they do not point to the address you share.
+- Our Instant payment did not show up in the NEAR Intents explorer. NEAR still sees it.
+- Close times and similar amounts can link a deposit to a payment.
 
-## Guard rails
+## Limits
 
-- **A price floor.** The price may move 5% between the quote and the purchase. Past that, you get the BNB back instead of fewer tokens. The contract counts what you received itself rather than taking the launchpad's word for it.
-- **Sent privately.** The purchase goes to block builders through a private channel, to keep bots from trading around it. If that channel does not answer, it is sent the usual, public way.
-- **A capped fee.** Whoever fills the order keeps at most 0.0001 BNB for the gas.
-- **An order you cannot lose either.** The order lives in your browser; while it runs, the app hands you a link that carries it, to follow it from any other browser. The link sits after the `#`, so it is never sent to a server.
-- **A key you cannot lose by accident.** When the app makes a fresh address, it will not let you buy before you have copied its key.
+Experimental and not audited: small amounts only. Software wallets only. The smallest payment is about 1 dollar. Contract purchases are covered only when they are priced in the network's own coin. A page that shows only a QR code needs its address pasted.
 
-## Real runs on mainnet
+## License
 
-| Paid, shielded | Received | From payment to delivery | Transactions |
-|---|---|---|---|
-| 0.01 ZEC | 314,606 tokens of a launch priced in BNB | 3 min 25 s | [Zcash](https://blockchair.com/zcash/transaction/d53d062a93f1a1f58f5c5a9da0fb310beca20c1f3d57a14de9bd5572db3d177f) · [BNB Chain](https://bscscan.com/tx/0x1af074d5d13ec6d95b3d514379b94cb9591e2f0db3190b468b408ed237a20e37) |
-| 0.01 ZEC | 244,187 tokens of a launch priced in USDT | 1 min 50 s | [Zcash](https://blockchair.com/zcash/transaction/7e26fa3eb925937058a4419eda272bd0d704a805bcbbc87d08b29525b07915bd) · [BNB Chain](https://bscscan.com/tx/0x8eaa3a995fddb063f48964c75686e501e7405c155e0291bb51ecb93723bd653e) |
-| 0.01 ZEC | 1,732,871 tokens of a launch priced in ZEC | 2 min 30 s | [Zcash](https://blockchair.com/zcash/transaction/49e989d5d8809eefe747a729430466d2874b232f642114c10849a6398e813771) · [BNB Chain](https://bscscan.com/tx/0xbdebcb998f2731a8736aa660309995e8dbf23a3655bbd79287b791892984b49b) |
-| 0.01 ZEC | 250,809 tokens of a launch priced in BNB | 1 min 32 s | [Zcash](https://blockchair.com/zcash/transaction/db6c02ebb496cb8094a56cfa2d57386149cec06faca5d7c2db20b0bc056886e7) · [BNB Chain](https://bscscan.com/tx/0x2d4b006858fa368ded5f7c7717e72cc52877371f8a602f237aee4c551768a3a4) |
-
-Seven purchases so far, delivered between 1 min 32 s and 4 min 1 s after the payment: most of the wait is Zcash confirming it. Above, the latest one and one for each asset a launch can be priced in, plus the one in the video. The launch priced in ZEC went through an earlier version of the router.
-
-## Run it
-
-```sh
-pnpm install
-pnpm build   # compiles the contracts
-pnpm sim     # plays orders against live BNB Chain state, sends nothing
-
-cd web
-pnpm install
-cp .env.example .env.local   # router address and relayer key
-pnpm dev
-```
-
-A few more commands at the root. `deploy:router` and `try:router` only estimate until you add `--send`, and take `--testnet`.
-
-```sh
-pnpm quote <bnb address> [zec]   # ZEC to BNB quote, creates nothing
-pnpm deploy:router               # deploys the router
-pnpm try:router <router>         # one order by hand, without the ZEC leg
-pnpm verify:router <router> <tx> # checks the source rebuilds a deployment, for a block explorer
-```
-
-Four.meme is not on testnet, so there the router is deployed against a stand-in that sells its own token.
-
-## Where things are
-
-| | |
-|---|---|
-| `contracts/Router.sol` | everything that runs on chain, about a hundred and fifty lines |
-| `web/` | the app: one page, one server route that sends `fill` |
-| `scripts/`, `lib/`, `test/` | deploy, try and simulate |
-
-## Status
-
-- Router on BNB Chain: [`0x333f510526102fbaefb9f500f2b8fae3febc66f9`](https://bscscan.com/address/0x333f510526102fbaefb9f500f2b8fae3febc66f9#code).
-- Not audited. Small amounts only.
-- Launches still on their curve, whether priced in BNB or in another asset such as USDT or ZEC.
-
-MIT license.
+MIT for this repository. The wallet keeps Noir Wallet's Apache 2.0 license. Independent work, not an official Noir Wallet release.

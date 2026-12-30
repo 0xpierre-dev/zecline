@@ -1,4 +1,0 @@
-packages:
-  - "."
-overrides:
-  tmp: ^0.2.6

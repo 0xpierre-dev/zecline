@@ -8,7 +8,7 @@ const CASES = [
   ["You close the page halfway", "The wallet keeps following the payment. When you come back, it asks whether to use it, so you do not pay twice."],
   ["The exchange fails", "The site is not charged and the ZEC is refunded to your wallet. The Activity tab shows where the refund is."],
   ["The site uses a contract", "The wallet first adds the BNB you are missing to your account, then shows you the site’s transaction to review."],
-  ["The site greys out its button", "Some sites check your balance and never ask the wallet. You can add $5, $20 or $50 from your ZEC first."],
+  ["The page changes before you pay", "The wallet reads it again right before sending. If the address or the amount moved, nothing leaves."],
 ] as const;
 
 const LIMITS = [
@@ -17,6 +17,9 @@ const LIMITS = [
   "Contract purchases priced in USDT or USDC are not covered yet.",
   "Software wallets only. No Ledger, no Keystone.",
   "The payment on BNB Chain is public, and the exchange service sees the amount and the recipient.",
+  "NEAR Intents also publishes shielded payments with their refund address, so the wallet uses a new one each time.",
+  "A page that only shows a QR code needs its address pasted by hand.",
+  "Our real payments were made on BNB Chain. The other networks have only been tested with quotes.",
   "It has not been audited. Use small amounts.",
 ];
 
@@ -38,17 +41,23 @@ export default function Home() {
     <main id="top" className="overflow-x-clip">
       <Hero />
 
+      <section id="video" className="mx-auto max-w-5xl scroll-mt-10 px-6 pt-24 sm:px-10 lg:pt-32">
+        <h2 className="title reveal">Bitrefill doesn’t take ZEC</h2>
+        <p className="reveal mt-5 max-w-lg text-[17px] leading-relaxed text-muted">We bought a gift card there with ZEC anyway. It works the same on any page that shows an address and an amount, on BNB Chain, Ethereum, Base, Arbitrum or Polygon.</p>
+        <video className="reveal mt-10 w-full rounded-2xl border border-line" src="/pay-with-zec.mp4" poster="/pay-with-zec.jpg" controls muted playsInline preload="none" />
+      </section>
+
       <section id="how" className="mx-auto max-w-5xl scroll-mt-6 px-6 pt-24 pb-28 sm:px-10 lg:pt-36">
         <h2 className="title reveal max-w-2xl">The site does nothing new. Your wallet does.</h2>
         <ol className="thread relative mt-20 space-y-24 lg:space-y-32">
           <span aria-hidden className="thread-line" />
-          <Step title="The site asks as usual" text="It sends its normal request for BNB or USDT. It has nothing to install and nothing to change.">
+          <Step title="The site asks as usual" text="It asks your wallet to pay, or just shows an address and an amount. Either works, and it has nothing to install or change.">
             <p className="text-muted">corner-coffee.example</p>
             <p className="mt-3 text-[17px]">House blend, 250 g</p>
             <div className="mt-4 flex h-12 items-center justify-center rounded-xl bg-ink text-[15px] font-medium text-night">Pay 2 USDT</div>
             <p className="mt-3 text-center text-[13px] text-faint">Your account on BNB Chain: 0 USDT</p>
           </Step>
-          <Step title="Your wallet offers your ZEC" text="If your account cannot cover the payment, the wallet quotes it in ZEC. You see the most it can cost, and you approve it once.">
+          <Step title="Your wallet offers your ZEC" text="It picks up the site’s request, or reads the address and amount from the page. You check them, see the most it can cost in ZEC, and approve once.">
             <div className="flex items-center gap-4">
               <Zec className="size-14 shrink-0" />
               <span className="dashes dashes-moving h-0.5 flex-1" />
@@ -86,12 +95,13 @@ export default function Home() {
           <h2 className="title reveal">Paid for real</h2>
           <ul className="mt-10">
             {RUNS.map((run) => (
-              <li key={run.bscTx} className="reveal flex flex-wrap items-baseline gap-x-8 gap-y-1 border-t border-line py-5 text-[16px]">
+              <li key={`${run.paid} ${run.source}`} className="reveal flex flex-wrap items-baseline gap-x-8 gap-y-1 border-t border-line py-5 text-[16px]">
                 <b className="w-32 font-medium">{run.paid}</b>
                 <span className="w-28 text-muted">{run.source}</span>
                 <span className="w-24 text-amber tabular-nums">{run.took}</span>
                 {run.zcashTx && <a className="link" href={`https://mainnet.zcashexplorer.app/transactions/${run.zcashTx}`}>Zcash transaction</a>}
-                <a className="link" href={`https://bscscan.com/tx/${run.bscTx}`}>BNB Chain transaction</a>
+                {run.where && <span className="text-muted">{run.where}</span>}
+                {run.bscTx && <a className="link" href={`https://bscscan.com/tx/${run.bscTx}`}>BNB Chain transaction</a>}
               </li>
             ))}
           </ul>
