@@ -140,7 +140,7 @@ export default function Home() {
               Noir Wallet
             </a>
             and
-            <a href="https://near-intents.org" target="_blank" rel="noreferrer" className="flex items-center gap-2 font-medium text-ink transition hover:text-amber">
+            <a href="https://near.com" target="_blank" rel="noreferrer" className="flex items-center gap-2 font-medium text-ink transition hover:text-amber">
               <Near className="size-[22px]" />
               NEAR Intents
             </a>
