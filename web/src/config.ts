@@ -4,6 +4,7 @@ export const SITE_URL =
 
 /** Shown on the page only once filled in. */
 export const CODE_URL: string | null = "https://github.com/0xpierre-dev/zecline";
+export const PROJECT_URL = "https://www.hackquest.io/projects/Zecline";
 export const VIDEO_URL: string | null = "#video";
 
 /** Real payments, the most telling one first. */

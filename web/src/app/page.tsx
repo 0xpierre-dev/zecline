@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import { Bnb, Check, GiftCard, Near, Shield, Usdt, Zec } from "@/components/Coins";
+import { Bnb, Check, GiftCard, GitHub, Near, Shield, Trophy, Usdt, Zec } from "@/components/Coins";
 import { Film } from "@/components/Film";
 import { GoodToKnow } from "@/components/GoodToKnow";
 import { Hero } from "@/components/Hero";
 import { Horizon } from "@/components/Horizon";
 import { Live } from "@/components/Live";
 import { Race } from "@/components/Race";
-import { CODE_URL, RUNS } from "@/config";
+import { CODE_URL, PROJECT_URL, RUNS } from "@/config";
 
 function Step({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
@@ -146,7 +146,18 @@ export default function Home() {
               NEAR Intents
             </a>
           </p>
-          {CODE_URL && <a href={CODE_URL} target="_blank" rel="noreferrer" className="link">Code</a>}
+          <p className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-[15px]">
+            {CODE_URL && (
+              <a href={CODE_URL} target="_blank" rel="noreferrer" className="flex items-center gap-2 font-medium text-ink transition hover:text-amber">
+                <GitHub className="size-[22px]" />
+                Source code
+              </a>
+            )}
+            <a href={PROJECT_URL} target="_blank" rel="noreferrer" className="flex items-center gap-2 font-medium text-ink transition hover:text-amber">
+              <Trophy className="size-[22px]" />
+              Hackathon project
+            </a>
+          </p>
           <div className="signature">
             <p>
               Built by <a href="https://x.com/0xPierre_com" target="_blank" rel="noreferrer" className="link text-ink">0xPierre</a> for the{" "}
