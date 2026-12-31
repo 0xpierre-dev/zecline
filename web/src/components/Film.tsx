@@ -1,21 +1,90 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { Ethereum, Usdt } from "./Coins";
 
 // `at` is where each step starts in the video, in seconds.
-const STEPS = [
-  { at: 0, name: "USDT only", detail: "A €20 card, priced in USDT." },
-  { at: 3.58, name: "Empty wallet", detail: "No USDT, so checkout stops." },
-  { at: 6.2, name: "Noir reads the page", detail: "Address, network, amount." },
-  { at: 12.62, name: "Pay with ZEC", detail: "Instant is already picked." },
-  { at: 15.83, name: "Paid in 36 s", detail: "Played 7 times faster here." },
-  { at: 23.23, name: "Card delivered", detail: "About a minute later." },
+const FILMS = [
+  {
+    shop: "Bitrefill",
+    hash: "#video",
+    line: "We bought a gift card there with ZEC anyway.",
+    label: "Buying a gift card on Bitrefill with ZEC",
+    file: "/purchase",
+    Coin: Usdt,
+    steps: [
+      { at: 0, name: "USDT only", detail: "A €20 card, priced in USDT." },
+      { at: 3.58, name: "Empty wallet", detail: "No USDT, so checkout stops." },
+      { at: 6.2, name: "Noir reads the page", detail: "Address, network, amount." },
+      { at: 12.62, name: "Pay with ZEC", detail: "Instant is already picked." },
+      { at: 15.83, name: "Paid in 36 s", detail: "Played 7 times faster here." },
+      { at: 23.23, name: "Card delivered", detail: "About a minute later." },
+    ],
+  },
+  {
+    shop: "Njalla",
+    hash: "#njalla",
+    line: "We added €15 there with ZEC anyway.",
+    label: "Adding funds on Njalla with ZEC",
+    file: "/njalla",
+    Coin: Ethereum,
+    steps: [
+      { at: 0, name: "No ZEC here", detail: "Five options, no ZEC." },
+      { at: 2.52, name: "€15 in ETH", detail: "Njalla asks for Ethereum." },
+      { at: 4.78, name: "Noir reads the page", detail: "Address, network, amount." },
+      { at: 7.52, name: "Pay with ZEC", detail: "Instant is already picked." },
+      { at: 10.88, name: "Paid in 44 s", detail: "Played 7 times faster here." },
+      { at: 18.75, name: "Funds added", detail: "Njalla confirms the €15." },
+    ],
+  },
 ] as const;
 
 const PHONE = "(max-width: 639px)";
 
-/** The recorded purchase. It plays while it is on screen, has no sound, and the page tells its steps. */
+/** The recorded payments, one at a time. The address says which one, so each can be linked to. */
 export function Film() {
+  const [index, setIndex] = useState(0);
+  const film = FILMS[index];
+
+  useEffect(() => {
+    const follow = () => {
+      const linked = FILMS.findIndex(({ hash }) => hash === location.hash);
+      if (linked >= 0) setIndex(linked);
+    };
+    follow();
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, []);
+
+  const choose = (i: number) => {
+    history.replaceState(history.state, "", FILMS[i].hash);
+    setIndex(i);
+  };
+
+  return (
+    <div id="njalla" className="scroll-mt-24">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-x-10 gap-y-7 px-6 sm:px-10">
+        <div className="reveal">
+          <h2 className="title">{film.shop} doesn’t take ZEC</h2>
+          <p className="mt-5 text-[17px] text-muted">{film.line}</p>
+        </div>
+        <div className="reveal film-tabs">
+          {FILMS.map(({ shop, Coin }, i) => (
+            <button key={shop} type="button" aria-pressed={i === index} onClick={() => choose(i)}>
+              <Coin className="size-5" /> {shop}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mt-10 px-6 sm:px-10 xl:px-4">
+        <Player key={film.shop} film={film} />
+      </div>
+    </div>
+  );
+}
+
+/** Plays while it is on screen, has no sound, and the page tells its steps. */
+function Player({ film: { steps, file, label } }: { film: (typeof FILMS)[number] }) {
   const video = useRef<HTMLVideoElement>(null);
   const bars = useRef<(HTMLElement | null)[]>([]);
   const [playing, setPlaying] = useState(false);
@@ -39,11 +108,11 @@ export function Film() {
     let frame = 0;
     const follow = () => {
       const time = el.currentTime;
-      STEPS.forEach(({ at }, index) => {
-        const end = STEPS[index + 1]?.at ?? (el.duration || at + 1);
+      steps.forEach(({ at }, index) => {
+        const end = steps[index + 1]?.at ?? (el.duration || at + 1);
         bars.current[index]?.style.setProperty("scale", `${Math.min(1, Math.max(0, (time - at) / (end - at)))} 1`);
       });
-      setStep(Math.max(0, STEPS.findLastIndex(({ at }) => time >= at - 0.02)));
+      setStep(Math.max(0, steps.findLastIndex(({ at }) => time >= at - 0.02)));
       cancelAnimationFrame(frame);
       if (!el.paused) frame = requestAnimationFrame(follow);
     };
@@ -65,7 +134,7 @@ export function Film() {
       cancelAnimationFrame(frame);
       events.forEach((name) => el.removeEventListener(name, follow));
     };
-  }, []);
+  }, [steps]);
 
   const toggle = () => {
     const el = video.current;
@@ -92,7 +161,7 @@ export function Film() {
 
   return (
     <div className="film">
-      <div className="film-screen">
+      <div className="film-screen" style={{ "--wide": `url(${file}.jpg)`, "--tall": `url(${file}-phone.jpg)` } as CSSProperties}>
         <video
           ref={video}
           muted
@@ -102,10 +171,10 @@ export function Film() {
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onClick={toggle}
-          aria-label="Buying a gift card on Bitrefill with ZEC"
+          aria-label={label}
         >
-          <source media={PHONE} src="/purchase-phone.mp4" type="video/mp4" />
-          <source src="/purchase.mp4" type="video/mp4" />
+          <source media={PHONE} src={`${file}-phone.mp4`} type="video/mp4" />
+          <source src={`${file}.mp4`} type="video/mp4" />
         </video>
       </div>
       <div className="film-bar">
@@ -115,7 +184,7 @@ export function Film() {
           </svg>
         </button>
         <ol className="film-steps">
-          {STEPS.map(({ at, name, detail }, index) => (
+          {steps.map(({ at, name, detail }, index) => (
             <li key={name}>
               <button type="button" onClick={() => goTo(at)} aria-current={index === step ? "step" : undefined}>
                 <i>
@@ -138,7 +207,7 @@ export function Film() {
         </button>
       </div>
       <p key={step} className="film-now swap-in" aria-hidden>
-        <b>{STEPS[step].name}</b> {STEPS[step].detail}
+        <b>{steps[step].name}</b> {steps[step].detail}
       </p>
     </div>
   );

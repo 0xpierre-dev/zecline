@@ -303,13 +303,40 @@ body {
     animation: shine 6s 2.5s ease-in-out infinite;
   }
 
+  .film-tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.05);
+  }
+  .film-tabs button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem 0.5rem 0.6rem;
+    border-radius: 99px;
+    font-size: 0.95rem;
+    color: var(--color-muted);
+    transition:
+      color 200ms,
+      background-color 200ms;
+  }
+  .film-tabs button:hover,
+  .film-tabs [aria-pressed="true"] {
+    color: var(--color-ink);
+  }
+  .film-tabs [aria-pressed="true"] {
+    background: rgb(255 255 255 / 0.1);
+  }
+
   /* The recording fills the frame, and its steps run under it. */
   .film-screen {
     position: relative;
     aspect-ratio: 1904 / 938;
     overflow: hidden;
     border-radius: 20px;
-    background: #111412 url("/purchase.jpg") center / cover;
+    background: #111412 var(--wide) center / cover;
     box-shadow:
       0 50px 120px -50px rgb(240 179 64 / 0.28),
       0 30px 70px -30px #000;
@@ -438,7 +465,7 @@ body {
       aspect-ratio: 744 / 1384;
       max-width: 22rem;
       margin-inline: auto;
-      background-image: url("/purchase-phone.jpg");
+      background-image: var(--tall);
     }
   }
 

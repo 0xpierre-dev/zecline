@@ -30,7 +30,7 @@ const QUESTIONS: readonly (readonly [string, ReactNode])[] = [
   ],
   ["Which sites work?", "Pages that show an address and an amount, or that ask your wallet to pay."],
   ["What does it cost?", "The window shows the most you can pay, and the network fee, before you approve."],
-  ["Who can see my payment?", "BNB Chain shows the amount. NEAR sees the exchange."],
+  ["Who can see my payment?", "The network the site is paid on shows the amount. NEAR sees the exchange."],
   ["What does not work yet?", "Ledger, Keystone and some contract purchases. If a page only shows a QR code, paste its address."],
   ["Is it audited?", "No. It is experimental, so use small amounts."],
 ];
@@ -74,7 +74,7 @@ export function GoodToKnow() {
     <section className="mx-auto max-w-5xl px-6 pt-24 pb-10 sm:px-10 lg:pt-32">
       <h2 className="title reveal">Good to know</h2>
       <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Tile wide title="Five networks" text="Paid for real on BNB Chain, tested with quotes on the others.">
+        <Tile wide title="Five networks" text="Paid for real on BNB Chain and Ethereum, tested with quotes on the others.">
           <Fan />
         </Tile>
         <Tile title="Dollars or coins" text="USDT, USDC or the network’s coin. No USDT on Base and Arbitrum yet.">

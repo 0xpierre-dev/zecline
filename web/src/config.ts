@@ -10,15 +10,18 @@ export const VIDEO_URL: string | null = "#video";
 /** Real payments, the most telling one first. */
 export const RUNS: readonly {
   paid: string;
+  coin: "USDT" | "ETH";
   source: "Instant" | "Shield" | "Transparent";
   took: string;
   where: string;
   // Missing when the transaction would point to a purchase.
   bscTx?: string;
 }[] = [
-  { paid: "22.28", source: "Instant", took: "36 s", where: "Gift card on Bitrefill" },
+  { paid: "22.28", coin: "USDT", source: "Instant", took: "36 s", where: "Gift card on Bitrefill" },
+  { paid: "0.010656", coin: "ETH", source: "Instant", took: "44 s", where: "€15 added on Njalla" },
   {
     paid: "2",
+    coin: "USDT",
     source: "Instant",
     took: "33 s",
     where: "Our demo shop",
@@ -26,6 +29,7 @@ export const RUNS: readonly {
   },
   {
     paid: "2",
+    coin: "USDT",
     source: "Shield",
     took: "2 min 55 s",
     where: "Our demo shop",

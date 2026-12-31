@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Bnb, Check, GiftCard, GitHub, Near, Shield, Trophy, Usdt, Zec } from "@/components/Coins";
+import { Bnb, Check, Ethereum, GiftCard, GitHub, Near, Shield, Trophy, Usdt, Zec } from "@/components/Coins";
 import { Film } from "@/components/Film";
 import { GoodToKnow } from "@/components/GoodToKnow";
 import { Hero } from "@/components/Hero";
@@ -28,13 +28,7 @@ export default function Home() {
       <Hero />
 
       <section id="video" className="mx-auto max-w-[78rem] scroll-mt-10 pt-24 lg:pt-32">
-        <div className="mx-auto max-w-5xl px-6 sm:px-10">
-          <h2 className="title reveal">Bitrefill doesn’t take ZEC</h2>
-          <p className="reveal mt-5 text-[17px] text-muted">We bought a gift card there with ZEC anyway.</p>
-        </div>
-        <div className="mt-10 px-6 sm:px-10 xl:px-4">
-          <Film />
-        </div>
+        <Film />
       </section>
 
       <section id="how" className="mx-auto max-w-5xl scroll-mt-6 px-6 pt-24 pb-28 sm:px-10 lg:pt-36">
@@ -85,24 +79,30 @@ export default function Home() {
 
       <section className="mx-auto max-w-5xl px-6 pt-24 sm:px-10 lg:pt-32">
         <h2 className="title reveal">Paid for real</h2>
-        <ul className="mt-12 grid gap-3 md:grid-cols-3">
+        <ul className="mt-12 grid gap-3 sm:grid-cols-2">
           {RUNS.map((run) => {
             const Source = run.source === "Instant" ? Near : Shield;
             return (
               <li key={`${run.paid} ${run.source}`} className="reveal tile">
                 <div className="flex items-start justify-between">
                   <span className="relative">
-                    <Usdt className="size-12" />
-                    <Bnb className="absolute -right-1.5 -bottom-1 size-[22px] rounded-full ring-[3px] ring-[#151412]" />
+                    {run.coin === "ETH" ? (
+                      <Ethereum className="size-12" />
+                    ) : (
+                      <>
+                        <Usdt className="size-12" />
+                        <Bnb className="absolute -right-1.5 -bottom-1 size-[22px] rounded-full ring-[3px] ring-[#151412]" />
+                      </>
+                    )}
                   </span>
                   <span className="flex items-center gap-2 rounded-full bg-white/[0.05] py-1.5 pr-3 pl-2 text-[13px]">
                     <Source className="size-4" /> {run.source}
                   </span>
                 </div>
                 <p className="mt-9! font-display text-[2.6rem]! leading-none! text-ink!">
-                  {run.paid} <span className="text-[0.55em] text-muted">USDT</span>
+                  {run.paid} <span className="text-[0.55em] text-muted">{run.coin}</span>
                 </p>
-                <p>{run.where}, on BNB Chain</p>
+                <p>{run.where}, on {run.coin === "ETH" ? "Ethereum" : "BNB Chain"}</p>
                 <div className="mt-7 flex items-baseline justify-between gap-4 border-t border-white/[0.06] pt-4 text-[14px] whitespace-nowrap">
                   <span className="tabular-nums">{run.took}</span>
                   {run.bscTx ? (
@@ -110,7 +110,7 @@ export default function Home() {
                       BscScan
                     </a>
                   ) : (
-                    <a className="link text-muted" href="#video">
+                    <a className="link text-muted" href={run.coin === "ETH" ? "#njalla" : "#video"}>
                       Watch it
                     </a>
                   )}
