@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { BSC_NODES } from "./src/config";
 
 const dev = process.env.NODE_ENV !== "production";
 
@@ -8,7 +9,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  `connect-src 'self'${dev ? " ws:" : ""}`,
+  `connect-src 'self' ${BSC_NODES.join(" ")}${dev ? " ws:" : ""}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

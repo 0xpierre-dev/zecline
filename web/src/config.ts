@@ -7,6 +7,9 @@ export const CODE_URL: string | null = "https://github.com/0xpierre-dev/zecline"
 export const PROJECT_URL = "https://www.hackquest.io/projects/Zecline";
 export const VIDEO_URL: string | null = "#video";
 
+/** Public BNB Chain nodes the judges' page may ask. next.config.ts allows the same ones. */
+export const BSC_NODES = ["https://bsc-dataseed.bnbchain.org", "https://bsc-dataseed1.defibit.io"];
+
 /** Real payments, the most telling one first. */
 export const RUNS: readonly {
   paid: string;

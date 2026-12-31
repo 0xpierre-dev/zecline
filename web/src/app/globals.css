@@ -527,6 +527,278 @@ body {
     animation: breathe 7s ease-in-out infinite;
   }
 
+  /* The judges' page. */
+  .glow {
+    background:
+      radial-gradient(46rem 34rem at 82% 30%, rgb(240 179 64 / 0.13), transparent 70%),
+      radial-gradient(40rem 26rem at 8% -8%, rgb(111 224 176 / 0.05), transparent 70%);
+  }
+  /* Blocks in a row. The one that holds the payment lights up, and the coin comes out of it. */
+  .chain {
+    overflow: visible;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 20% 80%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 20% 80%, transparent);
+  }
+  .chain-run {
+    transform: translate(var(--x), var(--y));
+    transition: transform 1100ms cubic-bezier(0.6, 0, 0.15, 1);
+  }
+  .cube path {
+    stroke-linejoin: round;
+    transition:
+      fill 600ms 450ms,
+      stroke 600ms 450ms;
+  }
+  .cube-top {
+    fill: #40392d;
+  }
+  .cube-left {
+    fill: #292419;
+  }
+  .cube-right {
+    fill: #191611;
+  }
+  .cube-inset {
+    fill: #332d23;
+  }
+  .cube-shine {
+    fill: none;
+    stroke: #7d6f55;
+    stroke-width: 1;
+  }
+  .cube-link {
+    fill: none;
+    stroke: var(--color-amber);
+    stroke-width: 2;
+    stroke-dasharray: 4 4;
+    animation: link 900ms linear infinite;
+  }
+  .cube[data-found="true"] {
+    filter: drop-shadow(0 6px 34px rgb(240 179 64 / 0.6));
+  }
+  .cube[data-found="true"] .cube-top {
+    fill: #ffd27a;
+  }
+  .cube[data-found="true"] .cube-left {
+    fill: #dd9a2c;
+  }
+  .cube[data-found="true"] .cube-right {
+    fill: #a2670f;
+  }
+  .cube[data-found="true"] .cube-inset {
+    fill: #fff3d3;
+  }
+  .cube[data-found="true"] .cube-shine {
+    stroke: #fff0cc;
+  }
+  /* Above the lit block, which sits at the middle of the drawing. */
+  .chain-coin {
+    position: absolute;
+    left: 50%;
+    bottom: 61.5%;
+    width: 18%;
+    aspect-ratio: 1;
+    margin-left: -9%;
+    animation: coin-out 850ms 850ms cubic-bezier(0.25, 1.35, 0.45, 1) both;
+  }
+  .chain-coin > svg {
+    position: relative;
+  }
+  .chain-coin > svg:last-child {
+    position: absolute;
+  }
+  .chain-beam {
+    position: absolute;
+    inset: 45% 0 -34%;
+    background: linear-gradient(rgb(255 226 160 / 0), rgb(255 226 160 / 0.75));
+    clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%);
+  }
+
+  .counter {
+    border-radius: 30px;
+    background: #151412;
+    padding: 1rem;
+  }
+  .counter-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    border: 1px solid transparent;
+    background: #1c1a16;
+    padding: 1.4rem;
+    transition: border-color 400ms;
+  }
+  @media (min-width: 768px) {
+    .counter-card {
+      min-height: 20.5rem;
+    }
+  }
+  .counter-card[data-lit="true"] {
+    border-color: rgb(240 179 64 / 0.4);
+  }
+  .stamp {
+    position: absolute;
+    top: 6.4rem;
+    right: 1.6rem;
+    rotate: -9deg;
+    border: 3px solid var(--color-mint);
+    border-radius: 8px;
+    padding: 0.1rem 0.8rem;
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 1.15;
+    color: var(--color-mint);
+    animation: stamp 260ms cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  }
+
+  /* Pictures of one height, so the names of a row line up, and the links at the bottom too. */
+  .criterion .tile-art {
+    flex: none;
+    height: 12rem;
+  }
+  @media (min-width: 768px) {
+    .criterion .tile-art {
+      height: 14rem;
+    }
+  }
+  .criterion h3 {
+    font-size: 2rem;
+  }
+  .criterion p {
+    margin-bottom: 1.1rem;
+    font-size: 1rem;
+  }
+  .criterion .link {
+    margin-top: auto;
+  }
+  .sticker {
+    rotate: -3deg;
+    border-radius: 14px;
+    background: #f4eee1;
+    padding: 0.9rem 1rem;
+    text-align: center;
+    color: #1a1613;
+    box-shadow: 0 14px 30px -10px #000;
+  }
+  .branch {
+    stroke-dasharray: 6 8;
+    animation: branch 1.2s linear infinite;
+  }
+
+  /* Small screens drawn in the install steps. */
+  .mini {
+    width: 100%;
+    max-width: 15rem;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #f4eee1;
+    color: #1a1613;
+    box-shadow: 0 18px 40px -16px #000;
+  }
+  .mini-dark {
+    max-width: 10.5rem;
+    border: 1px solid var(--color-line);
+    background: #0c0b0a;
+    color: var(--color-ink);
+  }
+  .mini-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #d6d1c7;
+    padding: 0.5rem 0.65rem;
+    font-size: 10.5px;
+  }
+  .mini-bar i {
+    width: 7px;
+    height: 7px;
+    border-radius: 9px;
+    background: #a39b8d;
+  }
+  .mini-bar span {
+    margin-left: 0.4rem;
+    flex: 1;
+    border-radius: 9px;
+    background: #f4eee1;
+    padding: 0.1rem 0.6rem;
+  }
+  .toggle {
+    position: relative;
+    width: 28px;
+    height: 16px;
+    border-radius: 9px;
+    background: #b8b0a2;
+    animation: toggle-on 6s infinite;
+  }
+  .toggle::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 9px;
+    background: #fff;
+    animation: toggle-slide 6s infinite;
+  }
+  .mini-load {
+    margin-top: 0.7rem;
+    width: fit-content;
+    border-radius: 9px;
+    border: 1px solid #1a1613;
+    padding: 0.2rem 0.7rem;
+    font-size: 11.5px;
+    animation: load-press 6s infinite;
+  }
+  .mini-card {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.7rem;
+    border-radius: 9px;
+    background: #1a1613;
+    padding: 0.55rem 0.65rem;
+    font-size: 11.5px;
+    color: var(--color-ink);
+    animation: card-in 6s infinite;
+  }
+  .dots {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    align-items: center;
+    margin-top: 0.7rem;
+    width: 100%;
+    height: 26px;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 0.08);
+  }
+  .dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 9px;
+    background: var(--color-ink);
+    animation: typed 5s infinite;
+  }
+  .mini-pay {
+    display: block;
+    border-radius: 8px;
+    background: #1a1613;
+    padding: 0.55rem 0;
+    text-align: center;
+    font-size: 12px;
+    color: #f4eee1;
+    animation: pressed 4s infinite;
+  }
+  .pointer {
+    position: absolute;
+    right: 12%;
+    bottom: -14px;
+    width: 18px;
+    animation: point 4s infinite;
+  }
+
   /* Short facts, one per tile, each with a small picture. */
   .tile {
     display: flex;
@@ -680,9 +952,116 @@ body {
       animation-timeline: view();
       animation-range: cover 37vh cover 40vh;
     }
+    .land {
+      animation: pop both cubic-bezier(0.3, 1.6, 0.5, 1);
+      animation-timeline: view();
+      animation-range: cover calc(12% + var(--n, 0) * 3%) cover calc(22% + var(--n, 0) * 3%);
+    }
   }
 }
 
+@keyframes link {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+@keyframes coin-out {
+  from {
+    transform: translateY(95%) scale(0.2);
+    opacity: 0;
+  }
+}
+@keyframes stamp {
+  from {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes branch {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+@keyframes toggle-on {
+  0%,
+  14% {
+    background: #b8b0a2;
+  }
+  20%,
+  100% {
+    background: #1f9d6a;
+  }
+}
+@keyframes toggle-slide {
+  0%,
+  14% {
+    transform: none;
+  }
+  20%,
+  100% {
+    transform: translateX(12px);
+  }
+}
+@keyframes load-press {
+  34%,
+  40% {
+    background: #1a1613;
+    color: #f4eee1;
+  }
+  30%,
+  46% {
+    background: transparent;
+    color: #1a1613;
+  }
+}
+@keyframes card-in {
+  0%,
+  44% {
+    transform: translateY(150%);
+  }
+  52%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes typed {
+  0% {
+    transform: scale(0);
+  }
+  4%,
+  92% {
+    transform: none;
+  }
+  96%,
+  100% {
+    transform: scale(0);
+  }
+}
+@keyframes point {
+  0%,
+  100% {
+    transform: translate(26px, 26px);
+  }
+  35%,
+  60% {
+    transform: none;
+  }
+  45% {
+    transform: scale(0.86);
+  }
+}
+@keyframes pressed {
+  42%,
+  50% {
+    background: #f0b340;
+    color: #1a1613;
+  }
+  38%,
+  56% {
+    background: #1a1613;
+    color: #f4eee1;
+  }
+}
 @keyframes dashes {
   to {
     background-position-x: 10px;
