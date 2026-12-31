@@ -140,7 +140,12 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
     const maxRatio = Math.min(window.devicePixelRatio, small ? 1.5 : 1.75);
     let ratio = maxRatio;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
+    } catch {
+      return; // No WebGL here: the page works without its background.
+    }
     renderer.setPixelRatio(ratio);
     el.appendChild(renderer.domElement);
 
