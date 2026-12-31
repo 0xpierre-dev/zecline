@@ -1,7 +1,8 @@
 "use client";
 
 import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
-import { Bnb, Check, Eye, GiftCard, Near, Shield, Usdc, Usdt, Zec } from "./Coins";
+import { Bnb, Check, Eye, Near, Shield, Usdc, Usdt, Zec } from "./Coins";
+import { GOODS } from "./Goods";
 import { Live, Rate } from "./Live";
 import { Reel } from "./Reel";
 
@@ -26,12 +27,18 @@ const TIMELINE: Record<Source, readonly { phase: Phase; ms: number; s: number }[
   ],
 };
 
-// What the shop asks for: the same 20 euros in each token.
 export const TOKENS = [
-  { name: "USDT", amount: "22.28 USDT", Coin: Usdt },
-  { name: "USDC", amount: "22.28 USDC", Coin: Usdc },
-  { name: "BNB", amount: <><Live of="bnb" /> BNB</>, Coin: Bnb },
+  { name: "USDT", Coin: Usdt },
+  { name: "USDC", Coin: Usdc },
+  { name: "BNB", Coin: Bnb },
 ];
+
+// Each good is asked for in the next token.
+export const STEPS = GOODS.length;
+const AMOUNTS = GOODS.map(({ name, usd }, n) => {
+  const token = TOKENS[n % TOKENS.length].name;
+  return <span key={name}>{token === "BNB" ? <Live of="bnb" usd={usd} /> : usd.toFixed(2)} {token}</span>;
+});
 
 const SOURCES = [
   { id: "instant", name: "Instant", detail: "NEAR Confidential", time: "36 s", Icon: Near },
@@ -41,12 +48,12 @@ const SOURCES = [
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
 
-function Route({ token, running, done, progress, dim }: { token: number; running: boolean; done: boolean; progress: number; dim: boolean }) {
+function Route({ step, running, done, progress, dim }: { step: number; running: boolean; done: boolean; progress: number; dim: boolean }) {
   return (
     <div className="flex items-start">
       <p className="w-[6.75rem] shrink-0 text-center">
         <Zec className="mx-auto size-16" />
-        <b className={`mt-3 block text-[17px] font-medium whitespace-nowrap tabular-nums transition-opacity duration-200 ${dim ? "opacity-30" : ""}`}><Live of="zec" /> ZEC</b>
+        <b className={`mt-3 block text-[17px] font-medium whitespace-nowrap tabular-nums transition-opacity duration-200 ${dim ? "opacity-30" : ""}`}><Live of="zec" usd={GOODS[step].usd} /> ZEC</b>
         <span className="mt-0.5 block h-4 text-[11.5px] leading-4 whitespace-nowrap text-faint"><Rate /></span>
       </p>
       <div className="relative mt-[31px] h-0.5 flex-1">
@@ -57,7 +64,7 @@ function Route({ token, running, done, progress, dim }: { token: number; running
       <p className="w-[6.75rem] shrink-0 text-center">
         <span className="relative mx-auto block size-16">
           {done && <span className="burst" />}
-          <Reel index={token} items={TOKENS.map(({ name, Coin }) => <Coin key={name} className="block size-16" />)} />
+          <Reel index={step % TOKENS.length} items={TOKENS.map(({ name, Coin }) => <Coin key={name} className="block size-16" />)} />
           {done && (
             <span className="pop absolute -right-0.5 -bottom-0.5 grid size-6 place-items-center rounded-full bg-mint text-night ring-4 ring-[#15130f]">
               <Check className="size-3.5" />
@@ -65,7 +72,7 @@ function Route({ token, running, done, progress, dim }: { token: number; running
           )}
         </span>
         <b className="mt-3 block text-[17px] font-medium whitespace-nowrap">
-          <Reel index={token} items={TOKENS.map(({ amount }) => amount)} className="justify-items-center leading-[1.5]!" />
+          <Reel index={step} items={AMOUNTS} className="justify-items-center leading-[1.5]!" />
         </b>
       </p>
     </div>
@@ -73,7 +80,7 @@ function Route({ token, running, done, progress, dim }: { token: number; running
 }
 
 /** The wallet window, played back in the page. Nothing here talks to a wallet or a network. */
-export function Demo({ token, onProgress }: { token: number; onProgress: (progress: number) => void }) {
+export function Demo({ step, onProgress }: { step: number; onProgress: (progress: number) => void }) {
   const [source, setSource] = useState<Source>("instant");
   const [phase, setPhase] = useState<Phase>("review");
   const [time, setTime] = useState(0);
@@ -168,7 +175,7 @@ export function Demo({ token, onProgress }: { token: number; onProgress: (progre
         </header>
 
         <div className="mt-6 [@media(max-height:700px)]:mt-4">
-          <Route token={token} running={running} done={done} progress={time / total} dim={quoting} />
+          <Route step={step} running={running} done={done} progress={time / total} dim={quoting} />
         </div>
 
         {running || done ? (
@@ -230,18 +237,20 @@ export function Demo({ token, onProgress }: { token: number; onProgress: (progre
         </button>
       </section>
 
-      <div className="absolute inset-x-0 top-full flex flex-col items-center" aria-live="polite">
+      <div className="absolute inset-x-0 top-full flex flex-col items-center" aria-live={running || done ? "polite" : "off"}>
         <span className="drop" data-state={done ? "done" : running ? "running" : "idle"} />
         <div className="site flex w-full items-center gap-3 rounded-2xl border border-line bg-coal/90 p-3 text-[14px]" data-done={done}>
-          <GiftCard className="h-9 shrink-0 max-[359px]:h-7" />
-          <span className="flex-1 whitespace-nowrap">€20 gift card</span>
+          <Reel index={step} items={GOODS.map(({ name, Art }) => <Art key={name} className="goods block h-9 max-[359px]:h-7" />)} className="shrink-0" />
+          <span className="flex-1 whitespace-nowrap">
+            <Reel index={step} items={GOODS.map(({ name }) => name)} className="justify-items-start leading-[1.5]!" />
+          </span>
           {done ? (
             <span key="paid" className="pop flex items-center gap-1.5 rounded-full bg-mint/15 px-3 py-1.5 text-[13px] text-mint">
               <Check className="size-3" /> Paid
             </span>
           ) : (
             <span className="flex items-center gap-1 pr-2 text-[13px] text-muted">
-              <Reel index={token} items={TOKENS.map(({ amount }) => amount)} className="justify-items-end leading-[1.5]!" /> <span className="max-[359px]:hidden">due</span>
+              <Reel index={step} items={AMOUNTS} className="justify-items-end leading-[1.5]!" /> <span className="max-[359px]:hidden">due</span>
             </span>
           )}
         </div>

@@ -4,8 +4,7 @@ import { useSyncExternalStore } from "react";
 
 type Prices = { zec: number; bnb: number; live: boolean };
 
-// The gift card's price in dollars, and what paying it could cost at most: fees and slippage of the recorded purchase.
-const DUE = 22.28;
+// What a payment can cost at most over its price: fees and slippage of the recorded purchase.
 const COST = 1.0213;
 const EVERY = 30_000;
 // Shown until the first answer, or when there is none.
@@ -47,10 +46,10 @@ function subscribe(listener: () => void) {
 
 const usePrices = () => useSyncExternalStore(subscribe, () => prices, () => RECORDED);
 
-/** The gift card's price in ZEC or BNB, at the price of the moment. */
-export function Live({ of }: { of: "zec" | "bnb" }) {
+/** A price in dollars, in ZEC or BNB at the price of the moment. The recorded gift card's by default. */
+export function Live({ of, usd = 22.28 }: { of: "zec" | "bnb"; usd?: number }) {
   const { zec, bnb } = usePrices();
-  const amount = of === "zec" ? ((DUE * COST) / zec).toFixed(5) : (DUE / bnb).toFixed(4);
+  const amount = of === "zec" ? ((usd * COST) / zec).toFixed(5) : (usd / bnb).toFixed(4);
   return (
     <span key={amount} className="tick tabular-nums">
       {amount}

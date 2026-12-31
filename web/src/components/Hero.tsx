@@ -4,21 +4,21 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { CODE_URL, PROJECT_URL, VIDEO_URL } from "@/config";
 import { GitHub, Trophy, Zec } from "./Coins";
-import { Demo, TOKENS } from "./Demo";
+import { Demo, STEPS, TOKENS } from "./Demo";
 import { Reel } from "./Reel";
 
 const Scene = dynamic(() => import("./Scene").then((module) => module.Scene), { ssr: false });
 
 export function Hero() {
   const [progress, setProgress] = useState(0);
-  const [token, setToken] = useState(0);
+  const [step, setStep] = useState(0);
   const anchor = useRef<HTMLDivElement>(null);
   const idle = progress === 0;
 
-  // The headline and the demo change token together, and stop while a payment plays.
+  // The headline and the demo change together, and stop while a payment plays.
   useEffect(() => {
     if (!idle || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = setInterval(() => setToken((n) => (n + 1) % TOKENS.length), 3000);
+    const timer = setInterval(() => setStep((n) => (n + 1) % STEPS), 3000);
     return () => clearInterval(timer);
   }, [idle]);
 
@@ -50,7 +50,7 @@ export function Hero() {
               They ask for <span className="sr-only">USDT, </span>
               <span aria-hidden>
                 <Reel
-                  index={token}
+                  index={step % TOKENS.length}
                   items={TOKENS.map(({ name, Coin }) => (
                     <span key={name}>
                       <Coin className="coin" />
@@ -83,7 +83,7 @@ export function Hero() {
 
         <div ref={anchor} className="relative mx-auto mb-[6.5rem] w-full max-w-[23rem]">
           <span aria-hidden className="port" data-live={progress > 0} />
-          <Demo token={token} onProgress={setProgress} />
+          <Demo step={step} onProgress={setProgress} />
         </div>
       </div>
     </div>
