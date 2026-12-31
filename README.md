@@ -29,7 +29,7 @@ You choose which ZEC to spend:
 
 ## Where the code is
 
-- **The wallet**: branch [`feat/pay-with-zec`](https://github.com/0xpierre-dev/noir-wallet/tree/feat/pay-with-zec) of my Noir Wallet fork. [See only what I changed](https://github.com/NoirWallet/noir-wallet/compare/main...0xpierre-dev:noir-wallet:feat/pay-with-zec).
+- **The wallet**: branch [`feat/pay-with-zec`](https://github.com/0xpierre-dev/noir-wallet/tree/feat/pay-with-zec) of my Noir Wallet fork. It is [proposed to Noir Wallet](https://github.com/NoirWallet/noir-wallet/pull/399), at their team's request. The test build adds [one commit](https://github.com/0xpierre-dev/noir-wallet/tree/zecline-test-build), which shows the payment window to wallets without ZEC.
 - **`web/`**: the site, [zecline.com](https://zecline.com), with the demo shop and its relay.
 - **`demo/`**: the same relay, to run on your computer.
 
@@ -93,7 +93,8 @@ NEAR Intents (1Click) quotes the ZEC needed for the exact amount, exchanges it, 
 - You see the full address, the network, the exact amount and the most it can cost before anything is sent.
 - Several addresses on the page: nothing is filled in. Several amounts or networks: you choose.
 - The page is read again right before sending. If the payment changed, nothing leaves.
-- For 24 hours, a payment already made is refused if it is asked for again. If the browser closes, it is followed again.
+- An invoice paid from a page is refused for 24 hours. If a site never got the answer to its payment, asking again shows it as already paid.
+- If the browser closes, the payment is found and followed again.
 - A quote far above the value of the payment is refused.
 
 ## What is private

@@ -100,7 +100,7 @@ export function GoodToKnow() {
             </div>
           </dl>
         </Tile>
-        <Tile title="No double payment" text="The same payment is refused for 24 hours.">
+        <Tile title="No double payment" text="A paid invoice is refused for 24 hours.">
           <div className="relative w-full max-w-[13.5rem]">
             <div className="absolute inset-x-4 -top-3 h-14 rounded-2xl bg-white/[0.035]" />
             <div className="relative flex items-center gap-3 rounded-2xl bg-[#211f1b] p-3.5 text-[14.5px]">
