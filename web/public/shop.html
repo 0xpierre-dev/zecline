@@ -174,7 +174,7 @@
 
 <script>
 // A plain BNB Chain shop: standard wallet discovery (EIP-6963) and a standard transfer. Nothing about Zcash.
-// The payment goes to the address typed on the page, so testers pay themselves. It is kept in this browser.
+// The payment goes to the tester's own account, or to the address typed under #settings, kept in this browser.
 const $ = (id) => document.getElementById(id), wallets = [];
 addEventListener('eip6963:announceProvider', (e) => wallets.push(e.detail));
 dispatchEvent(new Event('eip6963:requestProvider'));
@@ -196,7 +196,7 @@ const reset = () => {
   $('coins').style.setProperty('--at', [...document.querySelectorAll('[name=coin]')].indexOf(picked()));
   if ($('total').textContent !== amount) $('total').replaceChildren(el('img', { src: picked().nextElementSibling.src, alt: '', className: 'swap' }), el('span', { className: 'swap' }, amount));
   $('line').textContent = amount;
-  show('ready', el('span', {}, `Pay ${amount}`)); note(to ? `Paid to ${to.slice(0, 6)}...${to.slice(-4)}` : 'Enter a BNB Chain address of yours. It receives the test payment.');
+  show('ready', el('span', {}, `Pay ${amount}`)); note(to ? `Paid to ${to.slice(0, 6)}...${to.slice(-4)}` : 'Test payment. It goes to your own address on BNB Chain.');
 };
 const celebrate = () => {
   if (window.bag) return window.bag.paid();
@@ -208,7 +208,7 @@ const celebrate = () => {
   }
 };
 const saved = () => /^0x[0-9a-fA-F]{40}$/.test($('to').value.trim());
-const edit = () => document.body.classList.toggle('edit', location.hash === '#settings' || !saved());
+const edit = () => document.body.classList.toggle('edit', location.hash === '#settings');
 $('to').value = localStorage.getItem('shop') ?? '';
 $('to').addEventListener('change', () => saved() && localStorage.setItem('shop', $('to').value.trim()));
 addEventListener('hashchange', edit); edit();
@@ -224,9 +224,9 @@ $('pay').onclick = async () => {
   try {
     const wallet = wallets.find((w) => /noir/i.test(w.info.name)) ?? wallets[0];
     if (!wallet) throw new Error('No wallet found in this browser.');
-    const p = wallet.provider, chosen = coin(), amount = raw(price()), to = $('to').value.trim();
-    if (!/^0x[0-9a-fA-F]{40}$/.test(to)) throw new Error('Enter a BNB Chain address of yours first.');
-    const [from] = await p.request({ method: 'eth_requestAccounts' });
+    const p = wallet.provider, chosen = coin(), amount = raw(price()), typed = $('to').value.trim();
+    if (typed && !saved()) throw new Error('This BNB Chain address is not valid.');
+    const [from] = await p.request({ method: 'eth_requestAccounts' }), to = typed || from;
     if ((await p.request({ method: 'eth_chainId' })) !== '0x38') await p.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] });
     clock = setInterval(() => { time.textContent = `Waiting for your payment ${clockText(Math.round((Date.now() - start) / 1000))}`; }, 1000);
     const tx = chosen === 'BNB' ? { from, to, value: '0x' + amount.toString(16) } : { from, to: tokens[chosen], data: '0xa9059cbb' + to.slice(2).toLowerCase().padStart(64, '0') + amount.toString(16).padStart(64, '0') };

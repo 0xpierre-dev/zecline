@@ -31,7 +31,7 @@ createServer(async (req, res) => {
     if (req.method === 'OPTIONS') return send(200, {});
     if (req.method === 'GET' && url.pathname === '/') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-      return res.end(readFileSync(new URL('./shop.html', import.meta.url)));
+      return res.end(readFileSync(new URL('../web/public/shop.html', import.meta.url)));
     }
     let text = '';
     for await (const chunk of req) if ((text += chunk).length > 1e6) return send(413, {});

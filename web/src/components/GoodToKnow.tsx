@@ -22,7 +22,7 @@ const QUESTIONS: readonly (readonly [string, ReactNode])[] = [
     "How do I try it?",
     CODE_URL ? (
       <>
-        It is a test build of Noir Wallet. <a href={CODE_URL} target="_blank" rel="noreferrer" className="link text-ink">Get it on GitHub</a>.
+        <a href={`${CODE_URL}#try-it`} target="_blank" rel="noreferrer" className="link text-ink">Get the test build</a>, then pay in the <a href="/shop" target="_blank" className="link text-ink">demo shop</a>. You can look around without any ZEC.
       </>
     ) : (
       "It is a test build of Noir Wallet, with a small demo shop."

@@ -27,6 +27,9 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async rewrites() {
+    return [{ source: "/shop", destination: "/shop.html" }];
+  },
   async headers() {
     return [
       {

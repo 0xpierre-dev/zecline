@@ -30,14 +30,37 @@ You choose which ZEC to spend:
 ## Where the code is
 
 - **The wallet**: branch [`feat/pay-with-zec`](https://github.com/0xpierre-dev/noir-wallet/tree/feat/pay-with-zec) of my Noir Wallet fork. [See only what I changed](https://github.com/NoirWallet/noir-wallet/compare/main...0xpierre-dev:noir-wallet:feat/pay-with-zec).
-- **`demo/`**: a small shop and a relay, to try it on your computer.
-- **`web/`**: the site, [zecline.com](https://zecline.com).
+- **`web/`**: the site, [zecline.com](https://zecline.com), with the demo shop and its relay.
+- **`demo/`**: the same relay, to run on your computer.
 
 ## Try it
 
-You need Chrome, Node.js 22 and about 0.01 ZEC. Use a new wallet, not your main one.
+You need Chrome, nothing else. It takes about three minutes.
 
-**1. Get the wallet.** Download `noir-zecline.zip` from the [releases](https://github.com/0xpierre-dev/zecline/releases) and unzip it, or build it (macOS, Linux or WSL):
+**1. Get the wallet.** Download `noir-zecline.zip` from the [latest release](https://github.com/0xpierre-dev/zecline/releases/latest) and unzip it. In `chrome://extensions`, turn on Developer mode, click "Load unpacked" and pick the folder.
+
+**2. Create a wallet.** A new one, never your main one. Leave Zcash and Ethereum & EVM checked.
+
+**3. Pay.** Open the demo shop, [zecline.com/shop](https://zecline.com/shop), press Pay and accept the connection. The wallet offers ZEC, with a live quote.
+
+- **Without ZEC**, the window opens and says how much the payment takes.
+- **With about 0.01 ZEC** in the wallet, you can pay for real. The 2 USDT go to your own BNB Chain address, so you only lose the exchange cost.
+
+To try the other way in, open any page that shows an address and an amount, then press "Pay with ZEC" at the bottom of the wallet. You can stop at the last window with Reject: nothing is sent.
+
+This build gets its quotes through [a small relay](web/src/app/relay/%5B...path%5D/route.ts) on zecline.com, in place of Noir's own swap server, which needs a private token. The relay sees the quotes, with their addresses and amounts, and saves nothing. It never sees a wallet key.
+
+### Run everything yourself
+
+To avoid my relay, or to try Instant, use `noir-zecline-local.zip` from the same release and start the relay on your computer, with Node.js 22:
+
+```bash
+node demo/relay.mjs
+```
+
+It has no dependencies and serves the shop at http://localhost:8787. Instant also needs a free partner key from [NEAR Intents](https://partners.near-intents.org), passed as `NEAR_INTENTS_KEY`, and ZEC moved to NEAR Confidential from the wallet's Swap page.
+
+To build the wallet instead of downloading it (macOS, Linux or WSL):
 
 ```bash
 git clone -b feat/pay-with-zec https://github.com/0xpierre-dev/noir-wallet
@@ -46,22 +69,6 @@ printf 'RHEA_API_URL=http://localhost:8787\nRHEA_SWAP_ACCESS_TOKEN=local\nRHEA_S
 corepack enable && pnpm install
 pnpm --filter @noir-wallet/extension build:local   # result in packages/extension/dist-dev
 ```
-
-In `chrome://extensions`, turn on Developer mode, click "Load unpacked" and pick the folder.
-
-**2. Start the demo.** In this repository:
-
-```bash
-node demo/relay.mjs
-```
-
-The relay replaces Noir's own swap server, which needs a private token. It has no dependencies, listens on your computer only and never sees a wallet key.
-
-**3. Pay.** Create a wallet with Zcash and BNB Chain, and send it some ZEC. Open http://localhost:8787, enter a BNB Chain address of yours, and press Pay. The 2 USDT come back to you, minus the exchange cost.
-
-To try the other way in, open any page that shows an address and an amount, then press "Pay with ZEC" at the bottom of the wallet. You can stop at the last window with Reject: nothing is sent.
-
-Instant also needs a free partner key from [NEAR Intents](https://partners.near-intents.org), passed as `NEAR_INTENTS_KEY`, and ZEC moved to NEAR Confidential from the wallet's Swap page. Without it, Shield works.
 
 **Run the tests**, from the wallet's folder:
 
