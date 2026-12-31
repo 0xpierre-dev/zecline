@@ -240,7 +240,7 @@ export function Demo({ step, onProgress }: { step: number; onProgress: (progress
       <div className="absolute inset-x-0 top-full flex flex-col items-center" aria-live={running || done ? "polite" : "off"}>
         <span className="drop" data-state={done ? "done" : running ? "running" : "idle"} />
         <div className="site flex w-full items-center gap-3 rounded-2xl border border-line bg-coal/90 p-3 text-[14px]" data-done={done}>
-          <Reel index={step} items={GOODS.map(({ name, Art }) => <Art key={name} className="goods block h-9 max-[359px]:h-7" />)} className="shrink-0" />
+          <Reel index={step} items={GOODS.map(({ name, Art }) => <Art key={name} className="goods block h-9 max-[359px]:h-7" />)} className="shrink-0 [clip-path:inset(-1px)]" />
           <span className="flex-1 whitespace-nowrap">
             <Reel index={step} items={GOODS.map(({ name }) => name)} className="justify-items-start leading-[1.5]!" />
           </span>

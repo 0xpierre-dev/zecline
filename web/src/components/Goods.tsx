@@ -3,61 +3,74 @@ import { GiftCard } from "./Coins";
 
 type Props = { className?: string };
 
-function Card({ id, from, to, className, children }: Props & { id: string; from: string; to: string; children: ReactNode }) {
+function Thing({ className, children }: Props & { children: ReactNode }) {
   return (
-    <svg viewBox="0 0 60 40" className={className} aria-hidden>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor={from} />
-          <stop offset="1" stopColor={to} />
-        </linearGradient>
-      </defs>
-      <rect width="60" height="40" rx="7" fill={`url(#${id})`} />
-      <g transform="translate(18 8)" fill="none" stroke="#0c0b0a" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-        {children}
-      </g>
+    <svg viewBox="0 0 60 40" className={className} aria-hidden fontFamily="inherit" fontWeight="600">
+      {children}
     </svg>
   );
 }
 
-const Hotel = (props: Props) => (
-  <Card id="hotel" from="#c9c4fb" to="#f6c9de" {...props}>
-    <path d="M2 5v15M2 16h20v4M22 16v-3a4 4 0 0 0-4-4h-7v7" />
-    <circle cx="6.500" cy="11.500" r="2" />
-  </Card>
+const KeyCard = (props: Props) => (
+  <Thing {...props}>
+    <rect width="60" height="40" rx="5" fill="#1d4238" />
+    <path d="M0 27h60v8a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5z" fill="#d9b36c" />
+    <rect x="25" y="4" width="10" height="3" rx="1.500" fill="#0c0b0a" />
+    <text x="30" y="21.500" fontSize="11" textAnchor="middle" letterSpacing="0.8" fill="#f1e6cd">204</text>
+    <path d="M7 33.500h13" stroke="#1d4238" strokeWidth="1.600" />
+    <path d="m50 30.500 3.500 3-3.500 3" fill="none" stroke="#1d4238" strokeWidth="1.600" />
+  </Thing>
 );
 
-const Plane = (props: Props) => (
-  <Card id="plane" from="#b9dcfb" to="#c4f0ea" {...props}>
-    <path d="M21.500 2.500 2 10l7.500 3.500L13 21.500zM9.500 13.500l5-5" />
-  </Card>
+const BoardingPass = (props: Props) => (
+  <Thing {...props}>
+    <path d="M4 0h35.500a3 3 0 0 0 6 0H56a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H45.500a3 3 0 0 0-6 0H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z" fill="#f4eee1" />
+    <path d="M4 0h35.500a3 3 0 0 0 6 0H56a4 4 0 0 1 4 4v5H0V4a4 4 0 0 1 4-4z" fill="#d8472b" />
+    <path d="M42.500 12v23" stroke="#0c0b0a" strokeOpacity="0.4" strokeDasharray="1.600 1.800" />
+    <text x="4.500" y="21.500" fontSize="9" fill="#1a1613">CDG</text>
+    <text x="22" y="33.500" fontSize="9" fill="#1a1613">LIS</text>
+    <path d="M6 29.500h11m-3-2.600 3 2.600-3 2.600" fill="none" stroke="#d8472b" strokeWidth="1.500" />
+    <path d="M47.500 14v20M50 14v20M54.500 14v20" stroke="#1a1613" strokeWidth="1.300" />
+    <path d="M52.200 14v20M56.500 14v20" stroke="#1a1613" strokeWidth="0.700" />
+  </Thing>
 );
 
-const Spark = (props: Props) => (
-  <Card id="spark" from="#f9e2b0" to="#f7bfa6" {...props}>
-    <path d="M10 4c1 5 3 7 8 8-5 1-7 3-8 8-1-5-3-7-8-8 5-1 7-3 8-8zM19 2v5M16.500 4.500h5" />
-  </Card>
+const Chat = (props: Props) => (
+  <Thing {...props}>
+    <rect width="60" height="40" rx="5" fill="#ece4d6" />
+    <rect x="24" y="5" width="31" height="11" rx="5.500" fill="#c9653b" />
+    <path d="M30 10.500h19" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+    <path d="M6 22.500h33M6 28h40M6 33.500h17" stroke="#2a2520" strokeWidth="2" strokeLinecap="round" />
+    <path d="M28 30.600v5.800" stroke="#c9653b" strokeWidth="2.400" />
+  </Thing>
 );
 
-const Lock = (props: Props) => (
-  <Card id="lock" from="#b7ecd0" to="#d9efb0" {...props}>
-    <path d="M12 2.500 20 5.500v6c0 4.700-3.300 8-8 10-4.700-2-8-5.300-8-10v-6zM8.500 12l2.500 2.500 4.500-5" />
-  </Card>
+const Switch = (props: Props) => (
+  <Thing {...props}>
+    <rect width="60" height="40" rx="5" fill="#dfe5ea" />
+    <rect x="6" y="9" width="48" height="22" rx="11" fill="#2a7de1" />
+    <circle cx="43" cy="20" r="8.500" fill="#fff" />
+    <text x="14" y="23.600" fontSize="10" fill="#fff">ON</text>
+  </Thing>
 );
 
-const Domain = (props: Props) => (
-  <Card id="domain" from="#c4f0ea" to="#b9c9fb" {...props}>
-    <circle cx="12" cy="12" r="9.500" />
-    <path d="M2.500 12h19M12 2.500c5 5.500 5 13.500 0 19M12 2.500c-5 5.500-5 13.500 0 19" />
-  </Card>
+const AddressBar = (props: Props) => (
+  <Thing {...props}>
+    <rect width="60" height="40" rx="5" fill="#fbfaf7" />
+    <path d="M5 0h50a5 5 0 0 1 5 5v8H0V5a5 5 0 0 1 5-5z" fill="#d6d1c7" />
+    <circle cx="6" cy="6.500" r="1.700" fill="#e2604a" />
+    <circle cx="11.500" cy="6.500" r="1.700" fill="#e0a93b" />
+    <circle cx="17" cy="6.500" r="1.700" fill="#58a75c" />
+    <text x="30" y="31" fontSize="13" textAnchor="middle" fill="#1a1613">.com</text>
+  </Thing>
 );
 
 /** What the demo buys, one after the other. The gift card is the real purchase, at its real price. */
 export const GOODS = [
   { name: "€20 gift card", usd: 22.28, Art: GiftCard },
-  { name: "Hotel night", usd: 84, Art: Hotel },
-  { name: "Plane ticket", usd: 129, Art: Plane },
-  { name: "AI credits", usd: 25, Art: Spark },
-  { name: "VPN, one year", usd: 59, Art: Lock },
-  { name: "Domain name", usd: 12, Art: Domain },
+  { name: "Hotel night", usd: 84, Art: KeyCard },
+  { name: "Plane ticket", usd: 129, Art: BoardingPass },
+  { name: "AI credits", usd: 25, Art: Chat },
+  { name: "VPN, one year", usd: 59, Art: Switch },
+  { name: "Domain name", usd: 12, Art: AddressBar },
 ] as const;
