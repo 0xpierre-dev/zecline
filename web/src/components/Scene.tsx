@@ -120,6 +120,9 @@ function ribbon(paths: THREE.Vector3[][], seeds: number[]) {
 
 // A moment when the threads are well lit, for the still picture.
 const STILL_TIME = 6;
+const TIMED_FRAMES = 7;
+// Slower than this, even at the lowest resolution, the animation stutters: a still picture looks better.
+const SLOW_FRAME_MS = 18;
 
 /** Whether the browser draws WebGL without a graphics card, as it does with hardware acceleration off. */
 function drawnByProcessor(renderer: THREE.WebGLRenderer): boolean {
@@ -705,7 +708,10 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
     let tilt = 0;
     let slow = 0;
     let counted = 0;
-    let stuck = 0;
+    let timed = 0;
+    let quickest = Infinity;
+    const gl = renderer.getContext();
+    const pixel = new Uint8Array(4);
     let seen = true;
 
     const render = (now: number) => {
@@ -713,16 +719,28 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
       last = now;
       time.value += dt;
       dither.uniforms.uTime.value = time.value;
-      // Too slow to look like motion: keep the finished picture instead.
-      stuck = dt > 0.06 ? stuck + 1 : 0;
-      if (stuck === 40) still = true;
       intro.value = still ? 1 : Math.min(1, (now - born) / 2600);
       lit.value += (target.current - lit.value) * Math.min(1, dt * 2.5);
       spin += (pointer.x * 0.12 - spin) * 0.03;
       tilt += (pointer.y * 0.08 - tilt) * 0.03;
       globe.rotation.y = time.value * 0.025 + spin;
       globe.rotation.x = tilt;
-      composer.render();
+      if (still || timed > TIMED_FRAMES) composer.render();
+      else {
+        // Some browsers hide that they have no graphics card: time a few whole frames, past the first ones.
+        const start = performance.now();
+        composer.render();
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        if (++timed > 2) quickest = Math.min(quickest, performance.now() - start);
+        if (timed === TIMED_FRAMES && quickest > SLOW_FRAME_MS) {
+          still = ratio === 1;
+          ratio = 1;
+          timed = 0;
+          quickest = Infinity;
+          resize();
+          if (still) return play();
+        }
+      }
 
       if (dt > 0.024) slow++;
       if (++counted === 90) {
