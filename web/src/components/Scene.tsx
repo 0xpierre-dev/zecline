@@ -118,6 +118,16 @@ function ribbon(paths: THREE.Vector3[][], seeds: number[]) {
   return geometry;
 }
 
+// A moment when the threads are well lit, for the still picture.
+const STILL_TIME = 6;
+
+/** Whether the browser draws WebGL without a graphics card, as it does with hardware acceleration off. */
+function drawnByProcessor(renderer: THREE.WebGLRenderer): boolean {
+  const gl = renderer.getContext();
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  return !!info && /swiftshader|basic render|llvmpipe|software/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+}
+
 /**
  * The shielded pool as a globe, seen as a horizon in the corner or rising
  * behind the form. Threads leave its lit side, gather into one line and land
@@ -135,17 +145,16 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
     const el = mount.current;
     const section = el?.parentElement;
     if (!el || !section) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const small = window.matchMedia("(max-width: 1023px)").matches;
-    const maxRatio = Math.min(window.devicePixelRatio, small ? 1.5 : 1.75);
-    let ratio = maxRatio;
-
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
     } catch {
       return; // No WebGL here: the page works without its background.
     }
+    const software = drawnByProcessor(renderer);
+    const small = window.matchMedia("(max-width: 1023px)").matches;
+    let still = software || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let ratio = software ? 1 : Math.min(window.devicePixelRatio, small ? 1.5 : 1.75);
     renderer.setPixelRatio(ratio);
     el.appendChild(renderer.domElement);
 
@@ -156,7 +165,7 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
 
     const composer = new EffectComposer(
       renderer,
-      new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: small ? 0 : 4 }),
+      new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: small || software ? 0 : 4 }),
     );
     composer.addPass(new RenderPass(scene, camera));
     const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.42, 0.5, 0.2);
@@ -181,7 +190,7 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
     });
     composer.addPass(dither);
 
-    const time = { value: 0 };
+    const time = { value: still ? STILL_TIME : 0 };
     const lit = { value: 0 };
     const intro = { value: still ? 1 : 0 };
     const emit = { value: new THREE.Vector3(0.6, 0.8, 0) };
@@ -679,9 +688,6 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
       globe.position.copy(center);
       weave(end, beside);
     };
-    const observer = new ResizeObserver(resize);
-    observer.observe(section);
-    if (anchor.current) observer.observe(anchor.current);
     resize();
 
     const pointer = { x: 0, y: 0 };
@@ -699,6 +705,7 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
     let tilt = 0;
     let slow = 0;
     let counted = 0;
+    let stuck = 0;
     let seen = true;
 
     const render = (now: number) => {
@@ -706,7 +713,10 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
       last = now;
       time.value += dt;
       dither.uniforms.uTime.value = time.value;
-      if (!still) intro.value = Math.min(1, (now - born) / 2600);
+      // Too slow to look like motion: keep the finished picture instead.
+      stuck = dt > 0.06 ? stuck + 1 : 0;
+      if (stuck === 40) still = true;
+      intro.value = still ? 1 : Math.min(1, (now - born) / 2600);
       lit.value += (target.current - lit.value) * Math.min(1, dt * 2.5);
       spin += (pointer.x * 0.12 - spin) * 0.03;
       tilt += (pointer.y * 0.08 - tilt) * 0.03;
@@ -739,6 +749,13 @@ export function Scene({ progress, anchor }: { progress: number; anchor: RefObjec
     // The first frame is drawn at once, so the canvas is never blank.
     render(performance.now());
     play();
+    // A new size clears the canvas, which only an animation draws again by itself.
+    const observer = new ResizeObserver(() => {
+      resize();
+      if (still) play();
+    });
+    observer.observe(section);
+    if (anchor.current) observer.observe(anchor.current);
 
     return () => {
       cancelAnimationFrame(frame);
