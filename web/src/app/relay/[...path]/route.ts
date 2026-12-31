@@ -1,7 +1,4 @@
-/**
- * What demo/relay.mjs does, for people who only want to try the test build: it passes the wallet's quotes on to
- * NEAR Intents 1Click. It holds no key, never sees one, and stores nothing.
- */
+/** Passes the test build's quotes on to NEAR Intents 1Click. It holds no key and saves nothing. */
 const API = "https://1click.chaindefuser.com/v0";
 const WALLET = "chrome-extension://dhcnpphejngcaacmaeaakadfdihicohd";
 const SIGNING: Record<string, string> = { evm: "personal_sign", zcash: "signmessage", solana: "signMessage", btc: "signMessage" };
@@ -58,7 +55,7 @@ export async function POST(request: Request, { params }: Context) {
     const signed = path.match(/^proxy\/1click\/v0(\/auth\/authenticate|\/auth\/refresh|\/generate-intent|\/submit-intent|\/deposit\/submit)$/)?.[1];
     if (signed) return await forward(signed, body, request.headers.get("authorization"));
 
-    // Noir's server asks the wallet to sign in before it shows an order. Nothing is stored here, so any signature will do.
+    // The wallet signs in before it reads an order. Nothing is stored here, so any signature will do.
     if (path === "api/1click/status/auth/challenge") {
       const message = `Rhea 1Click Order Status Read Authorization v1\nNonce: ${id()}`;
       return answer({ data: { challengeId: id(), signingMethod: SIGNING[body.chainFamily], signingInput: { message }, expiresAt: new Date(Date.now() + 300_000).toISOString() } });
