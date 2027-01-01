@@ -5,7 +5,7 @@ export const SITE_URL =
 /** Shown on the page only once filled in. */
 export const CODE_URL: string | null = "https://github.com/0xpierre-dev/zecline";
 export const PROJECT_URL = "https://www.hackquest.io/projects/Zecline";
-export const VIDEO_URL: string | null = "#video";
+export const VIDEO_URL: string | null = "#venice";
 
 /** Public BNB Chain nodes the judges' page may ask. next.config.ts allows the same ones. */
 export const BSC_NODES = ["https://bsc-dataseed.bnbchain.org", "https://bsc-dataseed1.defibit.io"];
@@ -21,9 +21,9 @@ export const RUNS: readonly {
   // Missing when the transaction would point to a purchase.
   bscTx?: string;
 }[] = [
+  { paid: "10", coin: "USDC", network: "Base", source: "Instant", took: "16 s", where: "Credits on Venice AI" },
   { paid: "22.28", coin: "USDT", network: "BNB Chain", source: "Instant", took: "36 s", where: "Gift card on Bitrefill" },
   { paid: "0.010656", coin: "ETH", network: "Ethereum", source: "Instant", took: "44 s", where: "€15 added on Njalla" },
-  { paid: "10", coin: "USDC", network: "Base", source: "Instant", took: "16 s", where: "AI credits on Venice" },
   {
     paid: "2",
     coin: "USDT",

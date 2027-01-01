@@ -6,6 +6,22 @@ import { Ethereum, Usdc, Usdt } from "./Coins";
 // `at` is where each step starts in the video, in seconds.
 const FILMS = [
   {
+    shop: "Venice AI",
+    hash: "#venice",
+    line: "We bought credits there with ZEC anyway.",
+    label: "Buying credits on Venice AI with ZEC",
+    file: "/venice",
+    Coin: Usdc,
+    steps: [
+      { at: 0, name: "No ZEC here", detail: "Cards, stablecoins or Bitcoin." },
+      { at: 4.17, name: "$10 in USDC", detail: "Paid on Base." },
+      { at: 6.65, name: "Noir reads the page", detail: "Address, network, amount." },
+      { at: 11.32, name: "Pay with ZEC", detail: "Instant is already picked." },
+      { at: 14.03, name: "Paid in 16 s", detail: "Played 4 times faster here." },
+      { at: 19.48, name: "Credits ready", detail: "Venice confirms all 1,000." },
+    ],
+  },
+  {
     shop: "Bitrefill",
     hash: "#video",
     line: "We bought a gift card there with ZEC anyway.",
@@ -35,22 +51,6 @@ const FILMS = [
       { at: 7.52, name: "Pay with ZEC", detail: "Instant is already picked." },
       { at: 10.88, name: "Paid in 44 s", detail: "Played 7 times faster here." },
       { at: 18.75, name: "Funds added", detail: "Njalla confirms the €15." },
-    ],
-  },
-  {
-    shop: "Venice",
-    hash: "#venice",
-    line: "We bought AI credits there with ZEC anyway.",
-    label: "Buying AI credits on Venice with ZEC",
-    file: "/venice",
-    Coin: Usdc,
-    steps: [
-      { at: 0, name: "No ZEC here", detail: "Cards, stablecoins or Bitcoin." },
-      { at: 4.17, name: "$10 in USDC", detail: "Paid on Base." },
-      { at: 6.65, name: "Noir reads the page", detail: "Address, network, amount." },
-      { at: 11.32, name: "Pay with ZEC", detail: "Instant is already picked." },
-      { at: 14.03, name: "Paid in 16 s", detail: "Played 4 times faster here." },
-      { at: 19.48, name: "Credits ready", detail: "Venice confirms all 1,000." },
     ],
   },
 ] as const;

@@ -322,6 +322,20 @@ body {
       color 200ms,
       background-color 200ms;
   }
+  @media (max-width: 479px) {
+    .film-tabs button {
+      gap: 0.4rem;
+      padding-inline: 0.45rem 0.7rem;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 359px) {
+    .film-tabs button {
+      padding-inline: 0.35rem 0.5rem;
+      font-size: 0.8rem;
+    }
+  }
   .film-tabs button:hover,
   .film-tabs [aria-pressed="true"] {
     color: var(--color-ink);
