@@ -8,7 +8,7 @@ const FILMS = [
   {
     shop: "Venice AI",
     hash: "#venice",
-    line: "We bought credits there with ZEC anyway.",
+    line: "We bought AI credits there with ZEC anyway.",
     label: "Buying credits on Venice AI with ZEC",
     file: "/venice",
     Coin: Usdc,

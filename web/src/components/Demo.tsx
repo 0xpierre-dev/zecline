@@ -13,7 +13,7 @@ type Phase = "review" | "sending" | "confirming" | "swapping" | "delivered";
 const TIMELINE: Record<Source, readonly { phase: Phase; ms: number; s: number }[]> = {
   instant: [
     { phase: "sending", ms: 600, s: 1 },
-    { phase: "swapping", ms: 2800, s: 35 },
+    { phase: "swapping", ms: 2800, s: 29 },
   ],
   shielded: [
     { phase: "sending", ms: 1300, s: 8 },
@@ -41,7 +41,7 @@ const AMOUNTS = GOODS.map(({ name, usd }, n) => {
 });
 
 const SOURCES = [
-  { id: "instant", name: "Instant", detail: "NEAR Confidential", time: "36 s", Icon: Near },
+  { id: "instant", name: "Instant", detail: "NEAR Confidential", time: "About 30 s", Icon: Near },
   { id: "shielded", name: "Shield", detail: "Zcash Shield", time: "2 to 3 min", Icon: Shield },
   { id: "transparent", name: "Transparent", detail: "Public", time: "2 to 3 min", Icon: Eye },
 ] as const;
