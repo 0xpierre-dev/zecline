@@ -17,13 +17,13 @@ There are two ways in:
 - **The site asks the wallet to pay.** If the account cannot cover it, Noir offers to pay with ZEC in the same window.
 - **The site only shows an address and an amount.** Press "Pay with ZEC" in the wallet: it reads them, you check them, you pay.
 
-It pays in USDT, USDC or the network's own coin on BNB Chain, Ethereum, Base, Arbitrum and Polygon (no USDT on Base and Arbitrum yet). My real payments were made on BNB Chain and Ethereum; the other networks have only been tested with quotes.
+It pays in USDT, USDC or the network's own coin on BNB Chain, Ethereum, Base, Arbitrum and Polygon (no USDT on Base and Arbitrum yet). My real payments were made on BNB Chain, Ethereum and Base; Arbitrum and Polygon have only been tested with quotes.
 
 You choose which ZEC to spend:
 
 | | From | Took |
 | --- | --- | --- |
-| Instant | ZEC held in NEAR Confidential | 33 to 44 s |
+| Instant | ZEC held in NEAR Confidential | 16 to 44 s |
 | Shield | your shielded balance | 2 to 3 min |
 | Transparent | your transparent balance | about the same as Shield, not timed |
 
@@ -111,6 +111,7 @@ NEAR Intents (1Click) quotes the ZEC needed for the exact amount, exchanges it, 
 - [2 USDT, Instant, 33 s](https://bscscan.com/tx/0x784da44618e96e038e1764c81e2dd28988e2b24c978beb33c37a95b8e3892f4d)
 - 22.28 USDT on Bitrefill, Instant, 36 s: the video above
 - 0.010656 ETH on Njalla, paid on Ethereum, Instant, 44 s: [on zecline.com](https://zecline.com/#njalla)
+- 10 USDC on Venice, paid on Base, Instant, 16 s: [on zecline.com](https://zecline.com/#venice)
 
 ## Limits
 

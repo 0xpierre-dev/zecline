@@ -74,7 +74,7 @@ export function GoodToKnow() {
     <section className="mx-auto max-w-5xl px-6 pt-24 pb-10 sm:px-10 lg:pt-32">
       <h2 className="title reveal">Good to know</h2>
       <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Tile wide title="Five networks" text="Paid for real on BNB Chain and Ethereum, tested with quotes on the others.">
+        <Tile wide title="Five networks" text="Paid for real on BNB Chain, Ethereum and Base, tested with quotes on the others.">
           <Fan />
         </Tile>
         <Tile title="Dollars or coins" text="USDT, USDC or the network’s coin. No USDT on Base and Arbitrum yet.">

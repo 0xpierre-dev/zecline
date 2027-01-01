@@ -62,7 +62,7 @@ export default function Judges() {
       <section id="videos" className="mx-auto max-w-[78rem] scroll-mt-6 pt-24 lg:pt-32">
         <Film />
         <p className="mx-auto mt-10 max-w-5xl px-6 text-[14px] leading-relaxed text-muted sm:px-10">
-          These two transactions would show what I bought, so they are not public here. Judges can ask me for them <a className="link text-ink" href="https://x.com/0xPierre_com" target="_blank" rel="noreferrer">on X</a>.
+          These three transactions would show what I bought, so they are not public here. Judges can ask me for them <a className="link text-ink" href="https://x.com/0xPierre_com" target="_blank" rel="noreferrer">on X</a>.
         </p>
       </section>
 

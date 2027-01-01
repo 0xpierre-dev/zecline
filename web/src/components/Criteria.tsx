@@ -5,22 +5,23 @@ const PULL_REQUEST = "https://github.com/NoirWallet/noir-wallet/pull/399";
 
 const nth = (n: number) => ({ "--n": n }) as CSSProperties;
 
-// The six real payments, in order, with the time each one took.
-const SIX = [
+// The seven real payments, in order, with the time each one took.
+const PAID = [
   ["1:51", Usdt],
   ["0:33", Usdt],
   ["0:33", Usdt],
   ["2:55", Usdt],
   ["0:36", Usdt],
   ["0:44", Ethereum],
+  ["0:16", Usdc],
 ] as const;
 
 const Payments = () => (
-  <ul className="grid w-full max-w-[25rem] grid-cols-6 gap-1.5">
-    {SIX.map(([time, Coin], n) => (
+  <ul className="grid w-full max-w-[26rem] grid-cols-7 gap-1.5">
+    {PAID.map(([time, Coin], n) => (
       <li key={n} className="land text-center" style={nth(n)}>
         <span className="relative mx-auto block w-fit">
-          <Coin className="size-9 sm:size-12" />
+          <Coin className="size-8 sm:size-11" />
           <span className="absolute -right-1 -bottom-1 grid size-[18px] place-items-center rounded-full bg-mint text-night ring-[3px] ring-[#151412]">
             <Check className="size-2.5" />
           </span>
@@ -94,7 +95,7 @@ const Branch = () => (
 const CRITERIA: readonly { name: string; answer: string; art: ReactNode; link: readonly [string, string]; wide?: boolean }[] = [
   {
     name: "Functionality",
-    answer: "Six real payments, from the click to the shop being paid. Two are read live above, two are on video.",
+    answer: "Seven real payments, from the click to the shop being paid. Two are read live above, three are on video.",
     art: <Payments />,
     link: ["Replay one", "#replay"],
     wide: true,

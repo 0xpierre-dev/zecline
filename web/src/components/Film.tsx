@@ -1,7 +1,7 @@
 "use client";
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { Ethereum, Usdt } from "./Coins";
+import { Ethereum, Usdc, Usdt } from "./Coins";
 
 // `at` is where each step starts in the video, in seconds.
 const FILMS = [
@@ -37,6 +37,22 @@ const FILMS = [
       { at: 18.75, name: "Funds added", detail: "Njalla confirms the €15." },
     ],
   },
+  {
+    shop: "Venice",
+    hash: "#venice",
+    line: "We bought AI credits there with ZEC anyway.",
+    label: "Buying AI credits on Venice with ZEC",
+    file: "/venice",
+    Coin: Usdc,
+    steps: [
+      { at: 0, name: "No ZEC here", detail: "Cards, stablecoins or Bitcoin." },
+      { at: 4.17, name: "$10 in USDC", detail: "Paid on Base." },
+      { at: 6.65, name: "Noir reads the page", detail: "Address, network, amount." },
+      { at: 11.32, name: "Pay with ZEC", detail: "Instant is already picked." },
+      { at: 14.03, name: "Paid in 16 s", detail: "Played 4 times faster here." },
+      { at: 19.48, name: "Credits ready", detail: "Venice confirms all 1,000." },
+    ],
+  },
 ] as const;
 
 const PHONE = "(max-width: 639px)";
@@ -63,6 +79,7 @@ export function Film() {
 
   return (
     <div id="njalla" className="scroll-mt-24">
+      <span id="venice" className="block scroll-mt-24" />
       <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-x-10 gap-y-7 px-6 sm:px-10">
         <div className="reveal">
           <h2 className="title">{film.shop} doesn’t take ZEC</h2>
